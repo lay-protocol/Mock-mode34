@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MONK MODE // 118 DAYS PROTOCOL</title>
+  <title>MONK MODE // INFINITE PROTOCOL</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -104,7 +104,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 4px 2px 14px;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand-pill {
@@ -135,25 +135,41 @@
       50% { opacity: 0.35; transform: scale(0.75); }
     }
 
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .today-chip {
       background: var(--bg-card);
       border: 1px solid var(--hairline);
       color: var(--cyan-bright);
       font-size: 12px;
       font-weight: 700;
-      padding: 6px 13px;
+      padding: 6px 12px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s ease;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      position: relative;
     }
 
     .today-chip:hover, .today-chip:active {
       background: rgba(34, 211, 238, 0.14);
       border-color: rgba(34, 211, 238, 0.45);
       transform: translateY(-1px);
+    }
+
+    .hidden-date-input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
     }
 
     /* Hero HUD Card */
@@ -220,29 +236,12 @@
       color: #fff;
       line-height: 1.3;
       margin-bottom: 4px;
+      cursor: pointer;
     }
 
     .hero-phase {
       font-size: 12.5px;
       color: var(--text-secondary);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .special-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      margin-top: 8px;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 700;
-      background: rgba(34, 211, 238, 0.12);
-      color: var(--cyan-bright);
-      border: 1px solid rgba(34, 211, 238, 0.3);
     }
 
     /* Circular Daily Ring */
@@ -569,12 +568,12 @@
 
     .arrow-btn {
       width: 38px;
-      height: 54px;
+      height: 58px;
       border-radius: var(--radius-md);
       background: var(--bg-surface);
       border: 1px solid var(--hairline);
       color: var(--text-primary);
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
@@ -587,11 +586,6 @@
     .arrow-btn:hover:not(:disabled) {
       border-color: var(--purple);
       background: rgba(139, 92, 246, 0.18);
-    }
-
-    .arrow-btn:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
     }
 
     .day-ribbon {
@@ -609,8 +603,8 @@
     }
 
     .ribbon-pill {
-      min-width: 54px;
-      height: 54px;
+      min-width: 56px;
+      height: 58px;
       border-radius: var(--radius-md);
       background: var(--bg-surface);
       border: 1px solid var(--hairline);
@@ -624,15 +618,25 @@
       position: relative;
     }
 
+    .ribbon-pill .r-dow {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-dim);
+      line-height: 1;
+    }
+
     .ribbon-pill .r-day {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--text-primary);
+      margin: 2px 0 1px;
+      line-height: 1.1;
     }
 
     .ribbon-pill .r-date {
-      font-size: 10px;
+      font-size: 9.5px;
       color: var(--text-secondary);
+      line-height: 1;
     }
 
     .ribbon-pill .r-dot {
@@ -647,14 +651,19 @@
       background: var(--purple);
     }
 
+    .ribbon-pill.is-today {
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
     .ribbon-pill.active {
-      background: linear-gradient(145deg, rgba(139, 92, 246, 0.35), rgba(6, 182, 212, 0.22));
+      background: linear-gradient(145deg, rgba(139, 92, 246, 0.38), rgba(6, 182, 212, 0.24));
       border-color: var(--cyan-bright);
       box-shadow: 0 4px 16px rgba(6, 182, 212, 0.24);
       transform: translateY(-1px);
     }
 
-    .ribbon-pill.active .r-day {
+    .ribbon-pill.active .r-day,
+    .ribbon-pill.active .r-dow {
       color: #fff;
     }
 
@@ -925,36 +934,56 @@
       box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
     }
 
-    /* 118-Day Matrix View */
-    .filter-pills {
+    /* Infinite Monthly Calendar View */
+    .cal-header {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .cal-nav-group {
+      display: flex;
+      align-items: center;
       gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 12px;
     }
 
-    .filter-pills::-webkit-scrollbar {
-      display: none;
-    }
-
-    .f-pill {
-      background: rgba(255, 255, 255, 0.05);
+    .cal-nav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--hairline);
-      color: var(--text-secondary);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
       cursor: pointer;
-      transition: 0.16s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .f-pill.active {
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(6, 182, 212, 0.25));
+    .cal-nav-btn:hover {
       border-color: var(--cyan-bright);
+      background: rgba(34, 211, 238, 0.14);
+    }
+
+    .cal-title-wrap {
+      text-align: center;
+      flex: 1;
+    }
+
+    .cal-month-title {
+      font-size: 15.5px;
+      font-weight: 800;
       color: #fff;
+    }
+
+    .cal-month-sub {
+      font-size: 11px;
+      color: var(--cyan-bright);
+      font-weight: 700;
     }
 
     .legend-row {
@@ -978,34 +1007,68 @@
       border-radius: 3px;
     }
 
-    .matrix-grid {
+    .cal-weekdays {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
-      gap: 7px;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .cal-wd {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      padding: 4px 0;
+    }
+
+    .cal-wd.sun { color: #fda4af; }
+    .cal-wd.sat { color: #c4b5fd; }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
     }
 
     .m-cell {
       background: rgba(12, 11, 22, 0.85);
       border: 1px solid var(--hairline);
       border-radius: 11px;
-      padding: 8px 4px;
-      text-align: center;
+      padding: 8px 2px;
+      min-height: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       transition: 0.15s;
+      position: relative;
     }
 
-    .m-cell:hover {
+    .m-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .m-cell:not(.empty):hover {
       border-color: var(--cyan-bright);
       transform: translateY(-2px);
     }
 
+    .m-cell.today-mark {
+      box-shadow: inset 0 0 0 1.5px rgba(168, 85, 247, 0.75);
+    }
+
     .m-cell.selected {
-      border-color: var(--cyan-bright);
-      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.35);
+      border-color: var(--cyan-bright) !important;
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.4);
     }
 
     .m-cell.passed {
-      background: linear-gradient(145deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.14));
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(6, 182, 212, 0.14));
       border-color: rgba(16, 185, 129, 0.65);
       color: var(--emerald-bright);
     }
@@ -1017,14 +1080,14 @@
     }
 
     .m-cell .m-d {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
     }
 
     .m-cell .m-dt {
-      font-size: 9.5px;
-      opacity: 0.8;
-      margin-top: 1px;
+      font-size: 9px;
+      opacity: 0.85;
+      margin-top: 2px;
     }
 
     /* Settings & Backup Cards */
@@ -1354,7 +1417,7 @@
         <stop offset="100%" stop-color="#fde047" />
       </linearGradient>
 
-      <!-- Tier 6: 90-118 Days Mythic Aurora -->
+      <!-- Tier 6: 90+ Days Mythic Aurora -->
       <linearGradient id="flameMythic" x1="0%" y1="100%" x2="15%" y2="0%">
         <stop offset="0%" stop-color="#f59e0b" />
         <stop offset="35%" stop-color="#10b981" />
@@ -1372,9 +1435,15 @@
     <div class="top-bar">
       <div class="brand-pill">
         <span class="live-dot"></span>
-        <span>MONK MODE • 118D</span>
+        <span>MONK MODE • ∞ UNLIMITED</span>
       </div>
-      <button class="today-chip" onclick="jumpToToday()">⚡ กลับไปวันนี้</button>
+      <div class="top-actions">
+        <label class="today-chip" title="เลือกวันที่ต้องการดู">
+          <span>📅 เลือกวัน</span>
+          <input type="date" class="hidden-date-input" id="jumpDatePicker" onchange="jumpToPickedDate(this.value)" />
+        </label>
+        <button class="today-chip" onclick="jumpToToday()">⚡ วันนี้</button>
+      </div>
     </div>
 
     <!-- Hero Dashboard -->
@@ -1382,12 +1451,11 @@
       <div class="hero-main">
         <div class="hero-info">
           <div class="day-kicker">
-            <span class="day-badge mono" id="dayTitle">DAY 01 / 118</span>
+            <span class="day-badge mono" id="dayTitle">TODAY</span>
             <span class="status-pill" id="dailyStatusBadge">ยังไม่มีภารกิจ</span>
           </div>
-          <div class="hero-date" id="dayDateText">วันพฤหัสบดีที่ 3 ธันวาคม 2569</div>
-          <div class="hero-phase" id="phaseTitle">รอบที่ 1: วางฐานวินัยและสร้างความสม่ำเสมอ</div>
-          <div id="resetBadge"></div>
+          <div class="hero-date" id="dayDateText" onclick="document.getElementById('jumpDatePicker').showPicker && document.getElementById('jumpDatePicker').showPicker()">วันเสาร์ที่ 5 ธันวาคม 2569</div>
+          <div class="hero-phase" id="phaseTitle">โหมดวินัยไม่จำกัดวัน • สะสมความสม่ำเสมอได้ตลอดชีพ</div>
         </div>
 
         <div class="ring-box">
@@ -1404,16 +1472,16 @@
 
       <div class="bento-stats">
         <div class="bento-item">
-          <span class="bento-lbl">ผ่านเกณฑ์รวม</span>
-          <span class="bento-val mono" style="color: var(--emerald-bright);" id="statPassed">0/118</span>
+          <span class="bento-lbl">ผ่านเกณฑ์สะสม</span>
+          <span class="bento-val mono" style="color: var(--emerald-bright);" id="statPassed">0 วัน</span>
         </div>
         <div class="bento-item">
           <span class="bento-lbl">สตรีคสูงสุด</span>
           <span class="bento-val" style="color: #fb923c;" id="statStreak">🔥 0 วัน</span>
         </div>
         <div class="bento-item">
-          <span class="bento-lbl">เหลือถึง 30 มี.ค.</span>
-          <span class="bento-val" style="color: var(--cyan-bright);" id="statCountdown">118 วัน</span>
+          <span class="bento-lbl">สตรีคปัจจุบัน</span>
+          <span class="bento-val" style="color: var(--cyan-bright);" id="statCurrentStreak">⚡ 0 วัน</span>
         </div>
       </div>
     </section>
@@ -1451,7 +1519,7 @@
       <div class="flame-tiers-strip" id="flameTiersStrip"></div>
     </section>
 
-    <!-- Horizontal Day Ribbon -->
+    <!-- Infinite Horizontal Day Ribbon -->
     <div class="ribbon-wrap">
       <button class="arrow-btn" id="prevBtn" onclick="changeDay(-1)" aria-label="วันก่อนหน้า">‹</button>
       <div class="day-ribbon" id="dayRibbon"></div>
@@ -1485,29 +1553,44 @@
       </div>
     </div>
 
-    <!-- VIEW 2: 118-DAY MATRIX -->
+    <!-- VIEW 2: INFINITE MONTHLY CALENDAR -->
     <div class="view-section" id="viewMatrix">
       <div class="glass-panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <strong style="font-size:15px; color:#fff;">แผนที่ความสำเร็จ 118 วัน</strong>
-          <span class="mono" style="font-size:12px; color:var(--cyan-bright);" id="statPercent">0%</span>
+        <div class="cal-header">
+          <div class="cal-nav-group">
+            <button class="cal-nav-btn" onclick="changeCalendarYear(-1)" title="ปีก่อนหน้า">«</button>
+            <button class="cal-nav-btn" onclick="changeCalendarMonth(-1)" title="เดือนก่อนหน้า">‹</button>
+          </div>
+          <div class="cal-title-wrap">
+            <div class="cal-month-title" id="calMonthTitle">ธันวาคม 2569</div>
+            <div class="cal-month-sub" id="calMonthSummary">ผ่านเกณฑ์เดือนนี้ 0 วัน</div>
+          </div>
+          <div class="cal-nav-group">
+            <button class="cal-nav-btn" onclick="changeCalendarMonth(1)" title="เดือนถัดไป">›</button>
+            <button class="cal-nav-btn" onclick="changeCalendarYear(1)" title="ปีถัดไป">»</button>
+          </div>
         </div>
 
-        <div class="filter-pills" id="roundTabs">
-          <button class="f-pill active" onclick="filterRound(0, this)">ทั้งหมด (118)</button>
-          <button class="f-pill" onclick="filterRound(1, this)">รอบ 1: ธ.ค. (1–29)</button>
-          <button class="f-pill" onclick="filterRound(2, this)">รอบ 2: ม.ค. (30–60)</button>
-          <button class="f-pill" onclick="filterRound(3, this)">รอบ 3: ก.พ. (61–88)</button>
-          <button class="f-pill" onclick="filterRound(4, this)">รอบ 4: มี.ค. (89–118)</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
+          <div class="legend-row" style="margin-bottom:0;">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--emerald);"></span>ผ่านเกณฑ์ (≥80%)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--violet);"></span>ทำบางส่วน</span>
+            <span class="legend-item"><span class="legend-swatch" style="border:1.5px solid var(--purple);"></span>วันนี้</span>
+          </div>
+          <button class="f-btn" onclick="jumpCalendarToCurrentMonth()">กลับเดือนนี้</button>
         </div>
 
-        <div class="legend-row">
-          <span class="legend-item"><span class="legend-swatch" style="background:var(--emerald);"></span>ผ่านเกณฑ์ (≥80%)</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:var(--violet);"></span>ทำบางส่วน</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:rgba(255,255,255,0.12);"></span>ยังไม่เริ่ม</span>
+        <div class="cal-weekdays">
+          <div class="cal-wd sun">อา.</div>
+          <div class="cal-wd">จ.</div>
+          <div class="cal-wd">อ.</div>
+          <div class="cal-wd">พ.</div>
+          <div class="cal-wd">พฤ.</div>
+          <div class="cal-wd">ศ.</div>
+          <div class="cal-wd sat">ส.</div>
         </div>
 
-        <div class="matrix-grid" id="daysGrid"></div>
+        <div class="calendar-grid" id="daysGrid"></div>
       </div>
     </div>
 
@@ -1555,7 +1638,7 @@
   <!-- Floating Bottom Dock -->
   <nav class="bottom-dock">
     <button class="dock-btn active" id="dockToday" onclick="switchTab('Today')">✓ ภารกิจวันนี้</button>
-    <button class="dock-btn" id="dockMatrix" onclick="switchTab('Matrix')">▦ ตาราง 118 วัน</button>
+    <button class="dock-btn" id="dockMatrix" onclick="switchTab('Matrix')">📅 ปฏิทิน</button>
     <button class="dock-btn" id="dockTools" onclick="switchTab('Tools')">⚙ ตั้งค่า</button>
   </nav>
 
@@ -1563,7 +1646,7 @@
   <div class="modal-backdrop" id="addModal">
     <div class="modal-box">
       <h3>➕ เพิ่มภารกิจประจำวัน</h3>
-      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">ภารกิจที่เพิ่มจะแสดงในทุกวันเพื่อให้คุณติ๊กสะสมสตรีคต่อเนื่อง</p>
+      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">ภารกิจที่เพิ่มจะแสดงในทุกวันเพื่อให้คุณติ๊กสะสมสตรีคต่อเนื่องไปเรื่อยๆ</p>
 
       <div class="form-field">
         <label class="form-label" for="newTaskLabel">ชื่อภารกิจ / เป้าหมาย *</label>
@@ -1608,14 +1691,9 @@
   </div>
 
   <script>
-    const START_DATE = new Date(2026, 11, 3); // 3 ธ.ค. 2569
-    const END_DATE = new Date(2027, 2, 30);   // 30 มี.ค. 2570
-    const TOTAL_DAYS = 118;
-    const STORAGE_KEY = "monk_mode_118_purple_v4";
-    const LEGACY_STORAGE_KEYS = ["monk_mode_118_purple_v3", "monk_mode_118_purple_v2"];
-
-    // เริ่มต้นแบบว่างเปล่า ผู้ใช้สามารถเพิ่มภารกิจของตัวเองได้อิสระ
-    const DEFAULT_TASKS = [];
+    const LEGACY_START_DATE = new Date(2026, 11, 3); // สำหรับโอนย้ายข้อมูลเก่า (ถ้ามี)
+    const STORAGE_KEY = "monk_mode_infinite_v1";
+    const LEGACY_STORAGE_KEYS = ["monk_mode_118_purple_v4", "monk_mode_118_purple_v3"];
 
     // 6 TikTok-inspired Streak Flame Tiers + Tier 0 (Unlit)
     const FLAME_TIERS = [
@@ -1688,7 +1766,7 @@
       {
         level: 6,
         minDays: 90,
-        shortLabel: "90d ออโรร่า",
+        shortLabel: "90d+ ออโรร่า",
         name: "ระดับ 6 • ไฟออโรร่าทองคำขาว",
         gradId: "flameMythic",
         color: "#fde047",
@@ -1699,13 +1777,50 @@
     ];
 
     const THAI_DAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+    const SHORT_DAYS = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
     const THAI_MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
     const SHORT_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-    const RESET_DAY_NUMS = [29, 60, 88];
+
+    // --- Date Utilities (Unlimited Timeline) ---
+    function getTodayDate() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function toDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(keyStr) {
+      const parts = keyStr.split("-").map(Number);
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function addDays(dateObj, delta) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      d.setDate(d.getDate() + delta);
+      return d;
+    }
+
+    function isSameDate(a, b) {
+      return a.getFullYear() === b.getFullYear() &&
+             a.getMonth() === b.getMonth() &&
+             a.getDate() === b.getDate();
+    }
+
+    function getDayDiffFromToday(targetDate) {
+      const today = getTodayDate();
+      const cleanTarget = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+      return Math.round((cleanTarget - today) / (1000 * 60 * 60 * 24));
+    }
 
     let state = loadState();
-    let currentDay = getInitialDayIndex();
-    let activeRoundFilter = 0;
+    let selectedDate = getTodayDate();
+    let calendarViewYear = selectedDate.getFullYear();
+    let calendarViewMonth = selectedDate.getMonth();
     let previewTierLevel = null;
     let previewTimeout = null;
     let toastTimeout = null;
@@ -1719,7 +1834,9 @@
       document.getElementById("dock" + tabName).classList.add("active");
 
       if (tabName === "Matrix") {
-        renderGrid();
+        calendarViewYear = selectedDate.getFullYear();
+        calendarViewMonth = selectedDate.getMonth();
+        renderCalendar();
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1760,7 +1877,46 @@
       }, 3200);
     }
 
-    // --- Core State & Logic ---
+    // --- Core State & Auto-Migration ---
+    function migrateLegacyData(legacyParsed) {
+      const newRecords = {};
+      const newNotes = {};
+
+      if (legacyParsed.records) {
+        Object.keys(legacyParsed.records).forEach(k => {
+          if (k.includes("-")) {
+            newRecords[k] = legacyParsed.records[k];
+          } else {
+            const dayIdx = parseInt(k, 10);
+            if (!isNaN(dayIdx) && dayIdx >= 1) {
+              const dateKey = toDateKey(addDays(LEGACY_START_DATE, dayIdx - 1));
+              newRecords[dateKey] = legacyParsed.records[k];
+            }
+          }
+        });
+      }
+
+      if (legacyParsed.notes) {
+        Object.keys(legacyParsed.notes).forEach(k => {
+          if (k.includes("-")) {
+            newNotes[k] = legacyParsed.notes[k];
+          } else {
+            const dayIdx = parseInt(k, 10);
+            if (!isNaN(dayIdx) && dayIdx >= 1) {
+              const dateKey = toDateKey(addDays(LEGACY_START_DATE, dayIdx - 1));
+              newNotes[dateKey] = legacyParsed.notes[k];
+            }
+          }
+        });
+      }
+
+      return {
+        tasks: Array.isArray(legacyParsed.tasks) ? legacyParsed.tasks : [],
+        records: newRecords,
+        notes: newNotes
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1773,16 +1929,11 @@
           };
         }
 
-        // คงบันทึกประจำวันเดิมไว้หากเคยใช้งานเวอร์ชันก่อนหน้า แต่เริ่มรายการภารกิจใหม่แบบว่างเปล่า
+        // โอนย้ายข้อมูลจากเวอร์ชัน 118 วันอัตโนมัติ (ถ้าเคยบันทึกไว้)
         for (const legacyKey of LEGACY_STORAGE_KEYS) {
           const legacyRaw = localStorage.getItem(legacyKey);
           if (legacyRaw) {
-            const legacyParsed = JSON.parse(legacyRaw);
-            const migrated = {
-              tasks: [],
-              records: {},
-              notes: legacyParsed.notes || {}
-            };
+            const migrated = migrateLegacyData(JSON.parse(legacyRaw));
             localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
             return migrated;
           }
@@ -1795,32 +1946,6 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function getDateForDay(dayNum) {
-      const d = new Date(START_DATE);
-      d.setDate(START_DATE.getDate() + (dayNum - 1));
-      return d;
-    }
-
-    function getInitialDayIndex() {
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const diff = Math.floor((today - START_DATE) / (1000 * 60 * 60 * 24)) + 1;
-      if (diff >= 1 && diff <= TOTAL_DAYS) return diff;
-      return 1;
-    }
-
-    function getRoundInfo(dayNum) {
-      if (dayNum <= 29) {
-        return { round: 1, title: "รอบที่ 1 (วันที่ 1–29) • วางฐานวินัยและสร้างความสม่ำเสมอ" };
-      } else if (dayNum <= 60) {
-        return { round: 2, title: "รอบที่ 2 (วันที่ 30–60) • เร่งสปีดเป้าหมายและเก็บคะแนน" };
-      } else if (dayNum <= 88) {
-        return { round: 3, title: "รอบที่ 3 (วันที่ 61–88) • ติวเข้มสอบปลายภาค & มอบตัวเรียนต่อ" };
-      } else {
-        return { round: 4, title: "รอบที่ 4 (วันที่ 89–118) • โค้งสุดท้ายสู่เส้นชัย 30 มีนาคม" };
-      }
-    }
-
     function getCategoryClass(catName) {
       if (catName.includes("เช้า")) return "cat-morning";
       if (catName.includes("เป้าหมาย")) return "cat-goal";
@@ -1829,7 +1954,23 @@
       return "cat-default";
     }
 
-    // --- Streak & Flame Tier Calculation ---
+    // --- Streak & Flame Tier Calculation (Unlimited Days) ---
+    function isDatePassed(dateObj) {
+      const key = toDateKey(dateObj);
+      const rec = state.records[key] || {};
+      const total = state.tasks.length;
+      if (total === 0) return false;
+      const done = state.tasks.filter(t => rec[t.id]).length;
+      return (done / total) >= 0.8;
+    }
+
+    function isDatePartial(dateObj) {
+      const key = toDateKey(dateObj);
+      const rec = state.records[key] || {};
+      const done = state.tasks.filter(t => rec[t.id]).length;
+      return done > 0 && !isDatePassed(dateObj);
+    }
+
     function getTierForStreak(streakDays) {
       let matched = FLAME_TIERS[0];
       for (let i = 0; i < FLAME_TIERS.length; i++) {
@@ -1844,20 +1985,17 @@
       return FLAME_TIERS.find(t => t.level === currentLevel + 1) || null;
     }
 
-    function getStreakInfoForDay(targetDay) {
-      const todayPassed = isDayPassed(targetDay);
+    function getStreakInfoForDate(targetDate) {
+      const todayPassed = isDatePassed(targetDate);
       let streak = 0;
+      let cursor = todayPassed ? new Date(targetDate) : addDays(targetDate, -1);
 
-      if (todayPassed) {
-        for (let d = targetDay; d >= 1; d--) {
-          if (isDayPassed(d)) streak++;
-          else break;
-        }
-      } else {
-        for (let d = targetDay - 1; d >= 1; d--) {
-          if (isDayPassed(d)) streak++;
-          else break;
-        }
+      // นับสตรีคย้อนหลังต่อเนื่องแบบไม่จำกัดจำนวนวัน
+      let safetyCounter = 0;
+      while (safetyCounter < 50000 && isDatePassed(cursor)) {
+        streak++;
+        cursor = addDays(cursor, -1);
+        safetyCounter++;
       }
 
       let status = "unlit"; // unlit | pending | lit
@@ -1878,7 +2016,7 @@
     }
 
     function renderFlameCard(justIgnited = false) {
-      const info = getStreakInfoForDay(currentDay);
+      const info = getStreakInfoForDate(selectedDate);
       const actualTier = getTierForStreak(info.streak);
       const isPreviewing = previewTierLevel !== null;
       const displayTier = isPreviewing
@@ -1926,7 +2064,8 @@
         numEl.style.color = effectiveStatus !== "unlit" ? displayTier.color : "#9ca3af";
         unitEl.textContent = "วันติด";
 
-        const dayChecked = state.records[currentDay] || {};
+        const dateKey = toDateKey(selectedDate);
+        const dayChecked = state.records[dateKey] || {};
         const total = state.tasks.length;
         const done = state.tasks.filter(t => dayChecked[t.id]).length;
         const requiredCount = Math.ceil(total * 0.8);
@@ -1972,7 +2111,7 @@
         } else {
           barFillEl.style.width = "100%";
           barFillEl.style.background = displayTier.barBg;
-          nextHintEl.textContent = "🏆 ปลดล็อกสีไฟระดับสูงสุดแล้ว รักษาสตรีคต่อไป!";
+          nextHintEl.textContent = "🏆 ปลดล็อกสีไฟระดับสูงสุดแล้ว สะสมสถิติต่อเนื่องได้ไม่จำกัด!";
         }
       }
 
@@ -1991,68 +2130,78 @@
       });
     }
 
+    // --- Infinite Horizontal Day Ribbon (-14 to +14 days around selectedDate) ---
     function renderRibbon() {
       const ribbon = document.getElementById("dayRibbon");
       ribbon.innerHTML = "";
+      const today = getTodayDate();
 
-      for (let i = 1; i <= TOTAL_DAYS; i++) {
-        const d = getDateForDay(i);
+      for (let offset = -14; offset <= 14; offset++) {
+        const d = addDays(selectedDate, offset);
         const pill = document.createElement("div");
         let cls = "ribbon-pill";
-        if (i === currentDay) cls += " active";
+        if (offset === 0) cls += " active";
+        if (isSameDate(d, today)) cls += " is-today";
 
-        const passed = isDayPassed(i);
+        const passed = isDatePassed(d);
         let dotStyle = "";
         if (passed) {
           cls += " passed";
-          const dayStreak = getStreakInfoForDay(i).streak;
+          const dayStreak = getStreakInfoForDate(d).streak;
           const tier = getTierForStreak(dayStreak);
           dotStyle = `background:${tier.color}; box-shadow:0 0 7px ${tier.color};`;
-        } else if (isDayPartial(i)) {
+        } else if (isDatePartial(d)) {
           cls += " partial";
         }
 
         pill.className = cls;
-        pill.id = "rpill-" + i;
+        if (offset === 0) pill.id = "activeRibbonPill";
         pill.innerHTML = `
-          <span class="r-day mono">D${i}</span>
-          <span class="r-date">${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}</span>
+          <span class="r-dow">${SHORT_DAYS[d.getDay()]}</span>
+          <span class="r-day mono">${d.getDate()}</span>
+          <span class="r-date">${SHORT_MONTHS[d.getMonth()]}</span>
           <span class="r-dot" style="${dotStyle}"></span>
         `;
         pill.onclick = () => {
           previewTierLevel = null;
-          currentDay = i;
+          selectedDate = d;
           render();
         };
         ribbon.appendChild(pill);
       }
 
-      const activeEl = document.getElementById("rpill-" + currentDay);
+      const activeEl = document.getElementById("activeRibbonPill");
       if (activeEl) {
         activeEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       }
     }
 
+    function getRelativeDayBadgeText(targetDate) {
+      const diff = getDayDiffFromToday(targetDate);
+      const thaiYearShort = String(targetDate.getFullYear() + 543).slice(-2);
+      if (diff === 0) return `TODAY • พ.ศ. ${targetDate.getFullYear() + 543}`;
+      if (diff === -1) return `YESTERDAY • พ.ศ. ${targetDate.getFullYear() + 543}`;
+      if (diff === 1) return `TOMORROW • พ.ศ. ${targetDate.getFullYear() + 543}`;
+      if (diff < 0) return `${Math.abs(diff)} วันที่แล้ว • '${thaiYearShort}`;
+      return `อีก ${diff} วันข้างหน้า • '${thaiYearShort}`;
+    }
+
     function render(justIgnited = false) {
-      const d = getDateForDay(currentDay);
-      const thaiYear = d.getFullYear() + 543;
-      const dayStr = String(currentDay).padStart(2, "0");
+      const thaiYear = selectedDate.getFullYear() + 543;
+      const dateKey = toDateKey(selectedDate);
 
-      document.getElementById("dayTitle").textContent = `DAY ${dayStr} / ${TOTAL_DAYS}`;
-      document.getElementById("dayDateText").textContent = `วัน${THAI_DAYS[d.getDay()]}ที่ ${d.getDate()} ${THAI_MONTHS[d.getMonth()]} ${thaiYear}`;
-      document.getElementById("phaseTitle").textContent = getRoundInfo(currentDay).title;
+      document.getElementById("jumpDatePicker").value = dateKey;
+      document.getElementById("dayTitle").textContent = getRelativeDayBadgeText(selectedDate);
+      document.getElementById("dayDateText").textContent = `วัน${THAI_DAYS[selectedDate.getDay()]}ที่ ${selectedDate.getDate()} ${THAI_MONTHS[selectedDate.getMonth()]} ${thaiYear}`;
 
-      const resetEl = document.getElementById("resetBadge");
-      if (RESET_DAY_NUMS.includes(currentDay)) {
-        resetEl.innerHTML = `<div class="special-tag">✨ Reset Day: พักผ่อนรีชาร์จพลัง แต่รักษาเวลานอน</div>`;
-      } else if (currentDay === TOTAL_DAYS) {
-        resetEl.innerHTML = `<div class="special-tag" style="color:var(--emerald-bright); border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.14);">🏁 วันสุดท้ายของภารกิจ 4 เดือน!</div>`;
+      const diff = getDayDiffFromToday(selectedDate);
+      if (diff === 0) {
+        document.getElementById("phaseTitle").textContent = "วันนี้ • โฟกัสวินัยปัจจุบันให้ครบตามเป้า";
+      } else if (diff < 0) {
+        document.getElementById("phaseTitle").textContent = `บันทึกย้อนหลัง • วันที่ ${selectedDate.getDate()} ${THAI_MONTHS[selectedDate.getMonth()]} ${thaiYear}`;
       } else {
-        resetEl.innerHTML = "";
+        document.getElementById("phaseTitle").textContent = `วางแผนล่วงหน้า • วันที่ ${selectedDate.getDate()} ${THAI_MONTHS[selectedDate.getMonth()]} ${thaiYear}`;
       }
-
-      document.getElementById("prevBtn").disabled = currentDay <= 1;
-      document.getElementById("nextBtn").disabled = currentDay >= TOTAL_DAYS;
 
       // Update Toolbar Pills
       const totalTasks = state.tasks.length;
@@ -2062,14 +2211,14 @@
       // Render Checklist or Empty State
       const container = document.getElementById("checklistContainer");
       container.innerHTML = "";
-      const dayChecked = state.records[currentDay] || {};
+      const dayChecked = state.records[dateKey] || {};
 
       if (totalTasks === 0) {
         container.innerHTML = `
           <div class="empty-tasks-card">
             <div class="empty-icon">✨</div>
             <div class="empty-title">ยังไม่มีภารกิจประจำวัน</div>
-            <div class="empty-sub">เพิ่มเป้าหมายหรือวินัยที่คุณอยากทำทุกวัน ระบบจะคำนวณเกณฑ์ ≥ 80% เพื่อจุดไฟสตรีคให้อัตโนมัติ</div>
+            <div class="empty-sub">เพิ่มเป้าหมายหรือวินัยที่คุณอยากทำทุกวัน ระบบจะคำนวณเกณฑ์ ≥ 80% เพื่อจุดไฟสตรีคต่อเนื่องแบบไม่จำกัดวัน</div>
             <button class="f-btn primary lg" onclick="openAddModal()">+ เพิ่มภารกิจแรกของคุณ</button>
           </div>
         `;
@@ -2146,32 +2295,40 @@
 
       // Note
       const noteEl = document.getElementById("dayNote");
-      noteEl.value = state.notes[currentDay] || "";
+      noteEl.value = state.notes[dateKey] || "";
       noteEl.oninput = (e) => {
-        state.notes[currentDay] = e.target.value;
+        const val = e.target.value;
+        if (val.trim() === "") {
+          delete state.notes[dateKey];
+        } else {
+          state.notes[dateKey] = val;
+        }
         saveState();
       };
 
       renderFlameCard(justIgnited);
       renderStats();
       renderRibbon();
-      renderGrid();
+      if (document.getElementById("viewMatrix").classList.contains("active")) {
+        renderCalendar();
+      }
     }
 
     function toggleTask(taskId, checked) {
-      const wasPassedBefore = isDayPassed(currentDay);
-      const prevTier = getTierForStreak(getStreakInfoForDay(currentDay).streak);
+      const dateKey = toDateKey(selectedDate);
+      const wasPassedBefore = isDatePassed(selectedDate);
+      const prevTier = getTierForStreak(getStreakInfoForDate(selectedDate).streak);
 
-      if (!state.records[currentDay]) state.records[currentDay] = {};
-      state.records[currentDay][taskId] = checked;
+      if (!state.records[dateKey]) state.records[dateKey] = {};
+      state.records[dateKey][taskId] = checked;
       saveState();
 
-      const isPassedNow = isDayPassed(currentDay);
+      const isPassedNow = isDatePassed(selectedDate);
       const justIgnited = !wasPassedBefore && isPassedNow;
       previewTierLevel = null;
 
       if (justIgnited) {
-        const newInfo = getStreakInfoForDay(currentDay);
+        const newInfo = getStreakInfoForDate(selectedDate);
         const newTier = getTierForStreak(newInfo.streak);
         const isLevelUp = newTier.level > prevTier.level && newTier.level > 1;
 
@@ -2189,103 +2346,136 @@
     }
 
     function changeDay(delta) {
-      const next = currentDay + delta;
-      if (next >= 1 && next <= TOTAL_DAYS) {
-        previewTierLevel = null;
-        currentDay = next;
-        render();
-      }
+      previewTierLevel = null;
+      selectedDate = addDays(selectedDate, delta);
+      render();
     }
 
     function jumpToToday() {
       previewTierLevel = null;
-      currentDay = getInitialDayIndex();
+      selectedDate = getTodayDate();
+      calendarViewYear = selectedDate.getFullYear();
+      calendarViewMonth = selectedDate.getMonth();
       switchTab("Today");
       render();
     }
 
-    function isDayPassed(dayNum) {
-      const rec = state.records[dayNum] || {};
-      const total = state.tasks.length;
-      if (total === 0) return false;
-      const done = state.tasks.filter(t => rec[t.id]).length;
-      return (done / total) >= 0.8;
+    function jumpToPickedDate(isoStr) {
+      if (!isoStr) return;
+      previewTierLevel = null;
+      selectedDate = parseDateKey(isoStr);
+      calendarViewYear = selectedDate.getFullYear();
+      calendarViewMonth = selectedDate.getMonth();
+      render();
     }
 
-    function isDayPartial(dayNum) {
-      const rec = state.records[dayNum] || {};
-      const done = state.tasks.filter(t => rec[t.id]).length;
-      return done > 0 && !isDayPassed(dayNum);
-    }
-
+    // --- All-Time Infinite Stats Calculation ---
     function renderStats() {
-      let passedCount = 0;
+      const keys = Object.keys(state.records).sort();
+      let passedTotal = 0;
       let maxStreak = 0;
-      let curStreak = 0;
+      let curRun = 0;
+      let prevDateObj = null;
 
-      for (let i = 1; i <= TOTAL_DAYS; i++) {
-        if (isDayPassed(i)) {
-          passedCount++;
-          curStreak++;
-          if (curStreak > maxStreak) maxStreak = curStreak;
-        } else {
-          curStreak = 0;
+      keys.forEach(k => {
+        const dObj = parseDateKey(k);
+        if (isDatePassed(dObj)) {
+          passedTotal++;
+          if (prevDateObj && Math.round((dObj - prevDateObj) / (1000 * 60 * 60 * 24)) === 1) {
+            curRun++;
+          } else {
+            curRun = 1;
+          }
+          if (curRun > maxStreak) maxStreak = curRun;
+          prevDateObj = dObj;
         }
-      }
+      });
 
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const daysLeft = Math.max(0, Math.ceil((END_DATE - today) / (1000 * 60 * 60 * 24)));
+      const currentStreak = getStreakInfoForDate(getTodayDate()).streak;
 
-      document.getElementById("statPassed").textContent = `${passedCount}/${TOTAL_DAYS}`;
+      document.getElementById("statPassed").textContent = `${passedTotal} วัน`;
       document.getElementById("statStreak").textContent = `🔥 ${maxStreak} วัน`;
-      document.getElementById("statPercent").textContent = `สำเร็จ ${Math.round((passedCount / TOTAL_DAYS) * 100)}%`;
-      document.getElementById("statCountdown").textContent = `${daysLeft} วัน`;
+      document.getElementById("statCurrentStreak").textContent = `⚡ ${currentStreak} วัน`;
     }
 
-    function filterRound(roundNum, btn) {
-      activeRoundFilter = roundNum;
-      document.querySelectorAll("#roundTabs .f-pill").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderGrid();
+    // --- Infinite Monthly Calendar View ---
+    function changeCalendarMonth(delta) {
+      const d = new Date(calendarViewYear, calendarViewMonth + delta, 1);
+      calendarViewYear = d.getFullYear();
+      calendarViewMonth = d.getMonth();
+      renderCalendar();
     }
 
-    function renderGrid() {
+    function changeCalendarYear(delta) {
+      calendarViewYear += delta;
+      renderCalendar();
+    }
+
+    function jumpCalendarToCurrentMonth() {
+      const today = getTodayDate();
+      calendarViewYear = today.getFullYear();
+      calendarViewMonth = today.getMonth();
+      renderCalendar();
+    }
+
+    function renderCalendar() {
       const grid = document.getElementById("daysGrid");
       grid.innerHTML = "";
 
-      for (let i = 1; i <= TOTAL_DAYS; i++) {
-        const r = getRoundInfo(i).round;
-        if (activeRoundFilter !== 0 && r !== activeRoundFilter) continue;
+      const thaiYear = calendarViewYear + 543;
+      document.getElementById("calMonthTitle").textContent = `${THAI_MONTHS[calendarViewMonth]} ${thaiYear}`;
 
-        const d = getDateForDay(i);
+      const firstDayOfMonth = new Date(calendarViewYear, calendarViewMonth, 1);
+      const startWeekday = firstDayOfMonth.getDay(); // 0 (Sun) - 6 (Sat)
+      const daysInMonth = new Date(calendarViewYear, calendarViewMonth + 1, 0).getDate();
+      const today = getTodayDate();
+      let passedInMonth = 0;
+
+      // Blank cells before day 1
+      for (let b = 0; b < startWeekday; b++) {
+        const blank = document.createElement("div");
+        blank.className = "m-cell empty";
+        grid.appendChild(blank);
+      }
+
+      for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+        const cellDate = new Date(calendarViewYear, calendarViewMonth, dayNum);
         const cell = document.createElement("div");
         let cls = "m-cell";
-        if (i === currentDay) cls += " selected";
+        if (isSameDate(cellDate, today)) cls += " today-mark";
+        if (isSameDate(cellDate, selectedDate)) cls += " selected";
 
-        if (isDayPassed(i)) {
+        let statusTag = "";
+        if (isDatePassed(cellDate)) {
+          passedInMonth++;
           cls += " passed";
-          const dayStreak = getStreakInfoForDay(i).streak;
+          const dayStreak = getStreakInfoForDate(cellDate).streak;
           const tier = getTierForStreak(dayStreak);
           cell.style.borderColor = tier.color;
           cell.style.color = tier.color;
-        } else if (isDayPartial(i)) {
+          statusTag = `🔥${dayStreak}`;
+        } else if (isDatePartial(cellDate)) {
           cls += " partial";
+          statusTag = "•••";
+        } else if (isSameDate(cellDate, today)) {
+          statusTag = "วันนี้";
         }
 
         cell.className = cls;
         cell.innerHTML = `
-          <div class="m-d mono">D${i}</div>
-          <div class="m-dt">${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}</div>
+          <div class="m-d mono">${dayNum}</div>
+          <div class="m-dt">${statusTag}</div>
         `;
         cell.onclick = () => {
           previewTierLevel = null;
-          currentDay = i;
+          selectedDate = cellDate;
           render();
           switchTab("Today");
         };
         grid.appendChild(cell);
       }
+
+      document.getElementById("calMonthSummary").textContent = `ผ่านเกณฑ์เดือนนี้ ${passedInMonth} / ${daysInMonth} วัน`;
     }
 
     // --- Quick Add Task Modal ---
@@ -2335,7 +2525,6 @@
       showStreakToast(`✅ เพิ่มภารกิจ "${label}" แล้ว`, "#22d3ee");
     }
 
-    // กด Enter ในช่องชื่อภารกิจเพื่อบันทึกได้ทันที
     document.getElementById("newTaskLabel").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -2408,7 +2597,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "monk-mode-118days-backup.json";
+      a.download = "monk-mode-infinite-backup.json";
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -2425,7 +2614,7 @@
           try {
             const parsed = JSON.parse(ev.target.result);
             if (Array.isArray(parsed.tasks) && parsed.records) {
-              state = parsed;
+              state = migrateLegacyData(parsed);
               saveState();
               render(false);
               alert("กู้คืนข้อมูลสำเร็จ!");
