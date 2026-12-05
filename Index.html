@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MONK MODE // 118 DAYS PROTOCOL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #06060c;
+      --bg-surface: rgba(18, 17, 30, 0.78);
+      --bg-surface-solid: #12111e;
+      --bg-card: rgba(25, 23, 42, 0.72);
+      --bg-card-hover: rgba(35, 32, 58, 0.85);
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(168, 85, 247, 0.42);
+      --text-primary: #f8f7ff;
+      --text-secondary: #9b96b8;
+      --text-dim: #635e80;
+
+      /* Accent Palette */
+      --violet: #8b5cf6;
+      --purple: #a855f7;
+      --cyan: #06b6d4;
+      --cyan-bright: #22d3ee;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --amber: #f59e0b;
+      --pink: #ec4899;
+      --danger: #f43f5e;
+
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(139, 92, 246, 0.24), transparent),
+        radial-gradient(circle at 90% 35%, rgba(6, 182, 212, 0.11), transparent 45%),
+        radial-gradient(circle at 10% 80%, rgba(236, 72, 153, 0.09), transparent 45%);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 14px 14px 96px;
+    }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Floating Streak Toast */
+    .streak-toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120%);
+      background: rgba(18, 16, 34, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(251, 146, 60, 0.65);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8), 0 0 24px rgba(249, 115, 22, 0.35);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      white-space: nowrap;
+      max-width: calc(100% - 28px);
+    }
+
+    .streak-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Top Minimal Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px 14px;
+      gap: 10px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: #ddd6fe;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan-bright);
+      box-shadow: 0 0 10px var(--cyan-bright);
+      animation: blink 2s infinite ease-in-out;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    .today-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      color: var(--cyan-bright);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .today-chip:hover, .today-chip:active {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.45);
+      transform: translateY(-1px);
+    }
+
+    /* Hero HUD Card */
+    .hero-card {
+      background: linear-gradient(155deg, rgba(28, 24, 52, 0.85) 0%, rgba(14, 13, 25, 0.92) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .day-kicker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .day-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--cyan-bright);
+      letter-spacing: 0.6px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      border: 1px solid var(--hairline);
+    }
+
+    .status-pill.passed {
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--emerald-bright);
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.25);
+    }
+
+    .hero-date {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+
+    .hero-phase {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .special-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--cyan-bright);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+    }
+
+    /* Circular Daily Ring */
+    .ring-box {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-box svg {
+      width: 86px;
+      height: 86px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 7;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: url(#dailyGrad);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 226.2;
+      stroke-dashoffset: 226.2;
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-progress.passed {
+      stroke: url(#passedGrad);
+    }
+
+    .ring-center {
+      position: absolute;
+      text-align: center;
+    }
+
+    .ring-pct {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .ring-sub {
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Compact Bento Stats Strip */
+    .bento-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .bento-item {
+      background: rgba(9, 8, 18, 0.55);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .bento-lbl {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .bento-val {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    /* TIKTOK-STYLE STREAK FLAME CARD */
+    .flame-card {
+      background: linear-gradient(145deg, rgba(22, 19, 40, 0.92), rgba(11, 10, 21, 0.96));
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-xl);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .flame-ambient {
+      position: absolute;
+      top: -30px;
+      left: -20px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      filter: blur(36px);
+      opacity: 0.25;
+      pointer-events: none;
+      transition: background 0.5s ease, opacity 0.5s ease;
+    }
+
+    .flame-card.lit .flame-ambient {
+      opacity: 0.48;
+    }
+
+    .flame-top {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .flame-visual {
+      width: 72px;
+      height: 78px;
+      border-radius: 20px;
+      background: rgba(8, 7, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      transition: box-shadow 0.4s ease, border-color 0.4s ease;
+    }
+
+    .flame-svg {
+      width: 48px;
+      height: 54px;
+      overflow: visible;
+      transform-origin: 50% 88%;
+      transition: filter 0.35s ease, opacity 0.35s ease;
+    }
+
+    .flame-card.unlit .flame-svg {
+      opacity: 0.55;
+      filter: grayscale(0.6);
+    }
+
+    .flame-card.pending .flame-svg {
+      opacity: 0.72;
+      animation: flamePulseWait 2.2s infinite ease-in-out;
+    }
+
+    .flame-card.lit .flame-svg {
+      opacity: 1;
+      animation: flameDance 1.8s infinite ease-in-out alternate;
+    }
+
+    .flame-card.ignite-pop .flame-svg {
+      animation: flameIgnite 0.65s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+
+    @keyframes flameDance {
+      0% { transform: scaleY(0.97) scaleX(1.02) rotate(-1.5deg); }
+      50% { transform: scaleY(1.04) scaleX(0.97) rotate(1.2deg); }
+      100% { transform: scaleY(0.99) scaleX(1.01) rotate(-0.8deg); }
+    }
+
+    @keyframes flamePulseWait {
+      0%, 100% { transform: scale(0.95); opacity: 0.55; }
+      50% { transform: scale(1.03); opacity: 0.88; }
+    }
+
+    @keyframes flameIgnite {
+      0% { transform: scale(0.65); filter: brightness(2); }
+      55% { transform: scale(1.24); filter: brightness(1.4); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .flame-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .flame-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+
+    .flame-count-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .flame-days-num {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #fff;
+    }
+
+    .flame-days-unit {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .flame-state-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+      border: 1px solid var(--hairline);
+    }
+
+    .flame-state-pill.lit {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-bright);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .flame-state-pill.pending {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .flame-tier-name {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .flame-next-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+
+    .flame-next-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease;
+    }
+
+    .flame-next-hint {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Flame Color Tiers Strip */
+    .flame-tiers-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-top: 13px;
+      padding-top: 11px;
+      border-top: 1px solid var(--hairline);
+      position: relative;
+      z-index: 1;
+    }
+
+    .flame-tiers-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tier-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--hairline);
+      color: var(--text-dim);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .tier-chip.unlocked {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .tier-chip.current {
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .tier-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Horizontal Day Ribbon */
+    .ribbon-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .arrow-btn {
+      width: 38px;
+      height: 54px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.18s;
+    }
+
+    .arrow-btn:hover:not(:disabled) {
+      border-color: var(--purple);
+      background: rgba(139, 92, 246, 0.18);
+    }
+
+    .arrow-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .day-ribbon {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      flex: 1;
+      padding: 2px 0;
+    }
+
+    .day-ribbon::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ribbon-pill {
+      min-width: 54px;
+      height: 54px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+
+    .ribbon-pill .r-day {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .ribbon-pill .r-date {
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .ribbon-pill .r-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-top: 3px;
+      background: transparent;
+    }
+
+    .ribbon-pill.partial .r-dot {
+      background: var(--purple);
+    }
+
+    .ribbon-pill.active {
+      background: linear-gradient(145deg, rgba(139, 92, 246, 0.35), rgba(6, 182, 212, 0.22));
+      border-color: var(--cyan-bright);
+      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .ribbon-pill.active .r-day {
+      color: #fff;
+    }
+
+    /* Section Containers */
+    .view-section {
+      display: none;
+      animation: fadeSlide 0.24s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Checklist Toolbar (Quick Add & Manage) */
+    .tasks-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 2px 2px;
+    }
+
+    .tasks-toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .tasks-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Empty State Card */
+    .empty-tasks-card {
+      background: linear-gradient(160deg, rgba(25, 22, 46, 0.72), rgba(14, 13, 26, 0.85));
+      border: 1.5px dashed rgba(168, 85, 247, 0.42);
+      border-radius: var(--radius-xl);
+      padding: 32px 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+
+    .empty-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .empty-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      max-width: 360px;
+      margin: 0 auto 18px;
+    }
+
+    /* Checklist Categories */
+    .cat-group {
+      margin-bottom: 18px;
+    }
+
+    .cat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 8px;
+    }
+
+    .cat-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .cat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+    }
+
+    .cat-morning .cat-dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .cat-morning .cat-name { color: #fde68a; }
+
+    .cat-goal .cat-dot { background: var(--cyan-bright); box-shadow: 0 0 8px var(--cyan-bright); }
+    .cat-goal .cat-name { color: #a5f3fc; }
+
+    .cat-night .cat-dot { background: var(--pink); box-shadow: 0 0 8px var(--pink); }
+    .cat-night .cat-name { color: #fbcfe8; }
+
+    .cat-health .cat-dot { background: var(--emerald-bright); box-shadow: 0 0 8px var(--emerald-bright); }
+    .cat-health .cat-name { color: #a7f3d0; }
+
+    .cat-default .cat-dot { background: var(--purple); box-shadow: 0 0 8px var(--purple); }
+    .cat-default .cat-name { color: #e9d5ff; }
+
+    .cat-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+    }
+
+    /* Task Cards */
+    .task-card {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 13px 15px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+      user-select: none;
+    }
+
+    .task-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .task-card:active {
+      transform: scale(0.985);
+    }
+
+    .task-card.checked {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.13), rgba(6, 182, 212, 0.06));
+      border-color: rgba(16, 185, 129, 0.42);
+    }
+
+    .task-card input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid rgba(168, 85, 247, 0.55);
+      background: rgba(9, 8, 18, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .task-card.checked .check-circle {
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      border-color: transparent;
+      transform: scale(1.05);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+    }
+
+    .check-circle svg {
+      width: 14px;
+      height: 14px;
+      stroke: #04130d;
+      stroke-width: 3.3;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: 0.16s ease;
+    }
+
+    .task-card.checked .check-circle svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: color 0.16s;
+    }
+
+    .task-card.checked .task-title {
+      color: #8c87a8;
+      text-decoration: line-through;
+    }
+
+    .task-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Reflection Note Card */
+    .glass-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ddd6fe;
+      margin-bottom: 8px;
+    }
+
+    .save-hint {
+      font-size: 11px;
+      color: var(--emerald-bright);
+      opacity: 0.85;
+    }
+
+    textarea.modern-note {
+      width: 100%;
+      background: rgba(8, 7, 16, 0.75);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      padding: 11px 13px;
+      font-size: 13px;
+      min-height: 76px;
+      resize: vertical;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea.modern-note:focus {
+      outline: none;
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+    }
+
+    /* 118-Day Matrix View */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 12px;
+    }
+
+    .filter-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .f-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hairline);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+
+    .f-pill.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(6, 182, 212, 0.25));
+      border-color: var(--cyan-bright);
+      color: #fff;
+    }
+
+    .legend-row {
+      display: flex;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+      gap: 7px;
+    }
+
+    .m-cell {
+      background: rgba(12, 11, 22, 0.85);
+      border: 1px solid var(--hairline);
+      border-radius: 11px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .m-cell:hover {
+      border-color: var(--cyan-bright);
+      transform: translateY(-2px);
+    }
+
+    .m-cell.selected {
+      border-color: var(--cyan-bright);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.35);
+    }
+
+    .m-cell.passed {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.14));
+      border-color: rgba(16, 185, 129, 0.65);
+      color: var(--emerald-bright);
+    }
+
+    .m-cell.partial {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: rgba(168, 85, 247, 0.5);
+      color: #d8b4fe;
+    }
+
+    .m-cell .m-d {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .m-cell .m-dt {
+      font-size: 9.5px;
+      opacity: 0.8;
+      margin-top: 1px;
+    }
+
+    /* Settings & Backup Cards */
+    .action-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-primary);
+      transition: 0.18s;
+    }
+
+    .action-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--hairline-strong);
+    }
+
+    .action-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .action-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Buttons */
+    .f-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--hairline);
+      color: var(--text-primary);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .f-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .f-btn.primary {
+      background: linear-gradient(135deg, var(--violet), var(--cyan));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.38);
+    }
+
+    .f-btn.lg {
+      padding: 11px 20px;
+      font-size: 13.5px;
+      border-radius: var(--radius-md);
+    }
+
+    /* Floating Bottom Navigation Dock */
+    .bottom-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 440px;
+      background: rgba(16, 15, 28, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 999px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+      z-index: 40;
+    }
+
+    .dock-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 9px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .dock-btn.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(6, 182, 212, 0.28));
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(168, 85, 247, 0.45);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 3, 9, 0.84);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-box h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .form-field {
+      margin-bottom: 13px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ddd6fe;
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: #080711;
+      border: 1px solid var(--hairline);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--violet);
+    }
+
+    .cat-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .cat-preset-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hairline);
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+
+    .cat-preset-chip.selected {
+      background: rgba(139, 92, 246, 0.28);
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    .edit-task-card {
+      background: #090813;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .edit-task-top {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .edit-task-top input {
+      flex: 1;
+      background: #121022;
+      border: 1px solid var(--hairline);
+      color: var(--text-primary);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .edit-task-sub {
+      display: flex;
+      gap: 8px;
+    }
+
+    .edit-task-sub input {
+      flex: 1;
+      background: #121022;
+      border: 1px solid var(--hairline);
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+
+    .edit-task-card input:focus {
+      outline: none;
+      border-color: var(--violet);
+    }
+
+    .del-btn {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.38);
+      color: #fda4af;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 420px) {
+      .hero-date { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SVG Gradients (Progress Rings + 7 Flame Color Tiers) -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="dailyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" />
+        <stop offset="100%" stop-color="#22d3ee" />
+      </linearGradient>
+      <linearGradient id="passedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" />
+        <stop offset="100%" stop-color="#22d3ee" />
+      </linearGradient>
+
+      <!-- Tier 0: Unlit / Gray -->
+      <linearGradient id="flameGray" x1="0%" y1="100%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="#374151" />
+        <stop offset="60%" stop-color="#6b7280" />
+        <stop offset="100%" stop-color="#9ca3af" />
+      </linearGradient>
+
+      <!-- Tier 1: 1-2 Days Orange Spark -->
+      <linearGradient id="flameOrange" x1="0%" y1="100%" x2="15%" y2="0%">
+        <stop offset="0%" stop-color="#ea580c" />
+        <stop offset="55%" stop-color="#f97316" />
+        <stop offset="100%" stop-color="#fde047" />
+      </linearGradient>
+
+      <!-- Tier 2: 3-9 Days TikTok Fiery Red-Orange -->
+      <linearGradient id="flameTikTok" x1="0%" y1="100%" x2="10%" y2="0%">
+        <stop offset="0%" stop-color="#dc2626" />
+        <stop offset="48%" stop-color="#ff2a5f" />
+        <stop offset="82%" stop-color="#fb923c" />
+        <stop offset="100%" stop-color="#fef08a" />
+      </linearGradient>
+
+      <!-- Tier 3: 10-29 Days Neon Rose Pink -->
+      <linearGradient id="flamePink" x1="0%" y1="100%" x2="10%" y2="0%">
+        <stop offset="0%" stop-color="#be185d" />
+        <stop offset="50%" stop-color="#ec4899" />
+        <stop offset="85%" stop-color="#f472b6" />
+        <stop offset="100%" stop-color="#fbcfe8" />
+      </linearGradient>
+
+      <!-- Tier 4: 30-59 Days Electric Blue Plasma -->
+      <linearGradient id="flameBlue" x1="0%" y1="100%" x2="10%" y2="0%">
+        <stop offset="0%" stop-color="#1d4ed8" />
+        <stop offset="48%" stop-color="#0284c7" />
+        <stop offset="82%" stop-color="#22d3ee" />
+        <stop offset="100%" stop-color="#e0f2fe" />
+      </linearGradient>
+
+      <!-- Tier 5: 60-89 Days Ultra Violet & Gold -->
+      <linearGradient id="flameViolet" x1="0%" y1="100%" x2="10%" y2="0%">
+        <stop offset="0%" stop-color="#6d28d9" />
+        <stop offset="50%" stop-color="#a855f7" />
+        <stop offset="82%" stop-color="#e879f9" />
+        <stop offset="100%" stop-color="#fde047" />
+      </linearGradient>
+
+      <!-- Tier 6: 90-118 Days Mythic Aurora -->
+      <linearGradient id="flameMythic" x1="0%" y1="100%" x2="15%" y2="0%">
+        <stop offset="0%" stop-color="#f59e0b" />
+        <stop offset="35%" stop-color="#10b981" />
+        <stop offset="70%" stop-color="#22d3ee" />
+        <stop offset="100%" stop-color="#f5d0fe" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Streak Toast Notification -->
+  <div class="streak-toast" id="streakToast">🔥 เติมไฟสำเร็จ!</div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="brand-pill">
+        <span class="live-dot"></span>
+        <span>MONK MODE • 118D</span>
+      </div>
+      <button class="today-chip" onclick="jumpToToday()">⚡ กลับไปวันนี้</button>
+    </div>
+
+    <!-- Hero Dashboard -->
+    <section class="hero-card">
+      <div class="hero-main">
+        <div class="hero-info">
+          <div class="day-kicker">
+            <span class="day-badge mono" id="dayTitle">DAY 01 / 118</span>
+            <span class="status-pill" id="dailyStatusBadge">ยังไม่มีภารกิจ</span>
+          </div>
+          <div class="hero-date" id="dayDateText">วันพฤหัสบดีที่ 3 ธันวาคม 2569</div>
+          <div class="hero-phase" id="phaseTitle">รอบที่ 1: วางฐานวินัยและสร้างความสม่ำเสมอ</div>
+          <div id="resetBadge"></div>
+        </div>
+
+        <div class="ring-box">
+          <svg viewBox="0 0 86 86">
+            <circle class="ring-bg" cx="43" cy="43" r="36"></circle>
+            <circle class="ring-progress" id="dailyRingProgress" cx="43" cy="43" r="36"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-pct mono" id="dailyPctText">0%</div>
+            <div class="ring-sub">เกณฑ์ 80%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-stats">
+        <div class="bento-item">
+          <span class="bento-lbl">ผ่านเกณฑ์รวม</span>
+          <span class="bento-val mono" style="color: var(--emerald-bright);" id="statPassed">0/118</span>
+        </div>
+        <div class="bento-item">
+          <span class="bento-lbl">สตรีคสูงสุด</span>
+          <span class="bento-val" style="color: #fb923c;" id="statStreak">🔥 0 วัน</span>
+        </div>
+        <div class="bento-item">
+          <span class="bento-lbl">เหลือถึง 30 มี.ค.</span>
+          <span class="bento-val" style="color: var(--cyan-bright);" id="statCountdown">118 วัน</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIKTOK-STYLE STREAK FLAME SHOWCASE -->
+    <section class="flame-card unlit" id="flameCard">
+      <div class="flame-ambient" id="flameAmbient"></div>
+      <div class="flame-top">
+        <div class="flame-visual" id="flameVisualBox">
+          <svg class="flame-svg" id="flameSvg" viewBox="0 0 64 72">
+            <!-- Outer Flame -->
+            <path id="flameOuterPath" fill="url(#flameGray)" d="M33.6 4.2C34.8 14.5 28.4 20.6 23.2 26.1C17.2 32.4 12 39.1 12 48.5C12 59.8 20.9 68 32 68C43.1 68 52 59.8 52 48.5C52 38.4 45.7 31.1 40.9 25.4C39.6 23.9 38.4 22.4 37.5 20.9C36.6 25.1 34.1 27.6 31.4 28.9C33.4 22.1 35.8 13.7 33.6 4.2Z"/>
+            <!-- Inner Bright Core -->
+            <path id="flameCorePath" fill="#ffffff" fill-opacity="0.32" d="M32.2 35.5C32.9 40.8 29.4 44.3 26.8 47.4C24.1 50.6 22.2 53.7 22.2 57.6C22.2 62.6 26.5 66.2 32 66.2C37.5 66.2 41.8 62.6 41.8 57.6C41.8 52.3 38.2 48.3 35.4 45.1C34.3 43.9 33.4 42.6 32.8 41.2C32.4 43.3 31.1 44.7 29.7 45.5C30.8 42.2 32.8 39.2 32.2 35.5Z"/>
+          </svg>
+        </div>
+
+        <div class="flame-details">
+          <div class="flame-header-row">
+            <div class="flame-count-wrap">
+              <span class="flame-days-num mono" id="flameDaysNum">0</span>
+              <span class="flame-days-unit" id="flameDaysUnit">วันติด</span>
+            </div>
+            <span class="flame-state-pill" id="flameStatePill">➕ เพิ่มภารกิจก่อน</span>
+          </div>
+          <div class="flame-tier-name" id="flameTierName">ยังไม่มีภารกิจ • เพิ่มรายการด้านล่างเพื่อเริ่มจุดไฟ</div>
+          <div class="flame-next-bar-bg">
+            <div class="flame-next-bar-fill" id="flameNextBarFill" style="width: 0%;"></div>
+          </div>
+          <div class="flame-next-hint" id="flameNextHint">สร้างภารกิจของคุณ แล้วทำครบเกณฑ์ ≥ 80% เพื่อจุดไฟวันแรก</div>
+        </div>
+      </div>
+
+      <!-- Color Progression Strip (Tap any tier to preview flame color) -->
+      <div class="flame-tiers-strip" id="flameTiersStrip"></div>
+    </section>
+
+    <!-- Horizontal Day Ribbon -->
+    <div class="ribbon-wrap">
+      <button class="arrow-btn" id="prevBtn" onclick="changeDay(-1)" aria-label="วันก่อนหน้า">‹</button>
+      <div class="day-ribbon" id="dayRibbon"></div>
+      <button class="arrow-btn" id="nextBtn" onclick="changeDay(1)" aria-label="วันถัดไป">›</button>
+    </div>
+
+    <!-- VIEW 1: TODAY TASKS -->
+    <div class="view-section active" id="viewToday">
+      <!-- Task Management Header Bar -->
+      <div class="tasks-toolbar">
+        <div class="tasks-toolbar-title">
+          <span>📋 ภารกิจประจำวัน</span>
+          <span class="cat-pill mono" id="totalTasksPill">0 ข้อ</span>
+        </div>
+        <div class="tasks-toolbar-actions">
+          <button class="f-btn" id="manageTasksBtn" onclick="openEditModal()" style="display:none;">✏️ แก้ไข</button>
+          <button class="f-btn primary" onclick="openAddModal()">+ เพิ่มภารกิจ</button>
+        </div>
+      </div>
+
+      <!-- Checklist Container -->
+      <div id="checklistContainer"></div>
+
+      <!-- Daily Reflection Note -->
+      <div class="glass-panel">
+        <div class="panel-label">
+          <span>📝 บันทึกประจำวัน</span>
+          <span class="save-hint">● บันทึกอัตโนมัติ</span>
+        </div>
+        <textarea class="modern-note" id="dayNote" placeholder="จดสิ่งที่ทำสำเร็จวันนี้ หรือจุดที่ต้องอัปเกรดพรุ่งนี้..."></textarea>
+      </div>
+    </div>
+
+    <!-- VIEW 2: 118-DAY MATRIX -->
+    <div class="view-section" id="viewMatrix">
+      <div class="glass-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="font-size:15px; color:#fff;">แผนที่ความสำเร็จ 118 วัน</strong>
+          <span class="mono" style="font-size:12px; color:var(--cyan-bright);" id="statPercent">0%</span>
+        </div>
+
+        <div class="filter-pills" id="roundTabs">
+          <button class="f-pill active" onclick="filterRound(0, this)">ทั้งหมด (118)</button>
+          <button class="f-pill" onclick="filterRound(1, this)">รอบ 1: ธ.ค. (1–29)</button>
+          <button class="f-pill" onclick="filterRound(2, this)">รอบ 2: ม.ค. (30–60)</button>
+          <button class="f-pill" onclick="filterRound(3, this)">รอบ 3: ก.พ. (61–88)</button>
+          <button class="f-pill" onclick="filterRound(4, this)">รอบ 4: มี.ค. (89–118)</button>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--emerald);"></span>ผ่านเกณฑ์ (≥80%)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--violet);"></span>ทำบางส่วน</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:rgba(255,255,255,0.12);"></span>ยังไม่เริ่ม</span>
+        </div>
+
+        <div class="matrix-grid" id="daysGrid"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: SETTINGS & BACKUP -->
+    <div class="view-section" id="viewTools">
+      <div class="glass-panel">
+        <div style="margin-bottom:12px;">
+          <strong style="font-size:15px; color:#fff;">จัดการระบบ & สำรองข้อมูล</strong>
+          <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">สร้าง แก้ไข ลบรายการภารกิจ หรือสำรองไฟล์ความคืบหน้าเก็บไว้</div>
+        </div>
+        <div class="action-list">
+          <button class="action-card" onclick="openAddModal()">
+            <div>
+              <div class="action-title">➕ เพิ่มภารกิจใหม่</div>
+              <div class="action-sub">เพิ่มเป้าหมายหรือกิจวัตรประจำวันพร้อมเลือกหมวดหมู่</div>
+            </div>
+            <span style="color:var(--text-secondary);">›</span>
+          </button>
+          <button class="action-card" onclick="openEditModal()">
+            <div>
+              <div class="action-title">✏️ แก้ไข / ลบรายการภารกิจ</div>
+              <div class="action-sub">ปรับข้อความ หมวดหมู่ หรือลบรายการที่ไม่ต้องการ</div>
+            </div>
+            <span style="color:var(--text-secondary);">›</span>
+          </button>
+          <button class="action-card" onclick="exportBackup()">
+            <div>
+              <div class="action-title">💾 สำรองข้อมูล (Export JSON)</div>
+              <div class="action-sub">ดาวน์โหลดไฟล์เก็บสถิติและบันทึกทั้งหมดลงเครื่อง</div>
+            </div>
+            <span style="color:var(--text-secondary);">›</span>
+          </button>
+          <button class="action-card" onclick="importBackup()">
+            <div>
+              <div class="action-title">📂 กู้คืนข้อมูล (Import JSON)</div>
+              <div class="action-sub">นำเข้าไฟล์สำรองที่เคยบันทึกไว้กลับเข้าสู่ระบบ</div>
+            </div>
+            <span style="color:var(--text-secondary);">›</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Bottom Dock -->
+  <nav class="bottom-dock">
+    <button class="dock-btn active" id="dockToday" onclick="switchTab('Today')">✓ ภารกิจวันนี้</button>
+    <button class="dock-btn" id="dockMatrix" onclick="switchTab('Matrix')">▦ ตาราง 118 วัน</button>
+    <button class="dock-btn" id="dockTools" onclick="switchTab('Tools')">⚙ ตั้งค่า</button>
+  </nav>
+
+  <!-- Modal 1: เพิ่มภารกิจใหม่ (Quick Add Task) -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal-box">
+      <h3>➕ เพิ่มภารกิจประจำวัน</h3>
+      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">ภารกิจที่เพิ่มจะแสดงในทุกวันเพื่อให้คุณติ๊กสะสมสตรีคต่อเนื่อง</p>
+
+      <div class="form-field">
+        <label class="form-label" for="newTaskLabel">ชื่อภารกิจ / เป้าหมาย *</label>
+        <input class="form-input" type="text" id="newTaskLabel" placeholder="เช่น ตื่น 6 โมงเช้า, อ่านหนังสือ 10 หน้า, ออกกำลังกาย" />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">หมวดหมู่</label>
+        <div class="cat-chips-wrap" id="catPresetChips">
+          <button type="button" class="cat-preset-chip selected" onclick="selectPresetCat('ช่วงเช้า', this)">🌅 ช่วงเช้า</button>
+          <button type="button" class="cat-preset-chip" onclick="selectPresetCat('เป้าหมายประจำวัน', this)">🎯 เป้าหมายประจำวัน</button>
+          <button type="button" class="cat-preset-chip" onclick="selectPresetCat('สุขภาพ & ออกกำลังกาย', this)">💪 สุขภาพ & ออกกำลังกาย</button>
+          <button type="button" class="cat-preset-chip" onclick="selectPresetCat('ช่วงค่ำ & การพักผ่อน', this)">🌙 ช่วงค่ำ & การพักผ่อน</button>
+        </div>
+        <input class="form-input" type="text" id="newTaskCat" value="ช่วงเช้า" placeholder="หรือพิมพ์ชื่อหมวดหมู่เอง..." />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="newTaskSub">รายละเอียดเพิ่มเติม (ไม่บังคับ)</label>
+        <input class="form-input" type="text" id="newTaskSub" placeholder="เช่น ทำทันทีหลังตื่นนอน หรือทำให้ครบ 30 นาที" />
+      </div>
+
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+        <button class="f-btn" onclick="closeAddModal()">ยกเลิก</button>
+        <button class="f-btn primary" onclick="confirmAddTask()">เพิ่มภารกิจ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: แก้ไข / ลบรายการทั้งหมด -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-box">
+      <h3>✏️ จัดการรายการภารกิจ</h3>
+      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">แก้ไขชื่อภารกิจ หมวดหมู่ รายละเอียด หรือกดลบรายการที่ไม่ต้องการได้</p>
+      <div id="editTasksList"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap;">
+        <button class="f-btn" onclick="addTaskRowInEdit()">+ เพิ่มข้อ</button>
+        <button class="f-btn" onclick="closeEditModal()">ยกเลิก</button>
+        <button class="f-btn primary" onclick="saveEditedTasks()">บันทึกทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const START_DATE = new Date(2026, 11, 3); // 3 ธ.ค. 2569
+    const END_DATE = new Date(2027, 2, 30);   // 30 มี.ค. 2570
+    const TOTAL_DAYS = 118;
+    const STORAGE_KEY = "monk_mode_118_purple_v4";
+    const LEGACY_STORAGE_KEYS = ["monk_mode_118_purple_v3", "monk_mode_118_purple_v2"];
+
+    // เริ่มต้นแบบว่างเปล่า ผู้ใช้สามารถเพิ่มภารกิจของตัวเองได้อิสระ
+    const DEFAULT_TASKS = [];
+
+    // 6 TikTok-inspired Streak Flame Tiers + Tier 0 (Unlit)
+    const FLAME_TIERS = [
+      {
+        level: 0,
+        minDays: 0,
+        shortLabel: "ดับ",
+        name: "ไฟดับ • ทำครบเกณฑ์ 80% เพื่อจุดไฟ",
+        gradId: "flameGray",
+        color: "#9ca3af",
+        glow: "rgba(156, 163, 175, 0.15)",
+        border: "rgba(255, 255, 255, 0.08)",
+        barBg: "linear-gradient(90deg, #6b7280, #9ca3af)"
+      },
+      {
+        level: 1,
+        minDays: 1,
+        shortLabel: "1d ส้ม",
+        name: "ระดับ 1 • ไฟเริ่มต้น (ส้มทอง)",
+        gradId: "flameOrange",
+        color: "#fb923c",
+        glow: "rgba(249, 115, 22, 0.35)",
+        border: "rgba(249, 115, 22, 0.45)",
+        barBg: "linear-gradient(90deg, #ea580c, #facc15)"
+      },
+      {
+        level: 2,
+        minDays: 3,
+        shortLabel: "3d แดงเพลิง",
+        name: "ระดับ 2 • ไฟแดงเพลิง TikTok",
+        gradId: "flameTikTok",
+        color: "#ff3b6b",
+        glow: "rgba(255, 42, 95, 0.42)",
+        border: "rgba(255, 42, 95, 0.52)",
+        barBg: "linear-gradient(90deg, #dc2626, #ff2a5f, #fb923c)"
+      },
+      {
+        level: 3,
+        minDays: 10,
+        shortLabel: "10d ชมพู",
+        name: "ระดับ 3 • ไฟชมพูนีออน",
+        gradId: "flamePink",
+        color: "#f472b6",
+        glow: "rgba(236, 72, 153, 0.42)",
+        border: "rgba(236, 72, 153, 0.52)",
+        barBg: "linear-gradient(90deg, #be185d, #ec4899, #f9a8d4)"
+      },
+      {
+        level: 4,
+        minDays: 30,
+        shortLabel: "30d ฟ้า",
+        name: "ระดับ 4 • ไฟฟ้าพลาสมา",
+        gradId: "flameBlue",
+        color: "#22d3ee",
+        glow: "rgba(6, 182, 212, 0.45)",
+        border: "rgba(34, 211, 238, 0.55)",
+        barBg: "linear-gradient(90deg, #1d4ed8, #06b6d4, #67e8f9)"
+      },
+      {
+        level: 5,
+        minDays: 60,
+        shortLabel: "60d ม่วง",
+        name: "ระดับ 5 • ไฟม่วงอัลตรา",
+        gradId: "flameViolet",
+        color: "#c084fc",
+        glow: "rgba(168, 85, 247, 0.46)",
+        border: "rgba(168, 85, 247, 0.56)",
+        barBg: "linear-gradient(90deg, #7c3aed, #d946ef, #fde047)"
+      },
+      {
+        level: 6,
+        minDays: 90,
+        shortLabel: "90d ออโรร่า",
+        name: "ระดับ 6 • ไฟออโรร่าทองคำขาว",
+        gradId: "flameMythic",
+        color: "#fde047",
+        glow: "rgba(250, 204, 21, 0.48)",
+        border: "rgba(52, 211, 153, 0.6)",
+        barBg: "linear-gradient(90deg, #f59e0b, #10b981, #22d3ee, #e879f9)"
+      }
+    ];
+
+    const THAI_DAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+    const THAI_MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+    const SHORT_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+    const RESET_DAY_NUMS = [29, 60, 88];
+
+    let state = loadState();
+    let currentDay = getInitialDayIndex();
+    let activeRoundFilter = 0;
+    let previewTierLevel = null;
+    let previewTimeout = null;
+    let toastTimeout = null;
+
+    // --- Tab Navigation ---
+    function switchTab(tabName) {
+      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".dock-btn").forEach(el => el.classList.remove("active"));
+
+      document.getElementById("view" + tabName).classList.add("active");
+      document.getElementById("dock" + tabName).classList.add("active");
+
+      if (tabName === "Matrix") {
+        renderGrid();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // --- Subtle Flame Ignition Sound (Web Audio) ---
+    function playIgniteSound(isLevelUp = false) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        const ctx = new AudioContextClass();
+        const now = ctx.currentTime;
+        const notes = isLevelUp ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 783.99];
+
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.38);
+        });
+      } catch (e) {}
+    }
+
+    function showStreakToast(text, borderColor) {
+      const toast = document.getElementById("streakToast");
+      toast.textContent = text;
+      toast.style.borderColor = borderColor || "rgba(251, 146, 60, 0.7)";
+      toast.classList.add("show");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3200);
+    }
+
+    // --- Core State & Logic ---
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+            records: parsed.records || {},
+            notes: parsed.notes || {}
+          };
+        }
+
+        // คงบันทึกประจำวันเดิมไว้หากเคยใช้งานเวอร์ชันก่อนหน้า แต่เริ่มรายการภารกิจใหม่แบบว่างเปล่า
+        for (const legacyKey of LEGACY_STORAGE_KEYS) {
+          const legacyRaw = localStorage.getItem(legacyKey);
+          if (legacyRaw) {
+            const legacyParsed = JSON.parse(legacyRaw);
+            const migrated = {
+              tasks: [],
+              records: {},
+              notes: legacyParsed.notes || {}
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          }
+        }
+      } catch (e) {}
+      return { tasks: [], records: {}, notes: {} };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getDateForDay(dayNum) {
+      const d = new Date(START_DATE);
+      d.setDate(START_DATE.getDate() + (dayNum - 1));
+      return d;
+    }
+
+    function getInitialDayIndex() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diff = Math.floor((today - START_DATE) / (1000 * 60 * 60 * 24)) + 1;
+      if (diff >= 1 && diff <= TOTAL_DAYS) return diff;
+      return 1;
+    }
+
+    function getRoundInfo(dayNum) {
+      if (dayNum <= 29) {
+        return { round: 1, title: "รอบที่ 1 (วันที่ 1–29) • วางฐานวินัยและสร้างความสม่ำเสมอ" };
+      } else if (dayNum <= 60) {
+        return { round: 2, title: "รอบที่ 2 (วันที่ 30–60) • เร่งสปีดเป้าหมายและเก็บคะแนน" };
+      } else if (dayNum <= 88) {
+        return { round: 3, title: "รอบที่ 3 (วันที่ 61–88) • ติวเข้มสอบปลายภาค & มอบตัวเรียนต่อ" };
+      } else {
+        return { round: 4, title: "รอบที่ 4 (วันที่ 89–118) • โค้งสุดท้ายสู่เส้นชัย 30 มีนาคม" };
+      }
+    }
+
+    function getCategoryClass(catName) {
+      if (catName.includes("เช้า")) return "cat-morning";
+      if (catName.includes("เป้าหมาย")) return "cat-goal";
+      if (catName.includes("สุขภาพ") || catName.includes("ออกกำลัง")) return "cat-health";
+      if (catName.includes("ค่ำ") || catName.includes("พักผ่อน")) return "cat-night";
+      return "cat-default";
+    }
+
+    // --- Streak & Flame Tier Calculation ---
+    function getTierForStreak(streakDays) {
+      let matched = FLAME_TIERS[0];
+      for (let i = 0; i < FLAME_TIERS.length; i++) {
+        if (streakDays >= FLAME_TIERS[i].minDays) {
+          matched = FLAME_TIERS[i];
+        }
+      }
+      return matched;
+    }
+
+    function getNextTier(currentLevel) {
+      return FLAME_TIERS.find(t => t.level === currentLevel + 1) || null;
+    }
+
+    function getStreakInfoForDay(targetDay) {
+      const todayPassed = isDayPassed(targetDay);
+      let streak = 0;
+
+      if (todayPassed) {
+        for (let d = targetDay; d >= 1; d--) {
+          if (isDayPassed(d)) streak++;
+          else break;
+        }
+      } else {
+        for (let d = targetDay - 1; d >= 1; d--) {
+          if (isDayPassed(d)) streak++;
+          else break;
+        }
+      }
+
+      let status = "unlit"; // unlit | pending | lit
+      if (todayPassed) status = "lit";
+      else if (streak > 0) status = "pending";
+
+      return { streak, todayPassed, status };
+    }
+
+    function previewFlameTier(level) {
+      previewTierLevel = level;
+      renderFlameCard(true);
+      clearTimeout(previewTimeout);
+      previewTimeout = setTimeout(() => {
+        previewTierLevel = null;
+        renderFlameCard(false);
+      }, 2600);
+    }
+
+    function renderFlameCard(justIgnited = false) {
+      const info = getStreakInfoForDay(currentDay);
+      const actualTier = getTierForStreak(info.streak);
+      const isPreviewing = previewTierLevel !== null;
+      const displayTier = isPreviewing
+        ? (FLAME_TIERS.find(t => t.level === previewTierLevel) || actualTier)
+        : actualTier;
+
+      const effectiveStatus = isPreviewing ? "lit" : info.status;
+
+      const card = document.getElementById("flameCard");
+      const ambient = document.getElementById("flameAmbient");
+      const visualBox = document.getElementById("flameVisualBox");
+      const outerPath = document.getElementById("flameOuterPath");
+      const numEl = document.getElementById("flameDaysNum");
+      const unitEl = document.getElementById("flameDaysUnit");
+      const pillEl = document.getElementById("flameStatePill");
+      const tierNameEl = document.getElementById("flameTierName");
+      const barFillEl = document.getElementById("flameNextBarFill");
+      const nextHintEl = document.getElementById("flameNextHint");
+
+      card.className = `flame-card ${effectiveStatus}` + (justIgnited ? " ignite-pop" : "");
+      card.style.borderColor = effectiveStatus === "lit" ? displayTier.border : "rgba(255,255,255,0.08)";
+      card.style.boxShadow = effectiveStatus === "lit"
+        ? `0 12px 32px -10px ${displayTier.glow}`
+        : "none";
+
+      ambient.style.background = displayTier.color;
+      visualBox.style.borderColor = effectiveStatus !== "unlit" ? displayTier.border : "rgba(255,255,255,0.08)";
+      visualBox.style.boxShadow = effectiveStatus === "lit" ? `0 0 22px ${displayTier.glow}` : "none";
+
+      outerPath.setAttribute("fill", `url(#${displayTier.gradId})`);
+
+      if (isPreviewing) {
+        numEl.textContent = `${displayTier.minDays}+`;
+        numEl.style.color = displayTier.color;
+        unitEl.textContent = "วัน (ตัวอย่างสี)";
+        pillEl.className = "flame-state-pill lit";
+        pillEl.textContent = "👀 กำลังดูตัวอย่าง";
+        tierNameEl.textContent = displayTier.name;
+        tierNameEl.style.color = displayTier.color;
+        barFillEl.style.width = "100%";
+        barFillEl.style.background = displayTier.barBg;
+        nextHintEl.textContent = `ทำสตรีคต่อเนื่องครบ ${displayTier.minDays} วันเพื่อปลดล็อกสีไฟนี้`;
+      } else {
+        numEl.textContent = info.streak;
+        numEl.style.color = effectiveStatus !== "unlit" ? displayTier.color : "#9ca3af";
+        unitEl.textContent = "วันติด";
+
+        const dayChecked = state.records[currentDay] || {};
+        const total = state.tasks.length;
+        const done = state.tasks.filter(t => dayChecked[t.id]).length;
+        const requiredCount = Math.ceil(total * 0.8);
+        const needed = Math.max(0, requiredCount - done);
+
+        if (total === 0) {
+          pillEl.className = "flame-state-pill";
+          pillEl.textContent = "➕ เพิ่มภารกิจก่อน";
+          tierNameEl.textContent = "ยังไม่มีภารกิจ • เพิ่มรายการด้านล่างเพื่อเริ่มจุดไฟ";
+          tierNameEl.style.color = "var(--text-secondary)";
+        } else if (info.status === "lit") {
+          pillEl.className = "flame-state-pill lit";
+          pillEl.textContent = "🔥 เติมไฟวันนี้แล้ว";
+          tierNameEl.textContent = displayTier.name;
+          tierNameEl.style.color = displayTier.color;
+        } else if (info.status === "pending") {
+          pillEl.className = "flame-state-pill pending";
+          pillEl.textContent = `⏳ รอเติมไฟ (อีก ${needed} ข้อ)`;
+          tierNameEl.textContent = `${displayTier.name} • รอเติมไฟวันนี้`;
+          tierNameEl.style.color = "#fcd34d";
+        } else {
+          pillEl.className = "flame-state-pill";
+          pillEl.textContent = `🌑 จุดไฟ (ทำ ${requiredCount}/${total} ข้อ)`;
+          tierNameEl.textContent = `ไฟดับ • ทำครบ ${requiredCount} จาก ${total} ข้อ (≥80%) เพื่อจุดไฟ`;
+          tierNameEl.style.color = "var(--text-secondary)";
+        }
+
+        // Progress to Next Flame Color Tier
+        const nextTier = getNextTier(actualTier.level);
+        if (total === 0) {
+          barFillEl.style.width = "0%";
+          barFillEl.style.background = FLAME_TIERS[0].barBg;
+          nextHintEl.textContent = "สร้างภารกิจของคุณ แล้วทำครบเกณฑ์ ≥ 80% เพื่อจุดไฟวันแรก";
+        } else if (nextTier) {
+          const prevMin = actualTier.minDays;
+          const span = Math.max(1, nextTier.minDays - prevMin);
+          const progressPct = Math.min(100, Math.max(0, Math.round(((info.streak - prevMin) / span) * 100)));
+          const remainDays = Math.max(1, nextTier.minDays - info.streak);
+
+          barFillEl.style.width = `${info.streak === 0 ? 0 : Math.max(8, progressPct)}%`;
+          barFillEl.style.background = nextTier.barBg;
+          nextHintEl.textContent = `อีก ${remainDays} วัน → อัปเกรดเป็น ${nextTier.name}`;
+        } else {
+          barFillEl.style.width = "100%";
+          barFillEl.style.background = displayTier.barBg;
+          nextHintEl.textContent = "🏆 ปลดล็อกสีไฟระดับสูงสุดแล้ว รักษาสตรีคต่อไป!";
+        }
+      }
+
+      // Render 6 Tier Preview Chips
+      const strip = document.getElementById("flameTiersStrip");
+      strip.innerHTML = "";
+      FLAME_TIERS.slice(1).forEach(t => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        const unlocked = info.streak >= t.minDays;
+        const isCurrent = displayTier.level === t.level;
+        chip.className = "tier-chip" + (unlocked ? " unlocked" : "") + (isCurrent ? " current" : "");
+        chip.innerHTML = `<span class="tier-dot" style="background:${t.color}; box-shadow:0 0 6px ${t.color};"></span>${t.shortLabel}`;
+        chip.onclick = () => previewFlameTier(t.level);
+        strip.appendChild(chip);
+      });
+    }
+
+    function renderRibbon() {
+      const ribbon = document.getElementById("dayRibbon");
+      ribbon.innerHTML = "";
+
+      for (let i = 1; i <= TOTAL_DAYS; i++) {
+        const d = getDateForDay(i);
+        const pill = document.createElement("div");
+        let cls = "ribbon-pill";
+        if (i === currentDay) cls += " active";
+
+        const passed = isDayPassed(i);
+        let dotStyle = "";
+        if (passed) {
+          cls += " passed";
+          const dayStreak = getStreakInfoForDay(i).streak;
+          const tier = getTierForStreak(dayStreak);
+          dotStyle = `background:${tier.color}; box-shadow:0 0 7px ${tier.color};`;
+        } else if (isDayPartial(i)) {
+          cls += " partial";
+        }
+
+        pill.className = cls;
+        pill.id = "rpill-" + i;
+        pill.innerHTML = `
+          <span class="r-day mono">D${i}</span>
+          <span class="r-date">${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}</span>
+          <span class="r-dot" style="${dotStyle}"></span>
+        `;
+        pill.onclick = () => {
+          previewTierLevel = null;
+          currentDay = i;
+          render();
+        };
+        ribbon.appendChild(pill);
+      }
+
+      const activeEl = document.getElementById("rpill-" + currentDay);
+      if (activeEl) {
+        activeEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function render(justIgnited = false) {
+      const d = getDateForDay(currentDay);
+      const thaiYear = d.getFullYear() + 543;
+      const dayStr = String(currentDay).padStart(2, "0");
+
+      document.getElementById("dayTitle").textContent = `DAY ${dayStr} / ${TOTAL_DAYS}`;
+      document.getElementById("dayDateText").textContent = `วัน${THAI_DAYS[d.getDay()]}ที่ ${d.getDate()} ${THAI_MONTHS[d.getMonth()]} ${thaiYear}`;
+      document.getElementById("phaseTitle").textContent = getRoundInfo(currentDay).title;
+
+      const resetEl = document.getElementById("resetBadge");
+      if (RESET_DAY_NUMS.includes(currentDay)) {
+        resetEl.innerHTML = `<div class="special-tag">✨ Reset Day: พักผ่อนรีชาร์จพลัง แต่รักษาเวลานอน</div>`;
+      } else if (currentDay === TOTAL_DAYS) {
+        resetEl.innerHTML = `<div class="special-tag" style="color:var(--emerald-bright); border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.14);">🏁 วันสุดท้ายของภารกิจ 4 เดือน!</div>`;
+      } else {
+        resetEl.innerHTML = "";
+      }
+
+      document.getElementById("prevBtn").disabled = currentDay <= 1;
+      document.getElementById("nextBtn").disabled = currentDay >= TOTAL_DAYS;
+
+      // Update Toolbar Pills
+      const totalTasks = state.tasks.length;
+      document.getElementById("totalTasksPill").textContent = `${totalTasks} ข้อ`;
+      document.getElementById("manageTasksBtn").style.display = totalTasks > 0 ? "inline-flex" : "none";
+
+      // Render Checklist or Empty State
+      const container = document.getElementById("checklistContainer");
+      container.innerHTML = "";
+      const dayChecked = state.records[currentDay] || {};
+
+      if (totalTasks === 0) {
+        container.innerHTML = `
+          <div class="empty-tasks-card">
+            <div class="empty-icon">✨</div>
+            <div class="empty-title">ยังไม่มีภารกิจประจำวัน</div>
+            <div class="empty-sub">เพิ่มเป้าหมายหรือวินัยที่คุณอยากทำทุกวัน ระบบจะคำนวณเกณฑ์ ≥ 80% เพื่อจุดไฟสตรีคให้อัตโนมัติ</div>
+            <button class="f-btn primary lg" onclick="openAddModal()">+ เพิ่มภารกิจแรกของคุณ</button>
+          </div>
+        `;
+      } else {
+        const categories = [];
+        const catMap = {};
+        state.tasks.forEach(t => {
+          if (!catMap[t.cat]) {
+            catMap[t.cat] = [];
+            categories.push(t.cat);
+          }
+          catMap[t.cat].push(t);
+        });
+
+        categories.forEach(cat => {
+          const tasksInCat = catMap[cat];
+          const doneInCat = tasksInCat.filter(t => dayChecked[t.id]).length;
+
+          const group = document.createElement("div");
+          group.className = "cat-group " + getCategoryClass(cat);
+
+          const head = document.createElement("div");
+          head.className = "cat-head";
+          head.innerHTML = `
+            <div class="cat-name"><span class="cat-dot"></span>${escapeHtml(cat)}</div>
+            <span class="cat-pill mono">${doneInCat}/${tasksInCat.length}</span>
+          `;
+          group.appendChild(head);
+
+          tasksInCat.forEach(task => {
+            const isChecked = !!dayChecked[task.id];
+            const item = document.createElement("label");
+            item.className = "task-card" + (isChecked ? " checked" : "");
+            item.innerHTML = `
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleTask('${task.id}', this.checked)" />
+              <span class="check-circle">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+              <div class="task-body">
+                <div class="task-title">${escapeHtml(task.label)}</div>
+                ${task.sub ? `<div class="task-desc">${escapeHtml(task.sub)}</div>` : ""}
+              </div>
+            `;
+            group.appendChild(item);
+          });
+
+          container.appendChild(group);
+        });
+      }
+
+      // Update Circular Progress Ring
+      const doneCount = state.tasks.filter(t => dayChecked[t.id]).length;
+      const pct = totalTasks > 0 ? Math.round((doneCount / totalTasks) * 100) : 0;
+      const passed = totalTasks > 0 && pct >= 80;
+
+      const ringEl = document.getElementById("dailyRingProgress");
+      const ringCircumference = 226.2;
+      ringEl.style.strokeDashoffset = ringCircumference * (1 - pct / 100);
+      ringEl.setAttribute("class", "ring-progress" + (passed ? " passed" : ""));
+
+      document.getElementById("dailyPctText").textContent = `${pct}%`;
+
+      const statusBadge = document.getElementById("dailyStatusBadge");
+      if (totalTasks === 0) {
+        statusBadge.textContent = "ยังไม่มีภารกิจ";
+        statusBadge.className = "status-pill";
+      } else if (passed) {
+        statusBadge.textContent = "PASSED ✓";
+        statusBadge.className = "status-pill passed";
+      } else {
+        statusBadge.textContent = `${doneCount} / ${totalTasks} ข้อ`;
+        statusBadge.className = "status-pill";
+      }
+
+      // Note
+      const noteEl = document.getElementById("dayNote");
+      noteEl.value = state.notes[currentDay] || "";
+      noteEl.oninput = (e) => {
+        state.notes[currentDay] = e.target.value;
+        saveState();
+      };
+
+      renderFlameCard(justIgnited);
+      renderStats();
+      renderRibbon();
+      renderGrid();
+    }
+
+    function toggleTask(taskId, checked) {
+      const wasPassedBefore = isDayPassed(currentDay);
+      const prevTier = getTierForStreak(getStreakInfoForDay(currentDay).streak);
+
+      if (!state.records[currentDay]) state.records[currentDay] = {};
+      state.records[currentDay][taskId] = checked;
+      saveState();
+
+      const isPassedNow = isDayPassed(currentDay);
+      const justIgnited = !wasPassedBefore && isPassedNow;
+      previewTierLevel = null;
+
+      if (justIgnited) {
+        const newInfo = getStreakInfoForDay(currentDay);
+        const newTier = getTierForStreak(newInfo.streak);
+        const isLevelUp = newTier.level > prevTier.level && newTier.level > 1;
+
+        playIgniteSound(isLevelUp);
+        if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+
+        if (isLevelUp) {
+          showStreakToast(`🎉 อัปเกรดสีไฟ! ${newTier.name} (${newInfo.streak} วัน)`, newTier.color);
+        } else {
+          showStreakToast(`🔥 เติมไฟสำเร็จ! สตรีค ${newInfo.streak} วันติด`, newTier.color);
+        }
+      }
+
+      render(justIgnited);
+    }
+
+    function changeDay(delta) {
+      const next = currentDay + delta;
+      if (next >= 1 && next <= TOTAL_DAYS) {
+        previewTierLevel = null;
+        currentDay = next;
+        render();
+      }
+    }
+
+    function jumpToToday() {
+      previewTierLevel = null;
+      currentDay = getInitialDayIndex();
+      switchTab("Today");
+      render();
+    }
+
+    function isDayPassed(dayNum) {
+      const rec = state.records[dayNum] || {};
+      const total = state.tasks.length;
+      if (total === 0) return false;
+      const done = state.tasks.filter(t => rec[t.id]).length;
+      return (done / total) >= 0.8;
+    }
+
+    function isDayPartial(dayNum) {
+      const rec = state.records[dayNum] || {};
+      const done = state.tasks.filter(t => rec[t.id]).length;
+      return done > 0 && !isDayPassed(dayNum);
+    }
+
+    function renderStats() {
+      let passedCount = 0;
+      let maxStreak = 0;
+      let curStreak = 0;
+
+      for (let i = 1; i <= TOTAL_DAYS; i++) {
+        if (isDayPassed(i)) {
+          passedCount++;
+          curStreak++;
+          if (curStreak > maxStreak) maxStreak = curStreak;
+        } else {
+          curStreak = 0;
+        }
+      }
+
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const daysLeft = Math.max(0, Math.ceil((END_DATE - today) / (1000 * 60 * 60 * 24)));
+
+      document.getElementById("statPassed").textContent = `${passedCount}/${TOTAL_DAYS}`;
+      document.getElementById("statStreak").textContent = `🔥 ${maxStreak} วัน`;
+      document.getElementById("statPercent").textContent = `สำเร็จ ${Math.round((passedCount / TOTAL_DAYS) * 100)}%`;
+      document.getElementById("statCountdown").textContent = `${daysLeft} วัน`;
+    }
+
+    function filterRound(roundNum, btn) {
+      activeRoundFilter = roundNum;
+      document.querySelectorAll("#roundTabs .f-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("daysGrid");
+      grid.innerHTML = "";
+
+      for (let i = 1; i <= TOTAL_DAYS; i++) {
+        const r = getRoundInfo(i).round;
+        if (activeRoundFilter !== 0 && r !== activeRoundFilter) continue;
+
+        const d = getDateForDay(i);
+        const cell = document.createElement("div");
+        let cls = "m-cell";
+        if (i === currentDay) cls += " selected";
+
+        if (isDayPassed(i)) {
+          cls += " passed";
+          const dayStreak = getStreakInfoForDay(i).streak;
+          const tier = getTierForStreak(dayStreak);
+          cell.style.borderColor = tier.color;
+          cell.style.color = tier.color;
+        } else if (isDayPartial(i)) {
+          cls += " partial";
+        }
+
+        cell.className = cls;
+        cell.innerHTML = `
+          <div class="m-d mono">D${i}</div>
+          <div class="m-dt">${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}</div>
+        `;
+        cell.onclick = () => {
+          previewTierLevel = null;
+          currentDay = i;
+          render();
+          switchTab("Today");
+        };
+        grid.appendChild(cell);
+      }
+    }
+
+    // --- Quick Add Task Modal ---
+    function openAddModal() {
+      document.getElementById("newTaskLabel").value = "";
+      document.getElementById("newTaskSub").value = "";
+      document.getElementById("newTaskCat").value = "เป้าหมายประจำวัน";
+
+      document.querySelectorAll("#catPresetChips .cat-preset-chip").forEach(chip => {
+        chip.classList.toggle("selected", chip.textContent.includes("เป้าหมายประจำวัน"));
+      });
+
+      document.getElementById("addModal").classList.add("open");
+      setTimeout(() => document.getElementById("newTaskLabel").focus(), 100);
+    }
+
+    function closeAddModal() {
+      document.getElementById("addModal").classList.remove("open");
+    }
+
+    function selectPresetCat(catName, btn) {
+      document.getElementById("newTaskCat").value = catName;
+      document.querySelectorAll("#catPresetChips .cat-preset-chip").forEach(c => c.classList.remove("selected"));
+      btn.classList.add("selected");
+    }
+
+    function confirmAddTask() {
+      const label = document.getElementById("newTaskLabel").value.trim();
+      const cat = document.getElementById("newTaskCat").value.trim() || "เป้าหมายประจำวัน";
+      const sub = document.getElementById("newTaskSub").value.trim();
+
+      if (!label) {
+        document.getElementById("newTaskLabel").focus();
+        return;
+      }
+
+      state.tasks.push({
+        id: "t_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        cat: cat,
+        label: label,
+        sub: sub
+      });
+
+      saveState();
+      closeAddModal();
+      render(false);
+      showStreakToast(`✅ เพิ่มภารกิจ "${label}" แล้ว`, "#22d3ee");
+    }
+
+    // กด Enter ในช่องชื่อภารกิจเพื่อบันทึกได้ทันที
+    document.getElementById("newTaskLabel").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        confirmAddTask();
+      }
+    });
+
+    // --- Edit / Manage All Tasks Modal ---
+    function openEditModal() {
+      const list = document.getElementById("editTasksList");
+      list.innerHTML = "";
+      state.tasks.forEach(t => {
+        appendEditTaskRow(list, t);
+      });
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function appendEditTaskRow(container, taskObj) {
+      const row = document.createElement("div");
+      row.className = "edit-task-card";
+      row.dataset.id = taskObj ? taskObj.id : ("t_custom_" + Date.now() + "_" + Math.floor(Math.random() * 1000));
+      row.innerHTML = `
+        <div class="edit-task-top">
+          <input type="text" class="edit-label-inp" value="${taskObj ? escapeHtml(taskObj.label) : ""}" placeholder="ชื่อภารกิจ / เป้าหมาย..." />
+          <button type="button" class="del-btn" onclick="this.closest('.edit-task-card').remove()">ลบ</button>
+        </div>
+        <div class="edit-task-sub">
+          <input type="text" class="edit-cat-inp" value="${taskObj ? escapeHtml(taskObj.cat) : "เป้าหมายประจำวัน"}" placeholder="หมวดหมู่" />
+          <input type="text" class="edit-sub-inp" value="${taskObj && taskObj.sub ? escapeHtml(taskObj.sub) : ""}" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)" />
+        </div>
+      `;
+      container.appendChild(row);
+    }
+
+    function addTaskRowInEdit() {
+      const list = document.getElementById("editTasksList");
+      appendEditTaskRow(list, null);
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").classList.remove("open");
+    }
+
+    function saveEditedTasks() {
+      const cards = document.querySelectorAll("#editTasksList .edit-task-card");
+      const updated = [];
+      cards.forEach(card => {
+        const label = card.querySelector(".edit-label-inp").value.trim();
+        const cat = card.querySelector(".edit-cat-inp").value.trim() || "เป้าหมายประจำวัน";
+        const sub = card.querySelector(".edit-sub-inp").value.trim();
+        if (label) {
+          updated.push({
+            id: card.dataset.id,
+            cat: cat,
+            label: label,
+            sub: sub
+          });
+        }
+      });
+
+      state.tasks = updated;
+      saveState();
+      render(false);
+      closeEditModal();
+    }
+
+    function exportBackup() {
+      const dataStr = JSON.stringify(state);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "monk-mode-118days-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup() {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = ".json";
+      input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (Array.isArray(parsed.tasks) && parsed.records) {
+              state = parsed;
+              saveState();
+              render(false);
+              alert("กู้คืนข้อมูลสำเร็จ!");
+            }
+          } catch (err) {
+            alert("ไฟล์ไม่ถูกต้อง");
+          }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    render(false);
+  </script>
+</body>
+</html>
