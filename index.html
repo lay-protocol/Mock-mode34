@@ -10,17 +10,15 @@
   <style>
     :root {
       --bg-base: #06060c;
-      --bg-surface: rgba(18, 17, 30, 0.78);
+      --bg-surface: rgba(18, 17, 30, 0.8);
       --bg-surface-solid: #12111e;
-      --bg-card: rgba(25, 23, 42, 0.72);
-      --bg-card-hover: rgba(35, 32, 58, 0.85);
+      --bg-card: rgba(25, 23, 42, 0.74);
+      --bg-card-hover: rgba(35, 32, 58, 0.88);
       --hairline: rgba(255, 255, 255, 0.08);
       --hairline-strong: rgba(168, 85, 247, 0.42);
       --text-primary: #f8f7ff;
       --text-secondary: #9b96b8;
       --text-dim: #635e80;
-
-      /* Accent Palette */
       --violet: #8b5cf6;
       --purple: #a855f7;
       --cyan: #06b6d4;
@@ -30,7 +28,6 @@
       --amber: #f59e0b;
       --pink: #ec4899;
       --danger: #f43f5e;
-
       --radius-xl: 24px;
       --radius-lg: 18px;
       --radius-md: 14px;
@@ -45,9 +42,7 @@
       font-family: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    .mono {
-      font-family: "JetBrains Mono", monospace;
-    }
+    .mono { font-family: "JetBrains Mono", monospace; }
 
     body {
       background-color: var(--bg-base);
@@ -61,22 +56,19 @@
       padding: 14px 14px 96px;
     }
 
-    .app-shell {
-      max-width: 680px;
-      margin: 0 auto;
-    }
+    .app-shell { max-width: 680px; margin: 0 auto; }
 
-    /* Floating Streak Toast */
+    /* ป้ายสติ๊กเกอร์แจ้งเตือนเมื่อเติมไฟสำเร็จ */
     .streak-toast {
       position: fixed;
       top: 16px;
       left: 50%;
-      transform: translateX(-50%) translateY(-120%);
-      background: rgba(18, 16, 34, 0.95);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      transform: translateX(-50%) translateY(-130%);
+      background: linear-gradient(135deg, rgba(22, 19, 42, 0.96), rgba(12, 11, 24, 0.98));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(251, 146, 60, 0.65);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8), 0 0 24px rgba(249, 115, 22, 0.35);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), 0 0 28px rgba(249, 115, 22, 0.35);
       color: #fff;
       padding: 10px 18px;
       border-radius: 999px;
@@ -84,21 +76,16 @@
       font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       z-index: 90;
       opacity: 0;
       pointer-events: none;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
       white-space: nowrap;
       max-width: calc(100% - 28px);
     }
+    .streak-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-    .streak-toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
-
-    /* Top Minimal Bar */
     .top-bar {
       display: flex;
       align-items: center;
@@ -129,17 +116,9 @@
       box-shadow: 0 0 10px var(--cyan-bright);
       animation: blink 2s infinite ease-in-out;
     }
+    @keyframes blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
 
-    @keyframes blink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(0.75); }
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
 
     .today-chip {
       background: var(--bg-card);
@@ -156,12 +135,7 @@
       gap: 5px;
       position: relative;
     }
-
-    .today-chip:hover, .today-chip:active {
-      background: rgba(34, 211, 238, 0.14);
-      border-color: rgba(34, 211, 238, 0.45);
-      transform: translateY(-1px);
-    }
+    .today-chip:hover { background: rgba(34, 211, 238, 0.14); border-color: rgba(34, 211, 238, 0.45); }
 
     .hidden-date-input {
       position: absolute;
@@ -172,7 +146,6 @@
       cursor: pointer;
     }
 
-    /* Hero HUD Card */
     .hero-card {
       background: linear-gradient(155deg, rgba(28, 24, 52, 0.85) 0%, rgba(14, 13, 25, 0.92) 100%);
       backdrop-filter: blur(16px);
@@ -182,36 +155,12 @@
       padding: 20px;
       margin-bottom: 12px;
       box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.09);
-      position: relative;
-      overflow: hidden;
     }
 
-    .hero-main {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .hero-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .day-kicker {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-      flex-wrap: wrap;
-    }
-
-    .day-badge {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--cyan-bright);
-      letter-spacing: 0.6px;
-    }
+    .hero-main { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .hero-info { flex: 1; min-width: 0; }
+    .day-kicker { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+    .day-badge { font-size: 12px; font-weight: 800; color: var(--cyan-bright); letter-spacing: 0.6px; }
 
     .status-pill {
       font-size: 11px;
@@ -222,7 +171,6 @@
       color: var(--text-secondary);
       border: 1px solid var(--hairline);
     }
-
     .status-pill.passed {
       background: rgba(16, 185, 129, 0.18);
       color: var(--emerald-bright);
@@ -230,43 +178,12 @@
       box-shadow: 0 0 14px rgba(16, 185, 129, 0.25);
     }
 
-    .hero-date {
-      font-size: 20px;
-      font-weight: 800;
-      color: #fff;
-      line-height: 1.3;
-      margin-bottom: 4px;
-      cursor: pointer;
-    }
+    .hero-date { font-size: 20px; font-weight: 800; color: #fff; line-height: 1.3; margin-bottom: 4px; cursor: pointer; }
+    .hero-phase { font-size: 12.5px; color: var(--text-secondary); }
 
-    .hero-phase {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-    }
-
-    /* Circular Daily Ring */
-    .ring-box {
-      position: relative;
-      width: 86px;
-      height: 86px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ring-box svg {
-      width: 86px;
-      height: 86px;
-      transform: rotate(-90deg);
-    }
-
-    .ring-bg {
-      fill: none;
-      stroke: rgba(255, 255, 255, 0.08);
-      stroke-width: 7;
-    }
-
+    .ring-box { position: relative; width: 86px; height: 86px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .ring-box svg { width: 86px; height: 86px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 7; }
     .ring-progress {
       fill: none;
       stroke: url(#dailyGrad);
@@ -276,31 +193,11 @@
       stroke-dashoffset: 226.2;
       transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .ring-progress.passed { stroke: url(#passedGrad); }
+    .ring-center { position: absolute; text-align: center; }
+    .ring-pct { font-size: 18px; font-weight: 800; color: #fff; line-height: 1.1; }
+    .ring-sub { font-size: 10px; color: var(--text-secondary); font-weight: 700; margin-top: 2px; }
 
-    .ring-progress.passed {
-      stroke: url(#passedGrad);
-    }
-
-    .ring-center {
-      position: absolute;
-      text-align: center;
-    }
-
-    .ring-pct {
-      font-size: 18px;
-      font-weight: 800;
-      color: #fff;
-      line-height: 1.1;
-    }
-
-    .ring-sub {
-      font-size: 10px;
-      color: var(--text-secondary);
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    /* Compact Bento Stats Strip */
     .bento-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -309,7 +206,6 @@
       padding-top: 14px;
       border-top: 1px solid var(--hairline);
     }
-
     .bento-item {
       background: rgba(9, 8, 18, 0.55);
       border: 1px solid var(--hairline);
@@ -319,21 +215,12 @@
       flex-direction: column;
       gap: 2px;
     }
+    .bento-lbl { font-size: 10.5px; color: var(--text-secondary); font-weight: 600; }
+    .bento-val { font-size: 15px; font-weight: 800; }
 
-    .bento-lbl {
-      font-size: 10.5px;
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-
-    .bento-val {
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    /* TIKTOK-STYLE STREAK FLAME CARD */
+    /* การ์ดสติ๊กเกอร์ไฟสตรีคโฉมใหม่ (3D Neon Emblem + Embers) */
     .flame-card {
-      background: linear-gradient(145deg, rgba(22, 19, 40, 0.92), rgba(11, 10, 21, 0.96));
+      background: linear-gradient(145deg, rgba(24, 20, 44, 0.94), rgba(10, 9, 20, 0.98));
       border: 1px solid var(--hairline);
       border-radius: var(--radius-xl);
       padding: 16px 18px;
@@ -342,122 +229,88 @@
       overflow: hidden;
       transition: border-color 0.4s ease, box-shadow 0.4s ease;
     }
-
     .flame-ambient {
       position: absolute;
-      top: -30px;
-      left: -20px;
-      width: 150px;
-      height: 150px;
+      top: -35px;
+      left: -25px;
+      width: 170px;
+      height: 170px;
       border-radius: 50%;
-      filter: blur(36px);
+      filter: blur(42px);
       opacity: 0.25;
       pointer-events: none;
-      transition: background 0.5s ease, opacity 0.5s ease;
+      transition: background 0.4s ease, opacity 0.4s ease;
     }
-
-    .flame-card.lit .flame-ambient {
-      opacity: 0.48;
-    }
-
-    .flame-top {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      position: relative;
-      z-index: 1;
-    }
+    .flame-card.lit .flame-ambient { opacity: 0.55; }
+    .flame-top { display: flex; align-items: center; gap: 15px; position: relative; z-index: 1; }
 
     .flame-visual {
-      width: 72px;
-      height: 78px;
-      border-radius: 20px;
-      background: rgba(8, 7, 16, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      width: 78px;
+      height: 84px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 70%, rgba(255, 255, 255, 0.08), rgba(7, 6, 15, 0.9));
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       position: relative;
-      transition: box-shadow 0.4s ease, border-color 0.4s ease;
+      overflow: hidden;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .flame-pedestal {
+      position: absolute;
+      bottom: 8px;
+      width: 44px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      filter: blur(3px);
     }
 
     .flame-svg {
-      width: 48px;
-      height: 54px;
+      width: 56px;
+      height: 64px;
       overflow: visible;
       transform-origin: 50% 88%;
-      transition: filter 0.35s ease, opacity 0.35s ease;
+      position: relative;
+      z-index: 2;
     }
 
-    .flame-card.unlit .flame-svg {
-      opacity: 0.55;
-      filter: grayscale(0.6);
+    .ember-particle {
+      opacity: 0;
+    }
+    .flame-card.lit .ember-particle {
+      animation: emberRise 2.2s infinite ease-out;
+    }
+    .flame-card.lit .ember-2 { animation-delay: 0.7s; }
+    .flame-card.lit .ember-3 { animation-delay: 1.4s; }
+
+    @keyframes emberRise {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      25% { opacity: 0.95; }
+      100% { transform: translateY(-22px) scale(0.3); opacity: 0; }
     }
 
-    .flame-card.pending .flame-svg {
-      opacity: 0.72;
-      animation: flamePulseWait 2.2s infinite ease-in-out;
-    }
-
-    .flame-card.lit .flame-svg {
-      opacity: 1;
-      animation: flameDance 1.8s infinite ease-in-out alternate;
-    }
-
-    .flame-card.ignite-pop .flame-svg {
-      animation: flameIgnite 0.65s cubic-bezier(0.22, 1.4, 0.36, 1);
-    }
+    .flame-card.unlit .flame-svg { opacity: 0.48; filter: grayscale(0.75); }
+    .flame-card.pending .flame-svg { opacity: 0.78; animation: flamePulseWait 2.2s infinite ease-in-out; }
+    .flame-card.lit .flame-svg { opacity: 1; animation: flameDance 1.9s infinite ease-in-out alternate; }
+    .flame-card.ignite-pop .flame-svg { animation: flameIgnite 0.65s cubic-bezier(0.22, 1.4, 0.36, 1); }
 
     @keyframes flameDance {
-      0% { transform: scaleY(0.97) scaleX(1.02) rotate(-1.5deg); }
+      0% { transform: scaleY(0.97) scaleX(1.02) rotate(-1.4deg); }
       50% { transform: scaleY(1.04) scaleX(0.97) rotate(1.2deg); }
-      100% { transform: scaleY(0.99) scaleX(1.01) rotate(-0.8deg); }
+      100% { transform: scaleY(0.99) scaleX(1.01) rotate(-0.7deg); }
     }
+    @keyframes flamePulseWait { 0%, 100% { transform: scale(0.94); opacity: 0.55; } 50% { transform: scale(1.03); opacity: 0.88; } }
+    @keyframes flameIgnite { 0% { transform: scale(0.6); filter: brightness(2.2); } 55% { transform: scale(1.25); filter: brightness(1.4); } 100% { transform: scale(1); filter: brightness(1); } }
 
-    @keyframes flamePulseWait {
-      0%, 100% { transform: scale(0.95); opacity: 0.55; }
-      50% { transform: scale(1.03); opacity: 0.88; }
-    }
-
-    @keyframes flameIgnite {
-      0% { transform: scale(0.65); filter: brightness(2); }
-      55% { transform: scale(1.24); filter: brightness(1.4); }
-      100% { transform: scale(1); filter: brightness(1); }
-    }
-
-    .flame-details {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .flame-header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 3px;
-    }
-
-    .flame-count-wrap {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-    }
-
-    .flame-days-num {
-      font-size: 24px;
-      font-weight: 800;
-      line-height: 1.1;
-      color: #fff;
-    }
-
-    .flame-days-unit {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
+    .flame-details { flex: 1; min-width: 0; }
+    .flame-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; }
+    .flame-count-wrap { display: flex; align-items: baseline; gap: 6px; }
+    .flame-days-num { font-size: 25px; font-weight: 800; line-height: 1.1; color: #fff; }
+    .flame-days-unit { font-size: 13px; font-weight: 700; color: var(--text-secondary); }
 
     .flame-state-pill {
       font-size: 11px;
@@ -468,49 +321,18 @@
       color: var(--text-secondary);
       border: 1px solid var(--hairline);
     }
+    .flame-state-pill.lit { background: rgba(16, 185, 129, 0.16); color: var(--emerald-bright); border-color: rgba(16, 185, 129, 0.45); }
+    .flame-state-pill.pending { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
 
-    .flame-state-pill.lit {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--emerald-bright);
-      border-color: rgba(16, 185, 129, 0.45);
-    }
+    .flame-tier-name { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+    .flame-next-bar-bg { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; margin-bottom: 5px; }
+    .flame-next-bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .flame-next-hint { font-size: 11px; color: var(--text-secondary); }
 
-    .flame-state-pill.pending {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.45);
-    }
-
-    .flame-tier-name {
-      font-size: 13px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .flame-next-bar-bg {
-      width: 100%;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 5px;
-    }
-
-    .flame-next-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease;
-    }
-
-    .flame-next-hint {
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-
-    /* Flame Color Tiers Strip */
+    /* แถบเหรียญระดับสตรีค */
     .flame-tiers-strip {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       overflow-x: auto;
       scrollbar-width: none;
       margin-top: 13px;
@@ -519,53 +341,32 @@
       position: relative;
       z-index: 1;
     }
-
-    .flame-tiers-strip::-webkit-scrollbar {
-      display: none;
-    }
+    .flame-tiers-strip::-webkit-scrollbar { display: none; }
 
     .tier-chip {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 700;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--hairline);
       color: var(--text-dim);
       white-space: nowrap;
       cursor: pointer;
-      transition: 0.18s;
+      transition: all 0.16s ease;
     }
-
-    .tier-chip.unlocked {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
+    .tier-chip.unlocked { color: var(--text-primary); background: rgba(255, 255, 255, 0.08); }
     .tier-chip.current {
-      border-color: rgba(255, 255, 255, 0.45);
-      box-shadow: 0 0 12px rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.13);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
       color: #fff;
     }
 
-    .tier-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    /* Horizontal Day Ribbon */
-    .ribbon-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
+    .ribbon-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
     .arrow-btn {
       width: 38px;
       height: 58px;
@@ -580,27 +381,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: 0.18s;
     }
+    .arrow-btn:hover { border-color: var(--purple); background: rgba(139, 92, 246, 0.18); }
 
-    .arrow-btn:hover:not(:disabled) {
-      border-color: var(--purple);
-      background: rgba(139, 92, 246, 0.18);
-    }
-
-    .day-ribbon {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      scroll-behavior: smooth;
-      scrollbar-width: none;
-      flex: 1;
-      padding: 2px 0;
-    }
-
-    .day-ribbon::-webkit-scrollbar {
-      display: none;
-    }
+    .day-ribbon { display: flex; gap: 7px; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; flex: 1; padding: 2px 0; }
+    .day-ribbon::-webkit-scrollbar { display: none; }
 
     .ribbon-pill {
       min-width: 56px;
@@ -614,100 +399,33 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: all 0.18s ease;
-      position: relative;
     }
-
-    .ribbon-pill .r-dow {
-      font-size: 9.5px;
-      font-weight: 700;
-      color: var(--text-dim);
-      line-height: 1;
-    }
-
-    .ribbon-pill .r-day {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-primary);
-      margin: 2px 0 1px;
-      line-height: 1.1;
-    }
-
-    .ribbon-pill .r-date {
-      font-size: 9.5px;
-      color: var(--text-secondary);
-      line-height: 1;
-    }
-
-    .ribbon-pill .r-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      margin-top: 3px;
-      background: transparent;
-    }
-
-    .ribbon-pill.partial .r-dot {
-      background: var(--purple);
-    }
-
-    .ribbon-pill.is-today {
-      border-color: rgba(168, 85, 247, 0.45);
-    }
-
+    .ribbon-pill .r-dow { font-size: 9.5px; font-weight: 700; color: var(--text-dim); line-height: 1; }
+    .ribbon-pill .r-day { font-size: 13px; font-weight: 800; color: var(--text-primary); margin: 2px 0 1px; line-height: 1.1; }
+    .ribbon-pill .r-date { font-size: 9.5px; color: var(--text-secondary); line-height: 1; }
+    .ribbon-pill .r-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 3px; background: transparent; }
+    .ribbon-pill.partial .r-dot { background: var(--purple); }
+    .ribbon-pill.is-today { border-color: rgba(168, 85, 247, 0.45); }
     .ribbon-pill.active {
       background: linear-gradient(145deg, rgba(139, 92, 246, 0.38), rgba(6, 182, 212, 0.24));
       border-color: var(--cyan-bright);
       box-shadow: 0 4px 16px rgba(6, 182, 212, 0.24);
-      transform: translateY(-1px);
     }
 
-    .ribbon-pill.active .r-day,
-    .ribbon-pill.active .r-dow {
-      color: #fff;
-    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
 
-    /* Section Containers */
-    .view-section {
-      display: none;
-      animation: fadeSlide 0.24s ease;
-    }
-
-    .view-section.active {
-      display: block;
-    }
-
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Checklist Toolbar (Quick Add & Manage) */
     .tasks-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 14px;
-      padding: 2px 2px;
+      padding: 2px;
     }
+    .tasks-toolbar-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: #fff; }
+    .tasks-toolbar-actions { display: flex; align-items: center; gap: 7px; }
 
-    .tasks-toolbar-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .tasks-toolbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    /* Empty State Card */
     .empty-tasks-card {
       background: linear-gradient(160deg, rgba(25, 22, 46, 0.72), rgba(14, 13, 26, 0.85));
       border: 1.5px dashed rgba(168, 85, 247, 0.42);
@@ -716,73 +434,33 @@
       text-align: center;
       margin-bottom: 16px;
     }
-
     .empty-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
       background: rgba(139, 92, 246, 0.16);
       border: 1px solid rgba(168, 85, 247, 0.35);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
       margin-bottom: 12px;
+      color: var(--cyan-bright);
     }
+    .empty-title { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .empty-sub { font-size: 12.5px; color: var(--text-secondary); max-width: 360px; margin: 0 auto 18px; }
 
-    .empty-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: #fff;
-      margin-bottom: 6px;
-    }
-
-    .empty-sub {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      max-width: 360px;
-      margin: 0 auto 18px;
-    }
-
-    /* Checklist Categories */
-    .cat-group {
-      margin-bottom: 18px;
-    }
-
-    .cat-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 4px 8px;
-    }
-
-    .cat-name {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-    }
-
-    .cat-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 3px;
-    }
-
+    .cat-group { margin-bottom: 18px; }
+    .cat-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px; }
+    .cat-name { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; }
+    .cat-dot { width: 9px; height: 9px; border-radius: 3px; }
     .cat-morning .cat-dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
     .cat-morning .cat-name { color: #fde68a; }
-
     .cat-goal .cat-dot { background: var(--cyan-bright); box-shadow: 0 0 8px var(--cyan-bright); }
     .cat-goal .cat-name { color: #a5f3fc; }
-
     .cat-night .cat-dot { background: var(--pink); box-shadow: 0 0 8px var(--pink); }
     .cat-night .cat-name { color: #fbcfe8; }
-
     .cat-health .cat-dot { background: var(--emerald-bright); box-shadow: 0 0 8px var(--emerald-bright); }
     .cat-health .cat-name { color: #a7f3d0; }
-
     .cat-default .cat-dot { background: var(--purple); box-shadow: 0 0 8px var(--purple); }
     .cat-default .cat-name { color: #e9d5ff; }
 
@@ -796,40 +474,27 @@
       border: 1px solid var(--hairline);
     }
 
-    /* Task Cards */
+    /* การ์ดภารกิจพร้อมสติ๊กเกอร์ไอคอนเรืองแสง */
     .task-card {
       display: flex;
       align-items: center;
-      gap: 13px;
+      gap: 12px;
       background: var(--bg-card);
       border: 1px solid var(--hairline);
       border-radius: var(--radius-lg);
-      padding: 13px 15px;
+      padding: 12px 14px;
       margin-bottom: 8px;
       cursor: pointer;
-      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
       user-select: none;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
     }
-
-    .task-card:hover {
-      background: var(--bg-card-hover);
-      border-color: rgba(255, 255, 255, 0.16);
-    }
-
-    .task-card:active {
-      transform: scale(0.985);
-    }
-
+    .task-card:hover { background: var(--bg-card-hover); border-color: rgba(255, 255, 255, 0.16); }
+    .task-card:active { transform: scale(0.99); }
     .task-card.checked {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.13), rgba(6, 182, 212, 0.06));
       border-color: rgba(16, 185, 129, 0.42);
     }
-
-    .task-card input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
+    .task-card input { position: absolute; opacity: 0; pointer-events: none; }
 
     .check-circle {
       width: 24px;
@@ -841,56 +506,95 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-
     .task-card.checked .check-circle {
       background: linear-gradient(135deg, var(--emerald), var(--cyan));
       border-color: transparent;
-      transform: scale(1.05);
       box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
     }
+    .check-circle svg { width: 14px; height: 14px; stroke: #04130d; stroke-width: 3.3; fill: none; opacity: 0; }
+    .task-card.checked .check-circle svg { opacity: 1; }
 
-    .check-circle svg {
-      width: 14px;
-      height: 14px;
-      stroke: #04130d;
-      stroke-width: 3.3;
-      fill: none;
-      opacity: 0;
-      transform: scale(0.5);
-      transition: 0.16s ease;
+    /* กล่องสติ๊กเกอร์ประจำข้อภารกิจ */
+    .task-sticker-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .task-card.checked .task-sticker-badge {
+      opacity: 0.55;
+      filter: grayscale(0.4);
     }
 
-    .task-card.checked .check-circle svg {
-      opacity: 1;
-      transform: scale(1);
+    .task-body { flex: 1; min-width: 0; }
+    .task-title-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .task-title { font-size: 14.5px; font-weight: 700; color: var(--text-primary); }
+    .task-card.checked .task-title { color: #8c87a8; text-decoration: line-through; }
+
+    .once-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    .task-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* ตัวเลือกสติ๊กเกอร์ในหน้าต่างเพิ่ม/แก้ไข */
+    .sticker-picker-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+    }
+    .sticker-opt-btn {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: #080711;
+      border: 1.5px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sticker-opt-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .sticker-opt-btn.selected {
+      background: linear-gradient(145deg, rgba(139, 92, 246, 0.3), rgba(6, 182, 212, 0.22));
+      border-color: var(--cyan-bright);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.28);
+      transform: scale(1.05);
     }
 
-    .task-body {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .task-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--text-primary);
-      transition: color 0.16s;
-    }
-
-    .task-card.checked .task-title {
-      color: #8c87a8;
-      text-decoration: line-through;
-    }
-
-    .task-desc {
-      font-size: 12px;
+    .mode-switch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mode-option-btn {
+      background: #080711;
+      border: 1px solid var(--hairline);
       color: var(--text-secondary);
-      margin-top: 2px;
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .mode-option-btn.selected {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(6, 182, 212, 0.2));
+      border-color: var(--cyan-bright);
+      color: #fff;
     }
 
-    /* Reflection Note Card */
     .glass-panel {
       background: var(--bg-surface);
       border: 1px solid var(--hairline);
@@ -898,22 +602,8 @@
       padding: 16px;
       margin-bottom: 16px;
     }
-
-    .panel-label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #ddd6fe;
-      margin-bottom: 8px;
-    }
-
-    .save-hint {
-      font-size: 11px;
-      color: var(--emerald-bright);
-      opacity: 0.85;
-    }
+    .panel-label { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: #ddd6fe; margin-bottom: 8px; }
+    .save-hint { font-size: 11px; color: var(--emerald-bright); opacity: 0.85; }
 
     textarea.modern-note {
       width: 100%;
@@ -925,30 +615,11 @@
       font-size: 13px;
       min-height: 76px;
       resize: vertical;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
+    textarea.modern-note:focus { outline: none; border-color: var(--violet); }
 
-    textarea.modern-note:focus {
-      outline: none;
-      border-color: var(--violet);
-      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
-    }
-
-    /* Infinite Monthly Calendar View */
-    .cal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .cal-nav-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .cal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .cal-nav-group { display: flex; align-items: center; gap: 6px; }
     .cal-nav-btn {
       width: 34px;
       height: 34px;
@@ -963,74 +634,20 @@
       align-items: center;
       justify-content: center;
     }
+    .cal-title-wrap { text-align: center; flex: 1; }
+    .cal-month-title { font-size: 15.5px; font-weight: 800; color: #fff; }
+    .cal-month-sub { font-size: 11px; color: var(--cyan-bright); font-weight: 700; }
 
-    .cal-nav-btn:hover {
-      border-color: var(--cyan-bright);
-      background: rgba(34, 211, 238, 0.14);
-    }
+    .legend-row { display: flex; gap: 14px; font-size: 11px; color: var(--text-secondary); flex-wrap: wrap; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
 
-    .cal-title-wrap {
-      text-align: center;
-      flex: 1;
-    }
-
-    .cal-month-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .cal-month-sub {
-      font-size: 11px;
-      color: var(--cyan-bright);
-      font-weight: 700;
-    }
-
-    .legend-row {
-      display: flex;
-      gap: 14px;
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .legend-swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-    }
-
-    .cal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin-bottom: 6px;
-      text-align: center;
-    }
-
-    .cal-wd {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--text-secondary);
-      padding: 4px 0;
-    }
-
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; text-align: center; }
+    .cal-wd { font-size: 11px; font-weight: 800; color: var(--text-secondary); padding: 4px 0; }
     .cal-wd.sun { color: #fda4af; }
     .cal-wd.sat { color: #c4b5fd; }
 
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-    }
-
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .m-cell {
       background: rgba(12, 11, 22, 0.85);
       border: 1px solid var(--hairline);
@@ -1042,61 +659,16 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: 0.15s;
-      position: relative;
     }
+    .m-cell.empty { background: transparent; border-color: transparent; pointer-events: none; }
+    .m-cell.today-mark { box-shadow: inset 0 0 0 1.5px rgba(168, 85, 247, 0.75); }
+    .m-cell.selected { border-color: var(--cyan-bright) !important; box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.4); }
+    .m-cell.passed { background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(6, 182, 212, 0.14)); border-color: rgba(16, 185, 129, 0.65); color: var(--emerald-bright); }
+    .m-cell.partial { background: rgba(139, 92, 246, 0.2); border-color: rgba(168, 85, 247, 0.5); color: #d8b4fe; }
+    .m-cell .m-d { font-size: 13px; font-weight: 800; }
+    .m-cell .m-dt { font-size: 9px; opacity: 0.85; margin-top: 2px; }
 
-    .m-cell.empty {
-      background: transparent;
-      border-color: transparent;
-      cursor: default;
-      pointer-events: none;
-    }
-
-    .m-cell:not(.empty):hover {
-      border-color: var(--cyan-bright);
-      transform: translateY(-2px);
-    }
-
-    .m-cell.today-mark {
-      box-shadow: inset 0 0 0 1.5px rgba(168, 85, 247, 0.75);
-    }
-
-    .m-cell.selected {
-      border-color: var(--cyan-bright) !important;
-      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.4);
-    }
-
-    .m-cell.passed {
-      background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(6, 182, 212, 0.14));
-      border-color: rgba(16, 185, 129, 0.65);
-      color: var(--emerald-bright);
-    }
-
-    .m-cell.partial {
-      background: rgba(139, 92, 246, 0.2);
-      border-color: rgba(168, 85, 247, 0.5);
-      color: #d8b4fe;
-    }
-
-    .m-cell .m-d {
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .m-cell .m-dt {
-      font-size: 9px;
-      opacity: 0.85;
-      margin-top: 2px;
-    }
-
-    /* Settings & Backup Cards */
-    .action-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    .action-list { display: flex; flex-direction: column; gap: 10px; }
     .action-card {
       display: flex;
       align-items: center;
@@ -1109,26 +681,10 @@
       cursor: pointer;
       text-align: left;
       color: var(--text-primary);
-      transition: 0.18s;
     }
+    .action-title { font-size: 14px; font-weight: 700; }
+    .action-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
 
-    .action-card:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--hairline-strong);
-    }
-
-    .action-title {
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .action-sub {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    /* Buttons */
     .f-btn {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--hairline);
@@ -1138,32 +694,19 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.16s;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
     }
-
-    .f-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.22);
-    }
-
     .f-btn.primary {
       background: linear-gradient(135deg, var(--violet), var(--cyan));
       border-color: transparent;
       color: #fff;
       box-shadow: 0 4px 16px rgba(139, 92, 246, 0.38);
     }
+    .f-btn.lg { padding: 11px 20px; font-size: 13.5px; border-radius: var(--radius-md); }
 
-    .f-btn.lg {
-      padding: 11px 20px;
-      font-size: 13.5px;
-      border-radius: var(--radius-md);
-    }
-
-    /* Floating Bottom Navigation Dock */
     .bottom-dock {
       position: fixed;
       bottom: 14px;
@@ -1183,7 +726,6 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
       z-index: 40;
     }
-
     .dock-btn {
       background: transparent;
       border: none;
@@ -1197,16 +739,13 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: all 0.2s ease;
     }
-
     .dock-btn.active {
       background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(6, 182, 212, 0.28));
       color: #fff;
       box-shadow: inset 0 0 0 1px rgba(168, 85, 247, 0.45);
     }
 
-    /* Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -1218,10 +757,7 @@
       padding: 16px;
       z-index: 60;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-box {
       background: var(--bg-surface-solid);
@@ -1230,30 +766,14 @@
       padding: 20px;
       width: 100%;
       max-width: 480px;
-      max-height: 86vh;
+      max-height: 88vh;
       overflow-y: auto;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
     }
+    .modal-box h3 { font-size: 17px; font-weight: 800; color: #fff; margin-bottom: 4px; }
 
-    .modal-box h3 {
-      font-size: 17px;
-      font-weight: 800;
-      color: #fff;
-      margin-bottom: 4px;
-    }
-
-    .form-field {
-      margin-bottom: 13px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #ddd6fe;
-      margin-bottom: 6px;
-    }
-
+    .form-field { margin-bottom: 13px; }
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: #ddd6fe; margin-bottom: 6px; }
     .form-input {
       width: 100%;
       background: #080711;
@@ -1262,21 +782,10 @@
       padding: 10px 12px;
       border-radius: var(--radius-sm);
       font-size: 13.5px;
-      transition: border-color 0.2s;
     }
+    .form-input:focus { outline: none; border-color: var(--violet); }
 
-    .form-input:focus {
-      outline: none;
-      border-color: var(--violet);
-    }
-
-    .cat-chips-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
+    .cat-chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .cat-preset-chip {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--hairline);
@@ -1286,14 +795,8 @@
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.16s;
     }
-
-    .cat-preset-chip.selected {
-      background: rgba(139, 92, 246, 0.28);
-      border-color: var(--purple);
-      color: #fff;
-    }
+    .cat-preset-chip.selected { background: rgba(139, 92, 246, 0.28); border-color: var(--purple); color: #fff; }
 
     .edit-task-card {
       background: #090813;
@@ -1302,13 +805,19 @@
       padding: 11px;
       margin-bottom: 10px;
     }
-
-    .edit-task-top {
+    .edit-task-top { display: flex; gap: 8px; margin-bottom: 7px; align-items: center; }
+    .edit-sticker-cycle {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #141226;
+      border: 1px solid rgba(168, 85, 247, 0.45);
       display: flex;
-      gap: 8px;
-      margin-bottom: 7px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
     }
-
     .edit-task-top input {
       flex: 1;
       background: #121022;
@@ -1319,14 +828,10 @@
       font-size: 13px;
       font-weight: 700;
     }
-
-    .edit-task-sub {
-      display: flex;
-      gap: 8px;
-    }
-
+    .edit-task-sub { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .edit-task-sub input {
       flex: 1;
+      min-width: 110px;
       background: #121022;
       border: 1px solid var(--hairline);
       color: var(--text-secondary);
@@ -1334,32 +839,33 @@
       border-radius: var(--radius-sm);
       font-size: 12px;
     }
-
-    .edit-task-card input:focus {
-      outline: none;
-      border-color: var(--violet);
+    .edit-mode-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #fcd34d;
     }
-
     .del-btn {
       background: rgba(244, 63, 94, 0.14);
       border: 1px solid rgba(244, 63, 94, 0.38);
       color: #fda4af;
-      padding: 0 12px;
+      height: 36px;
+      padding: 0 11px;
       border-radius: var(--radius-sm);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
-    }
-
-    @media (max-width: 420px) {
-      .hero-date { font-size: 18px; }
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
   </style>
 </head>
 <body>
 
-  <!-- SVG Gradients (Progress Rings + 7 Flame Color Tiers) -->
   <svg width="0" height="0" style="position:absolute">
     <defs>
       <linearGradient id="dailyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1371,67 +877,54 @@
         <stop offset="100%" stop-color="#22d3ee" />
       </linearGradient>
 
-      <!-- Tier 0: Unlit / Gray -->
+      <!-- ไล่เฉดสีเปลวไฟสตรีค 7 ระดับ -->
       <linearGradient id="flameGray" x1="0%" y1="100%" x2="0%" y2="0%">
-        <stop offset="0%" stop-color="#374151" />
-        <stop offset="60%" stop-color="#6b7280" />
-        <stop offset="100%" stop-color="#9ca3af" />
+        <stop offset="0%" stop-color="#27272a" />
+        <stop offset="55%" stop-color="#52525b" />
+        <stop offset="100%" stop-color="#a1a1aa" />
       </linearGradient>
-
-      <!-- Tier 1: 1-2 Days Orange Spark -->
       <linearGradient id="flameOrange" x1="0%" y1="100%" x2="15%" y2="0%">
-        <stop offset="0%" stop-color="#ea580c" />
-        <stop offset="55%" stop-color="#f97316" />
-        <stop offset="100%" stop-color="#fde047" />
+        <stop offset="0%" stop-color="#c2410c" />
+        <stop offset="48%" stop-color="#f97316" />
+        <stop offset="85%" stop-color="#facc15" />
+        <stop offset="100%" stop-color="#fef9c3" />
       </linearGradient>
-
-      <!-- Tier 2: 3-9 Days TikTok Fiery Red-Orange -->
       <linearGradient id="flameTikTok" x1="0%" y1="100%" x2="10%" y2="0%">
-        <stop offset="0%" stop-color="#dc2626" />
-        <stop offset="48%" stop-color="#ff2a5f" />
-        <stop offset="82%" stop-color="#fb923c" />
+        <stop offset="0%" stop-color="#be123c" />
+        <stop offset="45%" stop-color="#ff2a5f" />
+        <stop offset="80%" stop-color="#fb923c" />
         <stop offset="100%" stop-color="#fef08a" />
       </linearGradient>
-
-      <!-- Tier 3: 10-29 Days Neon Rose Pink -->
       <linearGradient id="flamePink" x1="0%" y1="100%" x2="10%" y2="0%">
-        <stop offset="0%" stop-color="#be185d" />
-        <stop offset="50%" stop-color="#ec4899" />
-        <stop offset="85%" stop-color="#f472b6" />
-        <stop offset="100%" stop-color="#fbcfe8" />
+        <stop offset="0%" stop-color="#9d174d" />
+        <stop offset="48%" stop-color="#ec4899" />
+        <stop offset="84%" stop-color="#f472b6" />
+        <stop offset="100%" stop-color="#fce7f3" />
       </linearGradient>
-
-      <!-- Tier 4: 30-59 Days Electric Blue Plasma -->
       <linearGradient id="flameBlue" x1="0%" y1="100%" x2="10%" y2="0%">
-        <stop offset="0%" stop-color="#1d4ed8" />
-        <stop offset="48%" stop-color="#0284c7" />
+        <stop offset="0%" stop-color="#1e40af" />
+        <stop offset="46%" stop-color="#0284c7" />
         <stop offset="82%" stop-color="#22d3ee" />
-        <stop offset="100%" stop-color="#e0f2fe" />
+        <stop offset="100%" stop-color="#ecfeff" />
       </linearGradient>
-
-      <!-- Tier 5: 60-89 Days Ultra Violet & Gold -->
       <linearGradient id="flameViolet" x1="0%" y1="100%" x2="10%" y2="0%">
-        <stop offset="0%" stop-color="#6d28d9" />
-        <stop offset="50%" stop-color="#a855f7" />
+        <stop offset="0%" stop-color="#5b21b6" />
+        <stop offset="48%" stop-color="#a855f7" />
         <stop offset="82%" stop-color="#e879f9" />
-        <stop offset="100%" stop-color="#fde047" />
+        <stop offset="100%" stop-color="#fef08a" />
       </linearGradient>
-
-      <!-- Tier 6: 90+ Days Mythic Aurora -->
       <linearGradient id="flameMythic" x1="0%" y1="100%" x2="15%" y2="0%">
-        <stop offset="0%" stop-color="#f59e0b" />
+        <stop offset="0%" stop-color="#d97706" />
         <stop offset="35%" stop-color="#10b981" />
         <stop offset="70%" stop-color="#22d3ee" />
-        <stop offset="100%" stop-color="#f5d0fe" />
+        <stop offset="100%" stop-color="#fae8ff" />
       </linearGradient>
     </defs>
   </svg>
 
-  <!-- Streak Toast Notification -->
   <div class="streak-toast" id="streakToast">🔥 เติมไฟสำเร็จ!</div>
 
   <div class="app-shell">
-    <!-- Top Bar -->
     <div class="top-bar">
       <div class="brand-pill">
         <span class="live-dot"></span>
@@ -1446,7 +939,6 @@
       </div>
     </div>
 
-    <!-- Hero Dashboard -->
     <section class="hero-card">
       <div class="hero-main">
         <div class="hero-info">
@@ -1454,7 +946,7 @@
             <span class="day-badge mono" id="dayTitle">TODAY</span>
             <span class="status-pill" id="dailyStatusBadge">ยังไม่มีภารกิจ</span>
           </div>
-          <div class="hero-date" id="dayDateText" onclick="document.getElementById('jumpDatePicker').showPicker && document.getElementById('jumpDatePicker').showPicker()">วันเสาร์ที่ 5 ธันวาคม 2569</div>
+          <div class="hero-date" id="dayDateText">วันอาทิตย์ที่ 6 ธันวาคม 2569</div>
           <div class="hero-phase" id="phaseTitle">โหมดวินัยไม่จำกัดวัน • สะสมความสม่ำเสมอได้ตลอดชีพ</div>
         </div>
 
@@ -1486,16 +978,23 @@
       </div>
     </section>
 
-    <!-- TIKTOK-STYLE STREAK FLAME SHOWCASE -->
+    <!-- การ์ดสติ๊กเกอร์ไฟสตรีคแบบ 3D Multi-Layer -->
     <section class="flame-card unlit" id="flameCard">
       <div class="flame-ambient" id="flameAmbient"></div>
       <div class="flame-top">
         <div class="flame-visual" id="flameVisualBox">
-          <svg class="flame-svg" id="flameSvg" viewBox="0 0 64 72">
-            <!-- Outer Flame -->
-            <path id="flameOuterPath" fill="url(#flameGray)" d="M33.6 4.2C34.8 14.5 28.4 20.6 23.2 26.1C17.2 32.4 12 39.1 12 48.5C12 59.8 20.9 68 32 68C43.1 68 52 59.8 52 48.5C52 38.4 45.7 31.1 40.9 25.4C39.6 23.9 38.4 22.4 37.5 20.9C36.6 25.1 34.1 27.6 31.4 28.9C33.4 22.1 35.8 13.7 33.6 4.2Z"/>
-            <!-- Inner Bright Core -->
-            <path id="flameCorePath" fill="#ffffff" fill-opacity="0.32" d="M32.2 35.5C32.9 40.8 29.4 44.3 26.8 47.4C24.1 50.6 22.2 53.7 22.2 57.6C22.2 62.6 26.5 66.2 32 66.2C37.5 66.2 41.8 62.6 41.8 57.6C41.8 52.3 38.2 48.3 35.4 45.1C34.3 43.9 33.4 42.6 32.8 41.2C32.4 43.3 31.1 44.7 29.7 45.5C30.8 42.2 32.8 39.2 32.2 35.5Z"/>
+          <div class="flame-pedestal"></div>
+          <svg class="flame-svg" id="flameSvg" viewBox="0 0 72 80">
+            <!-- สะเก็ดไฟลอย -->
+            <circle class="ember-particle ember-1" cx="22" cy="30" r="2.2" fill="#fde047" />
+            <circle class="ember-particle ember-2" cx="49" cy="26" r="1.8" fill="#ffffff" />
+            <circle class="ember-particle ember-3" cx="35" cy="18" r="2.4" fill="#fde047" />
+            <!-- เปลวไฟชั้นนอก -->
+            <path id="flameOuterPath" fill="url(#flameGray)" d="M38.2 5.5C39.6 17.5 32.1 24.8 26.1 31.3C19.1 38.8 13.2 46.7 13.2 57.6C13.2 70.6 23.4 76.5 36 76.5C48.6 76.5 58.8 70.6 58.8 57.6C58.8 45.8 51.6 37.3 46.2 30.6C44.7 28.8 43.3 27.1 42.3 25.3C41.3 30.2 38.4 33.1 35.3 34.6C37.6 26.6 40.6 16.7 38.2 5.5Z"/>
+            <!-- เปลวไฟชั้นกลาง -->
+            <path id="flameMidPath" fill="#ffffff" fill-opacity="0.24" d="M36.6 27.5C37.5 34.8 32.8 39.6 29.1 43.8C25.1 48.3 22.1 52.8 22.1 58.5C22.1 66.2 28.3 71.5 36 71.5C43.7 71.5 49.9 66.2 49.9 58.5C49.9 51.1 45.1 45.6 41.3 41.2C39.8 39.5 38.5 37.8 37.7 36.1C37.1 39.1 35.2 41.1 33.3 42.2C34.8 37.5 37.4 32.8 36.6 27.5Z"/>
+            <!-- แกนไฟสีขาวสว่าง -->
+            <path id="flameCorePath" fill="#ffffff" fill-opacity="0.72" d="M36.1 45.5C36.6 50.1 33.8 53.2 31.6 55.8C29.4 58.5 27.8 61.1 27.8 64.4C27.8 68.6 31.4 71.6 36 71.6C40.6 71.6 44.2 68.6 44.2 64.4C44.2 60.1 41.2 56.7 38.8 54.1C37.9 53.1 37.1 52.1 36.6 50.9C36.3 52.6 35.2 53.8 34.1 54.4C35 51.6 36.6 48.8 36.1 45.5Z"/>
           </svg>
         </div>
 
@@ -1514,21 +1013,16 @@
           <div class="flame-next-hint" id="flameNextHint">สร้างภารกิจของคุณ แล้วทำครบเกณฑ์ ≥ 80% เพื่อจุดไฟวันแรก</div>
         </div>
       </div>
-
-      <!-- Color Progression Strip (Tap any tier to preview flame color) -->
       <div class="flame-tiers-strip" id="flameTiersStrip"></div>
     </section>
 
-    <!-- Infinite Horizontal Day Ribbon -->
     <div class="ribbon-wrap">
-      <button class="arrow-btn" id="prevBtn" onclick="changeDay(-1)" aria-label="วันก่อนหน้า">‹</button>
+      <button class="arrow-btn" onclick="changeDay(-1)" aria-label="วันก่อนหน้า">‹</button>
       <div class="day-ribbon" id="dayRibbon"></div>
-      <button class="arrow-btn" id="nextBtn" onclick="changeDay(1)" aria-label="วันถัดไป">›</button>
+      <button class="arrow-btn" onclick="changeDay(1)" aria-label="วันถัดไป">›</button>
     </div>
 
-    <!-- VIEW 1: TODAY TASKS -->
     <div class="view-section active" id="viewToday">
-      <!-- Task Management Header Bar -->
       <div class="tasks-toolbar">
         <div class="tasks-toolbar-title">
           <span>📋 ภารกิจประจำวัน</span>
@@ -1540,10 +1034,8 @@
         </div>
       </div>
 
-      <!-- Checklist Container -->
       <div id="checklistContainer"></div>
 
-      <!-- Daily Reflection Note -->
       <div class="glass-panel">
         <div class="panel-label">
           <span>📝 บันทึกประจำวัน</span>
@@ -1553,26 +1045,25 @@
       </div>
     </div>
 
-    <!-- VIEW 2: INFINITE MONTHLY CALENDAR -->
     <div class="view-section" id="viewMatrix">
       <div class="glass-panel">
         <div class="cal-header">
           <div class="cal-nav-group">
-            <button class="cal-nav-btn" onclick="changeCalendarYear(-1)" title="ปีก่อนหน้า">«</button>
-            <button class="cal-nav-btn" onclick="changeCalendarMonth(-1)" title="เดือนก่อนหน้า">‹</button>
+            <button class="cal-nav-btn" onclick="changeCalendarYear(-1)">«</button>
+            <button class="cal-nav-btn" onclick="changeCalendarMonth(-1)">‹</button>
           </div>
           <div class="cal-title-wrap">
             <div class="cal-month-title" id="calMonthTitle">ธันวาคม 2569</div>
             <div class="cal-month-sub" id="calMonthSummary">ผ่านเกณฑ์เดือนนี้ 0 วัน</div>
           </div>
           <div class="cal-nav-group">
-            <button class="cal-nav-btn" onclick="changeCalendarMonth(1)" title="เดือนถัดไป">›</button>
-            <button class="cal-nav-btn" onclick="changeCalendarYear(1)" title="ปีถัดไป">»</button>
+            <button class="cal-nav-btn" onclick="changeCalendarMonth(1)">›</button>
+            <button class="cal-nav-btn" onclick="changeCalendarYear(1)">»</button>
           </div>
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
-          <div class="legend-row" style="margin-bottom:0;">
+          <div class="legend-row">
             <span class="legend-item"><span class="legend-swatch" style="background:var(--emerald);"></span>ผ่านเกณฑ์ (≥80%)</span>
             <span class="legend-item"><span class="legend-swatch" style="background:var(--violet);"></span>ทำบางส่วน</span>
             <span class="legend-item"><span class="legend-swatch" style="border:1.5px solid var(--purple);"></span>วันนี้</span>
@@ -1589,12 +1080,10 @@
           <div class="cal-wd">ศ.</div>
           <div class="cal-wd sat">ส.</div>
         </div>
-
         <div class="calendar-grid" id="daysGrid"></div>
       </div>
     </div>
 
-    <!-- VIEW 3: SETTINGS & BACKUP -->
     <div class="view-section" id="viewTools">
       <div class="glass-panel">
         <div style="margin-bottom:12px;">
@@ -1605,14 +1094,14 @@
           <button class="action-card" onclick="openAddModal()">
             <div>
               <div class="action-title">➕ เพิ่มภารกิจใหม่</div>
-              <div class="action-sub">เพิ่มเป้าหมายหรือกิจวัตรประจำวันพร้อมเลือกหมวดหมู่</div>
+              <div class="action-sub">เลือกสติ๊กเกอร์ และตั้งค่าทำทุกวันหรือเฉพาะวันที่เลือก</div>
             </div>
             <span style="color:var(--text-secondary);">›</span>
           </button>
           <button class="action-card" onclick="openEditModal()">
             <div>
               <div class="action-title">✏️ แก้ไข / ลบรายการภารกิจ</div>
-              <div class="action-sub">ปรับข้อความ หมวดหมู่ หรือลบรายการที่ไม่ต้องการ</div>
+              <div class="action-sub">เปลี่ยนสติ๊กเกอร์ ปรับข้อความ หรือลบรายการของวันที่เลือก</div>
             </div>
             <span style="color:var(--text-secondary);">›</span>
           </button>
@@ -1635,22 +1124,34 @@
     </div>
   </div>
 
-  <!-- Floating Bottom Dock -->
   <nav class="bottom-dock">
     <button class="dock-btn active" id="dockToday" onclick="switchTab('Today')">✓ ภารกิจวันนี้</button>
     <button class="dock-btn" id="dockMatrix" onclick="switchTab('Matrix')">📅 ปฏิทิน</button>
     <button class="dock-btn" id="dockTools" onclick="switchTab('Tools')">⚙ ตั้งค่า</button>
   </nav>
 
-  <!-- Modal 1: เพิ่มภารกิจใหม่ (Quick Add Task) -->
+  <!-- หน้าต่างเพิ่มภารกิจพร้อมตัวเลือกสติ๊กเกอร์ -->
   <div class="modal-backdrop" id="addModal">
     <div class="modal-box">
-      <h3>➕ เพิ่มภารกิจประจำวัน</h3>
-      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">ภารกิจที่เพิ่มจะแสดงในทุกวันเพื่อให้คุณติ๊กสะสมสตรีคต่อเนื่องไปเรื่อยๆ</p>
+      <h3>➕ เพิ่มภารกิจ</h3>
+      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;" id="addModalSubtext">เลือกว่าจะให้ทำต่อเนื่องทุกวัน หรือทำเฉพาะวันที่เลือก</p>
+
+      <div class="form-field">
+        <label class="form-label">ความถี่ของภารกิจ</label>
+        <div class="mode-switch-row">
+          <button type="button" class="mode-option-btn selected" id="modeDailyBtn" onclick="selectTaskMode('daily')">🔁 ทำทุกวัน</button>
+          <button type="button" class="mode-option-btn" id="modeOnceBtn" onclick="selectTaskMode('once')">📌 ทำแค่วันนี้</button>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">เลือกสติ๊กเกอร์ประจำภารกิจ</label>
+        <div class="sticker-picker-row" id="addStickerPicker"></div>
+      </div>
 
       <div class="form-field">
         <label class="form-label" for="newTaskLabel">ชื่อภารกิจ / เป้าหมาย *</label>
-        <input class="form-input" type="text" id="newTaskLabel" placeholder="เช่น ตื่น 6 โมงเช้า, อ่านหนังสือ 10 หน้า, ออกกำลังกาย" />
+        <input class="form-input" type="text" id="newTaskLabel" placeholder="เช่น ตื่น 6 โมงเช้า, ส่งงานวิชา..., กระโดดเชือก" />
       </div>
 
       <div class="form-field">
@@ -1676,11 +1177,11 @@
     </div>
   </div>
 
-  <!-- Modal 2: แก้ไข / ลบรายการทั้งหมด -->
+  <!-- หน้าต่างแก้ไขภารกิจ -->
   <div class="modal-backdrop" id="editModal">
     <div class="modal-box">
-      <h3>✏️ จัดการรายการภารกิจ</h3>
-      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">แก้ไขชื่อภารกิจ หมวดหมู่ รายละเอียด หรือกดลบรายการที่ไม่ต้องการได้</p>
+      <h3>✏️ จัดการภารกิจของวันที่เลือก</h3>
+      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">แตะที่สติ๊กเกอร์ด้านหน้าเพื่อเปลี่ยนไอคอน หรือแก้ไขข้อความด้านล่าง</p>
       <div id="editTasksList"></div>
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap;">
         <button class="f-btn" onclick="addTaskRowInEdit()">+ เพิ่มข้อ</button>
@@ -1691,89 +1192,107 @@
   </div>
 
   <script>
-    const LEGACY_START_DATE = new Date(2026, 11, 3); // สำหรับโอนย้ายข้อมูลเก่า (ถ้ามี)
+    const LEGACY_START_DATE = new Date(2026, 11, 3);
     const STORAGE_KEY = "monk_mode_infinite_v1";
     const LEGACY_STORAGE_KEYS = ["monk_mode_118_purple_v4", "monk_mode_118_purple_v3"];
 
-    // 6 TikTok-inspired Streak Flame Tiers + Tier 0 (Unlit)
-    const FLAME_TIERS = [
+    // ชุดสติ๊กเกอร์ SVG คมชัดสำหรับแปะหน้าภารกิจ
+    const TASK_STICKERS = [
       {
-        level: 0,
-        minDays: 0,
-        shortLabel: "ดับ",
-        name: "ไฟดับ • ทำครบเกณฑ์ 80% เพื่อจุดไฟ",
-        gradId: "flameGray",
-        color: "#9ca3af",
-        glow: "rgba(156, 163, 175, 0.15)",
-        border: "rgba(255, 255, 255, 0.08)",
-        barBg: "linear-gradient(90deg, #6b7280, #9ca3af)"
-      },
-      {
-        level: 1,
-        minDays: 1,
-        shortLabel: "1d ส้ม",
-        name: "ระดับ 1 • ไฟเริ่มต้น (ส้มทอง)",
-        gradId: "flameOrange",
-        color: "#fb923c",
-        glow: "rgba(249, 115, 22, 0.35)",
-        border: "rgba(249, 115, 22, 0.45)",
-        barBg: "linear-gradient(90deg, #ea580c, #facc15)"
-      },
-      {
-        level: 2,
-        minDays: 3,
-        shortLabel: "3d แดงเพลิง",
-        name: "ระดับ 2 • ไฟแดงเพลิง TikTok",
-        gradId: "flameTikTok",
-        color: "#ff3b6b",
-        glow: "rgba(255, 42, 95, 0.42)",
-        border: "rgba(255, 42, 95, 0.52)",
-        barBg: "linear-gradient(90deg, #dc2626, #ff2a5f, #fb923c)"
-      },
-      {
-        level: 3,
-        minDays: 10,
-        shortLabel: "10d ชมพู",
-        name: "ระดับ 3 • ไฟชมพูนีออน",
-        gradId: "flamePink",
-        color: "#f472b6",
-        glow: "rgba(236, 72, 153, 0.42)",
-        border: "rgba(236, 72, 153, 0.52)",
-        barBg: "linear-gradient(90deg, #be185d, #ec4899, #f9a8d4)"
-      },
-      {
-        level: 4,
-        minDays: 30,
-        shortLabel: "30d ฟ้า",
-        name: "ระดับ 4 • ไฟฟ้าพลาสมา",
-        gradId: "flameBlue",
+        key: "target",
+        label: "เป้าหมาย",
         color: "#22d3ee",
-        glow: "rgba(6, 182, 212, 0.45)",
-        border: "rgba(34, 211, 238, 0.55)",
-        barBg: "linear-gradient(90deg, #1d4ed8, #06b6d4, #67e8f9)"
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="#22d3ee"/></svg>'
       },
       {
-        level: 5,
-        minDays: 60,
-        shortLabel: "60d ม่วง",
-        name: "ระดับ 5 • ไฟม่วงอัลตรา",
-        gradId: "flameViolet",
-        color: "#c084fc",
-        glow: "rgba(168, 85, 247, 0.46)",
-        border: "rgba(168, 85, 247, 0.56)",
-        barBg: "linear-gradient(90deg, #7c3aed, #d946ef, #fde047)"
+        key: "sunrise",
+        label: "ตื่นเช้า",
+        color: "#fbbf24",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m4.93 10.93 2.83 2.83"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-2.83 2.83"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0" fill="#fbbf24" fill-opacity="0.25"/></svg>'
       },
       {
-        level: 6,
-        minDays: 90,
-        shortLabel: "90d+ ออโรร่า",
-        name: "ระดับ 6 • ไฟออโรร่าทองคำขาว",
-        gradId: "flameMythic",
+        key: "dumbbell",
+        label: "ออกกำลังกาย",
+        color: "#34d399",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>'
+      },
+      {
+        key: "book",
+        label: "เรียน/อ่าน",
+        color: "#a855f7",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>'
+      },
+      {
+        key: "code",
+        label: "โค้ด/งาน",
+        color: "#38bdf8",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>'
+      },
+      {
+        key: "bolt",
+        label: "โฟกัส",
+        color: "#facc15",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="#facc15" fill-opacity="0.2" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+      },
+      {
+        key: "drop",
+        label: "ดื่มน้ำ",
+        color: "#60a5fa",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="#60a5fa" fill-opacity="0.25" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
+      },
+      {
+        key: "shield",
+        label: "งดสิ่งรบกวน",
+        color: "#f43f5e",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="#f43f5e" fill-opacity="0.2" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+      },
+      {
+        key: "brain",
+        label: "สมาธิ",
+        color: "#f472b6",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>'
+      },
+      {
+        key: "moon",
+        label: "พักผ่อน",
+        color: "#818cf8",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="#818cf8" fill-opacity="0.22" stroke="#a5b4fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+      },
+      {
+        key: "trophy",
+        label: "ความสำเร็จ",
+        color: "#fb923c",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fb923c" fill-opacity="0.2" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'
+      },
+      {
+        key: "star",
+        label: "พิเศษ",
         color: "#fde047",
-        glow: "rgba(250, 204, 21, 0.48)",
-        border: "rgba(52, 211, 153, 0.6)",
-        barBg: "linear-gradient(90deg, #f59e0b, #10b981, #22d3ee, #e879f9)"
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fde047" fill-opacity="0.25" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
       }
+    ];
+
+    function getStickerObj(key, catFallback) {
+      if (key) {
+        const found = TASK_STICKERS.find(function(s) { return s.key === key; });
+        if (found) return found;
+      }
+      if (catFallback) {
+        if (catFallback.indexOf("เช้า") !== -1) return TASK_STICKERS[1];
+        if (catFallback.indexOf("สุขภาพ") !== -1 || catFallback.indexOf("ออกกำลัง") !== -1) return TASK_STICKERS[2];
+        if (catFallback.indexOf("ค่ำ") !== -1 || catFallback.indexOf("พักผ่อน") !== -1) return TASK_STICKERS[9];
+      }
+      return TASK_STICKERS[0];
+    }
+
+    const FLAME_TIERS = [
+      { level: 0, minDays: 0, shortLabel: "ดับ", name: "ไฟดับ • ทำครบเกณฑ์ 80% เพื่อจุดไฟ", gradId: "flameGray", color: "#9ca3af", glow: "rgba(156, 163, 175, 0.15)", border: "rgba(255, 255, 255, 0.08)", barBg: "linear-gradient(90deg, #6b7280, #9ca3af)" },
+      { level: 1, minDays: 1, shortLabel: "1d ส้มทอง", name: "ระดับ 1 • ไฟเริ่มต้น (ส้มทอง)", gradId: "flameOrange", color: "#fb923c", glow: "rgba(249, 115, 22, 0.4)", border: "rgba(249, 115, 22, 0.5)", barBg: "linear-gradient(90deg, #ea580c, #facc15)" },
+      { level: 2, minDays: 3, shortLabel: "3d แดงเพลิง", name: "ระดับ 2 • ไฟแดงเพลิง TikTok", gradId: "flameTikTok", color: "#ff3b6b", glow: "rgba(255, 42, 95, 0.46)", border: "rgba(255, 42, 95, 0.56)", barBg: "linear-gradient(90deg, #dc2626, #ff2a5f, #fb923c)" },
+      { level: 3, minDays: 10, shortLabel: "10d ชมพูนีออน", name: "ระดับ 3 • ไฟชมพูนีออน", gradId: "flamePink", color: "#f472b6", glow: "rgba(236, 72, 153, 0.46)", border: "rgba(236, 72, 153, 0.56)", barBg: "linear-gradient(90deg, #be185d, #ec4899, #f9a8d4)" },
+      { level: 4, minDays: 30, shortLabel: "30d ฟ้าพลาสมา", name: "ระดับ 4 • ไฟฟ้าพลาสมา", gradId: "flameBlue", color: "#22d3ee", glow: "rgba(6, 182, 212, 0.48)", border: "rgba(34, 211, 238, 0.58)", barBg: "linear-gradient(90deg, #1d4ed8, #06b6d4, #67e8f9)" },
+      { level: 5, minDays: 60, shortLabel: "60d ม่วงอัลตรา", name: "ระดับ 5 • ไฟม่วงอัลตรา", gradId: "flameViolet", color: "#c084fc", glow: "rgba(168, 85, 247, 0.5)", border: "rgba(168, 85, 247, 0.6)", barBg: "linear-gradient(90deg, #7c3aed, #d946ef, #fde047)" },
+      { level: 6, minDays: 90, shortLabel: "90d+ ออโรร่า", name: "ระดับ 6 • ไฟออโรร่าทองคำขาว", gradId: "flameMythic", color: "#fde047", glow: "rgba(250, 204, 21, 0.52)", border: "rgba(52, 211, 153, 0.65)", barBg: "linear-gradient(90deg, #f59e0b, #10b981, #22d3ee, #e879f9)" }
     ];
 
     const THAI_DAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
@@ -1781,7 +1300,6 @@
     const THAI_MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
     const SHORT_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 
-    // --- Date Utilities (Unlimited Timeline) ---
     function getTodayDate() {
       const now = new Date();
       return new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1791,7 +1309,7 @@
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, "0");
       const d = String(dateObj.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+      return y + "-" + m + "-" + d;
     }
 
     function parseDateKey(keyStr) {
@@ -1814,7 +1332,7 @@
     function getDayDiffFromToday(targetDate) {
       const today = getTodayDate();
       const cleanTarget = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
-      return Math.round((cleanTarget - today) / (1000 * 60 * 60 * 24));
+      return Math.round((cleanTarget - today) / 86400000);
     }
 
     let state = loadState();
@@ -1824,12 +1342,20 @@
     let previewTierLevel = null;
     let previewTimeout = null;
     let toastTimeout = null;
+    let newTaskMode = "daily";
+    let selectedAddSticker = "target";
 
-    // --- Tab Navigation ---
+    function getTasksForDate(dateObj) {
+      const key = toDateKey(dateObj);
+      return state.tasks.filter(function(t) {
+        if (!t.repeat || t.repeat === "daily") return true;
+        return t.repeat === "once" && t.dateKey === key;
+      });
+    }
+
     function switchTab(tabName) {
-      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
-      document.querySelectorAll(".dock-btn").forEach(el => el.classList.remove("active"));
-
+      document.querySelectorAll(".view-section").forEach(function(el) { el.classList.remove("active"); });
+      document.querySelectorAll(".dock-btn").forEach(function(el) { el.classList.remove("active"); });
       document.getElementById("view" + tabName).classList.add("active");
       document.getElementById("dock" + tabName).classList.add("active");
 
@@ -1841,16 +1367,14 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // --- Subtle Flame Ignition Sound (Web Audio) ---
-    function playIgniteSound(isLevelUp = false) {
+    function playIgniteSound(isLevelUp) {
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
         const ctx = new AudioContextClass();
         const now = ctx.currentTime;
         const notes = isLevelUp ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 783.99];
-
-        notes.forEach((freq, idx) => {
+        notes.forEach(function(freq, idx) {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "triangle";
@@ -1872,19 +1396,16 @@
       toast.style.borderColor = borderColor || "rgba(251, 146, 60, 0.7)";
       toast.classList.add("show");
       clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.remove("show");
-      }, 3200);
+      toastTimeout = setTimeout(function() { toast.classList.remove("show"); }, 3200);
     }
 
-    // --- Core State & Auto-Migration ---
     function migrateLegacyData(legacyParsed) {
       const newRecords = {};
       const newNotes = {};
 
       if (legacyParsed.records) {
-        Object.keys(legacyParsed.records).forEach(k => {
-          if (k.includes("-")) {
+        Object.keys(legacyParsed.records).forEach(function(k) {
+          if (k.indexOf("-") !== -1) {
             newRecords[k] = legacyParsed.records[k];
           } else {
             const dayIdx = parseInt(k, 10);
@@ -1897,8 +1418,8 @@
       }
 
       if (legacyParsed.notes) {
-        Object.keys(legacyParsed.notes).forEach(k => {
-          if (k.includes("-")) {
+        Object.keys(legacyParsed.notes).forEach(function(k) {
+          if (k.indexOf("-") !== -1) {
             newNotes[k] = legacyParsed.notes[k];
           } else {
             const dayIdx = parseInt(k, 10);
@@ -1910,11 +1431,21 @@
         });
       }
 
-      return {
-        tasks: Array.isArray(legacyParsed.tasks) ? legacyParsed.tasks : [],
-        records: newRecords,
-        notes: newNotes
-      };
+      const normalizedTasks = Array.isArray(legacyParsed.tasks)
+        ? legacyParsed.tasks.map(function(t) {
+            return {
+              id: t.id,
+              cat: t.cat || "เป้าหมายประจำวัน",
+              label: t.label,
+              sub: t.sub || "",
+              sticker: t.sticker || "",
+              repeat: t.repeat || "daily",
+              dateKey: t.dateKey || null
+            };
+          })
+        : [];
+
+      return { tasks: normalizedTasks, records: newRecords, notes: newNotes };
     }
 
     function loadState() {
@@ -1922,16 +1453,24 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          return {
-            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
-            records: parsed.records || {},
-            notes: parsed.notes || {}
-          };
+          const normalizedTasks = Array.isArray(parsed.tasks)
+            ? parsed.tasks.map(function(t) {
+                return {
+                  id: t.id,
+                  cat: t.cat || "เป้าหมายประจำวัน",
+                  label: t.label,
+                  sub: t.sub || "",
+                  sticker: t.sticker || "",
+                  repeat: t.repeat || "daily",
+                  dateKey: t.dateKey || null
+                };
+              })
+            : [];
+          return { tasks: normalizedTasks, records: parsed.records || {}, notes: parsed.notes || {} };
         }
 
-        // โอนย้ายข้อมูลจากเวอร์ชัน 118 วันอัตโนมัติ (ถ้าเคยบันทึกไว้)
-        for (const legacyKey of LEGACY_STORAGE_KEYS) {
-          const legacyRaw = localStorage.getItem(legacyKey);
+        for (let i = 0; i < LEGACY_STORAGE_KEYS.length; i++) {
+          const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEYS[i]);
           if (legacyRaw) {
             const migrated = migrateLegacyData(JSON.parse(legacyRaw));
             localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
@@ -1947,42 +1486,41 @@
     }
 
     function getCategoryClass(catName) {
-      if (catName.includes("เช้า")) return "cat-morning";
-      if (catName.includes("เป้าหมาย")) return "cat-goal";
-      if (catName.includes("สุขภาพ") || catName.includes("ออกกำลัง")) return "cat-health";
-      if (catName.includes("ค่ำ") || catName.includes("พักผ่อน")) return "cat-night";
+      if (catName.indexOf("เช้า") !== -1) return "cat-morning";
+      if (catName.indexOf("เป้าหมาย") !== -1) return "cat-goal";
+      if (catName.indexOf("สุขภาพ") !== -1 || catName.indexOf("ออกกำลัง") !== -1) return "cat-health";
+      if (catName.indexOf("ค่ำ") !== -1 || catName.indexOf("พักผ่อน") !== -1) return "cat-night";
       return "cat-default";
     }
 
-    // --- Streak & Flame Tier Calculation (Unlimited Days) ---
     function isDatePassed(dateObj) {
       const key = toDateKey(dateObj);
       const rec = state.records[key] || {};
-      const total = state.tasks.length;
+      const dayTasks = getTasksForDate(dateObj);
+      const total = dayTasks.length;
       if (total === 0) return false;
-      const done = state.tasks.filter(t => rec[t.id]).length;
+      const done = dayTasks.filter(function(t) { return !!rec[t.id]; }).length;
       return (done / total) >= 0.8;
     }
 
     function isDatePartial(dateObj) {
       const key = toDateKey(dateObj);
       const rec = state.records[key] || {};
-      const done = state.tasks.filter(t => rec[t.id]).length;
+      const dayTasks = getTasksForDate(dateObj);
+      const done = dayTasks.filter(function(t) { return !!rec[t.id]; }).length;
       return done > 0 && !isDatePassed(dateObj);
     }
 
     function getTierForStreak(streakDays) {
       let matched = FLAME_TIERS[0];
       for (let i = 0; i < FLAME_TIERS.length; i++) {
-        if (streakDays >= FLAME_TIERS[i].minDays) {
-          matched = FLAME_TIERS[i];
-        }
+        if (streakDays >= FLAME_TIERS[i].minDays) matched = FLAME_TIERS[i];
       }
       return matched;
     }
 
     function getNextTier(currentLevel) {
-      return FLAME_TIERS.find(t => t.level === currentLevel + 1) || null;
+      return FLAME_TIERS.find(function(t) { return t.level === currentLevel + 1; }) || null;
     }
 
     function getStreakInfoForDate(targetDate) {
@@ -1990,37 +1528,36 @@
       let streak = 0;
       let cursor = todayPassed ? new Date(targetDate) : addDays(targetDate, -1);
 
-      // นับสตรีคย้อนหลังต่อเนื่องแบบไม่จำกัดจำนวนวัน
-      let safetyCounter = 0;
-      while (safetyCounter < 50000 && isDatePassed(cursor)) {
+      let safety = 0;
+      while (safety < 36500 && isDatePassed(cursor)) {
         streak++;
         cursor = addDays(cursor, -1);
-        safetyCounter++;
+        safety++;
       }
 
-      let status = "unlit"; // unlit | pending | lit
+      let status = "unlit";
       if (todayPassed) status = "lit";
       else if (streak > 0) status = "pending";
 
-      return { streak, todayPassed, status };
+      return { streak: streak, todayPassed: todayPassed, status: status };
     }
 
     function previewFlameTier(level) {
       previewTierLevel = level;
       renderFlameCard(true);
       clearTimeout(previewTimeout);
-      previewTimeout = setTimeout(() => {
+      previewTimeout = setTimeout(function() {
         previewTierLevel = null;
         renderFlameCard(false);
       }, 2600);
     }
 
-    function renderFlameCard(justIgnited = false) {
+    function renderFlameCard(justIgnited) {
       const info = getStreakInfoForDate(selectedDate);
       const actualTier = getTierForStreak(info.streak);
       const isPreviewing = previewTierLevel !== null;
       const displayTier = isPreviewing
-        ? (FLAME_TIERS.find(t => t.level === previewTierLevel) || actualTier)
+        ? (FLAME_TIERS.find(function(t) { return t.level === previewTierLevel; }) || actualTier)
         : actualTier;
 
       const effectiveStatus = isPreviewing ? "lit" : info.status;
@@ -2036,20 +1573,19 @@
       const barFillEl = document.getElementById("flameNextBarFill");
       const nextHintEl = document.getElementById("flameNextHint");
 
-      card.className = `flame-card ${effectiveStatus}` + (justIgnited ? " ignite-pop" : "");
+      card.className = "flame-card " + effectiveStatus + (justIgnited ? " ignite-pop" : "");
       card.style.borderColor = effectiveStatus === "lit" ? displayTier.border : "rgba(255,255,255,0.08)";
-      card.style.boxShadow = effectiveStatus === "lit"
-        ? `0 12px 32px -10px ${displayTier.glow}`
-        : "none";
+      card.style.boxShadow = effectiveStatus === "lit" ? "0 14px 36px -10px " + displayTier.glow : "none";
 
       ambient.style.background = displayTier.color;
-      visualBox.style.borderColor = effectiveStatus !== "unlit" ? displayTier.border : "rgba(255,255,255,0.08)";
-      visualBox.style.boxShadow = effectiveStatus === "lit" ? `0 0 22px ${displayTier.glow}` : "none";
-
-      outerPath.setAttribute("fill", `url(#${displayTier.gradId})`);
+      visualBox.style.borderColor = effectiveStatus !== "unlit" ? displayTier.border : "rgba(255,255,255,0.1)";
+      visualBox.style.boxShadow = effectiveStatus === "lit"
+        ? "0 0 26px " + displayTier.glow + ", inset 0 1px 1px rgba(255,255,255,0.2)"
+        : "inset 0 1px 1px rgba(255,255,255,0.1)";
+      outerPath.setAttribute("fill", "url(#" + displayTier.gradId + ")");
 
       if (isPreviewing) {
-        numEl.textContent = `${displayTier.minDays}+`;
+        numEl.textContent = displayTier.minDays + "+";
         numEl.style.color = displayTier.color;
         unitEl.textContent = "วัน (ตัวอย่างสี)";
         pillEl.className = "flame-state-pill lit";
@@ -2058,7 +1594,7 @@
         tierNameEl.style.color = displayTier.color;
         barFillEl.style.width = "100%";
         barFillEl.style.background = displayTier.barBg;
-        nextHintEl.textContent = `ทำสตรีคต่อเนื่องครบ ${displayTier.minDays} วันเพื่อปลดล็อกสีไฟนี้`;
+        nextHintEl.textContent = "ทำสตรีคต่อเนื่องครบ " + displayTier.minDays + " วันเพื่อปลดล็อกสีไฟนี้";
       } else {
         numEl.textContent = info.streak;
         numEl.style.color = effectiveStatus !== "unlit" ? displayTier.color : "#9ca3af";
@@ -2066,15 +1602,16 @@
 
         const dateKey = toDateKey(selectedDate);
         const dayChecked = state.records[dateKey] || {};
-        const total = state.tasks.length;
-        const done = state.tasks.filter(t => dayChecked[t.id]).length;
+        const dayTasks = getTasksForDate(selectedDate);
+        const total = dayTasks.length;
+        const done = dayTasks.filter(function(t) { return !!dayChecked[t.id]; }).length;
         const requiredCount = Math.ceil(total * 0.8);
         const needed = Math.max(0, requiredCount - done);
 
         if (total === 0) {
           pillEl.className = "flame-state-pill";
           pillEl.textContent = "➕ เพิ่มภารกิจก่อน";
-          tierNameEl.textContent = "ยังไม่มีภารกิจ • เพิ่มรายการด้านล่างเพื่อเริ่มจุดไฟ";
+          tierNameEl.textContent = "ยังไม่มีภารกิจในวันนี้ • เพิ่มรายการด้านล่างเพื่อเริ่มจุดไฟ";
           tierNameEl.style.color = "var(--text-secondary)";
         } else if (info.status === "lit") {
           pillEl.className = "flame-state-pill lit";
@@ -2083,17 +1620,16 @@
           tierNameEl.style.color = displayTier.color;
         } else if (info.status === "pending") {
           pillEl.className = "flame-state-pill pending";
-          pillEl.textContent = `⏳ รอเติมไฟ (อีก ${needed} ข้อ)`;
-          tierNameEl.textContent = `${displayTier.name} • รอเติมไฟวันนี้`;
+          pillEl.textContent = "⏳ รอเติมไฟ (อีก " + needed + " ข้อ)";
+          tierNameEl.textContent = displayTier.name + " • รอเติมไฟวันนี้";
           tierNameEl.style.color = "#fcd34d";
         } else {
           pillEl.className = "flame-state-pill";
-          pillEl.textContent = `🌑 จุดไฟ (ทำ ${requiredCount}/${total} ข้อ)`;
-          tierNameEl.textContent = `ไฟดับ • ทำครบ ${requiredCount} จาก ${total} ข้อ (≥80%) เพื่อจุดไฟ`;
+          pillEl.textContent = "🌑 จุดไฟ (ทำ " + requiredCount + "/" + total + " ข้อ)";
+          tierNameEl.textContent = "ไฟดับ • ทำครบ " + requiredCount + " จาก " + total + " ข้อ (≥80%) เพื่อจุดไฟ";
           tierNameEl.style.color = "var(--text-secondary)";
         }
 
-        // Progress to Next Flame Color Tier
         const nextTier = getNextTier(actualTier.level);
         if (total === 0) {
           barFillEl.style.width = "0%";
@@ -2104,10 +1640,9 @@
           const span = Math.max(1, nextTier.minDays - prevMin);
           const progressPct = Math.min(100, Math.max(0, Math.round(((info.streak - prevMin) / span) * 100)));
           const remainDays = Math.max(1, nextTier.minDays - info.streak);
-
-          barFillEl.style.width = `${info.streak === 0 ? 0 : Math.max(8, progressPct)}%`;
+          barFillEl.style.width = (info.streak === 0 ? 0 : Math.max(8, progressPct)) + "%";
           barFillEl.style.background = nextTier.barBg;
-          nextHintEl.textContent = `อีก ${remainDays} วัน → อัปเกรดเป็น ${nextTier.name}`;
+          nextHintEl.textContent = "อีก " + remainDays + " วัน → อัปเกรดเป็น " + nextTier.name;
         } else {
           barFillEl.style.width = "100%";
           barFillEl.style.background = displayTier.barBg;
@@ -2115,22 +1650,22 @@
         }
       }
 
-      // Render 6 Tier Preview Chips
       const strip = document.getElementById("flameTiersStrip");
       strip.innerHTML = "";
-      FLAME_TIERS.slice(1).forEach(t => {
+      FLAME_TIERS.slice(1).forEach(function(t) {
         const chip = document.createElement("button");
         chip.type = "button";
         const unlocked = info.streak >= t.minDays;
         const isCurrent = displayTier.level === t.level;
         chip.className = "tier-chip" + (unlocked ? " unlocked" : "") + (isCurrent ? " current" : "");
-        chip.innerHTML = `<span class="tier-dot" style="background:${t.color}; box-shadow:0 0 6px ${t.color};"></span>${t.shortLabel}`;
-        chip.onclick = () => previewFlameTier(t.level);
+        chip.innerHTML =
+          '<svg width="13" height="15" viewBox="0 0 24 28" style="flex-shrink:0;"><path fill="url(#' + t.gradId + ')" d="M13.2 1.8C13.8 6.2 10.8 8.9 8.6 11.4C5.9 14.3 3.6 17.4 3.6 21.6C3.6 26.6 7.4 28 12 28C16.6 28 20.4 26.6 20.4 21.6C20.4 17 17.7 13.7 15.7 11.1C15.1 10.4 14.6 9.7 14.2 9C13.8 10.9 12.7 12.1 11.6 12.7C12.5 9.6 14 5.9 13.2 1.8Z"/></svg>' +
+          '<span>' + t.shortLabel + '</span>';
+        chip.onclick = function() { previewFlameTier(t.level); };
         strip.appendChild(chip);
       });
     }
 
-    // --- Infinite Horizontal Day Ribbon (-14 to +14 days around selectedDate) ---
     function renderRibbon() {
       const ribbon = document.getElementById("dayRibbon");
       ribbon.innerHTML = "";
@@ -2149,23 +1684,22 @@
           cls += " passed";
           const dayStreak = getStreakInfoForDate(d).streak;
           const tier = getTierForStreak(dayStreak);
-          dotStyle = `background:${tier.color}; box-shadow:0 0 7px ${tier.color};`;
+          dotStyle = "background:" + tier.color + "; box-shadow:0 0 7px " + tier.color + ";";
         } else if (isDatePartial(d)) {
           cls += " partial";
         }
 
         pill.className = cls;
         if (offset === 0) pill.id = "activeRibbonPill";
-        pill.innerHTML = `
-          <span class="r-dow">${SHORT_DAYS[d.getDay()]}</span>
-          <span class="r-day mono">${d.getDate()}</span>
-          <span class="r-date">${SHORT_MONTHS[d.getMonth()]}</span>
-          <span class="r-dot" style="${dotStyle}"></span>
-        `;
-        pill.onclick = () => {
+        pill.innerHTML =
+          '<span class="r-dow">' + SHORT_DAYS[d.getDay()] + '</span>' +
+          '<span class="r-day mono">' + d.getDate() + '</span>' +
+          '<span class="r-date">' + SHORT_MONTHS[d.getMonth()] + '</span>' +
+          '<span class="r-dot" style="' + dotStyle + '"></span>';
+        pill.onclick = function() {
           previewTierLevel = null;
           selectedDate = d;
-          render();
+          render(false);
         };
         ribbon.appendChild(pill);
       }
@@ -2178,54 +1712,53 @@
 
     function getRelativeDayBadgeText(targetDate) {
       const diff = getDayDiffFromToday(targetDate);
-      const thaiYearShort = String(targetDate.getFullYear() + 543).slice(-2);
-      if (diff === 0) return `TODAY • พ.ศ. ${targetDate.getFullYear() + 543}`;
-      if (diff === -1) return `YESTERDAY • พ.ศ. ${targetDate.getFullYear() + 543}`;
-      if (diff === 1) return `TOMORROW • พ.ศ. ${targetDate.getFullYear() + 543}`;
-      if (diff < 0) return `${Math.abs(diff)} วันที่แล้ว • '${thaiYearShort}`;
-      return `อีก ${diff} วันข้างหน้า • '${thaiYearShort}`;
+      const thaiYear = targetDate.getFullYear() + 543;
+      const thaiYearShort = String(thaiYear).slice(-2);
+      if (diff === 0) return "TODAY • พ.ศ. " + thaiYear;
+      if (diff === -1) return "YESTERDAY • พ.ศ. " + thaiYear;
+      if (diff === 1) return "TOMORROW • พ.ศ. " + thaiYear;
+      if (diff < 0) return Math.abs(diff) + " วันที่แล้ว • '" + thaiYearShort;
+      return "อีก " + diff + " วันข้างหน้า • '" + thaiYearShort;
     }
 
-    function render(justIgnited = false) {
+    function render(justIgnited) {
       const thaiYear = selectedDate.getFullYear() + 543;
       const dateKey = toDateKey(selectedDate);
 
       document.getElementById("jumpDatePicker").value = dateKey;
       document.getElementById("dayTitle").textContent = getRelativeDayBadgeText(selectedDate);
-      document.getElementById("dayDateText").textContent = `วัน${THAI_DAYS[selectedDate.getDay()]}ที่ ${selectedDate.getDate()} ${THAI_MONTHS[selectedDate.getMonth()]} ${thaiYear}`;
+      document.getElementById("dayDateText").textContent = "วัน" + THAI_DAYS[selectedDate.getDay()] + "ที่ " + selectedDate.getDate() + " " + THAI_MONTHS[selectedDate.getMonth()] + " " + thaiYear;
 
       const diff = getDayDiffFromToday(selectedDate);
       if (diff === 0) {
         document.getElementById("phaseTitle").textContent = "วันนี้ • โฟกัสวินัยปัจจุบันให้ครบตามเป้า";
       } else if (diff < 0) {
-        document.getElementById("phaseTitle").textContent = `บันทึกย้อนหลัง • วันที่ ${selectedDate.getDate()} ${THAI_MONTHS[selectedDate.getMonth()]} ${thaiYear}`;
+        document.getElementById("phaseTitle").textContent = "บันทึกย้อนหลัง • วันที่ " + selectedDate.getDate() + " " + THAI_MONTHS[selectedDate.getMonth()] + " " + thaiYear;
       } else {
-        document.getElementById("phaseTitle").textContent = `วางแผนล่วงหน้า • วันที่ ${selectedDate.getDate()} ${THAI_MONTHS[selectedDate.getMonth()]} ${thaiYear}`;
+        document.getElementById("phaseTitle").textContent = "วางแผนล่วงหน้า • วันที่ " + selectedDate.getDate() + " " + THAI_MONTHS[selectedDate.getMonth()] + " " + thaiYear;
       }
 
-      // Update Toolbar Pills
-      const totalTasks = state.tasks.length;
-      document.getElementById("totalTasksPill").textContent = `${totalTasks} ข้อ`;
+      const dayTasks = getTasksForDate(selectedDate);
+      const totalTasks = dayTasks.length;
+      document.getElementById("totalTasksPill").textContent = totalTasks + " ข้อ";
       document.getElementById("manageTasksBtn").style.display = totalTasks > 0 ? "inline-flex" : "none";
 
-      // Render Checklist or Empty State
       const container = document.getElementById("checklistContainer");
       container.innerHTML = "";
       const dayChecked = state.records[dateKey] || {};
 
       if (totalTasks === 0) {
-        container.innerHTML = `
-          <div class="empty-tasks-card">
-            <div class="empty-icon">✨</div>
-            <div class="empty-title">ยังไม่มีภารกิจประจำวัน</div>
-            <div class="empty-sub">เพิ่มเป้าหมายหรือวินัยที่คุณอยากทำทุกวัน ระบบจะคำนวณเกณฑ์ ≥ 80% เพื่อจุดไฟสตรีคต่อเนื่องแบบไม่จำกัดวัน</div>
-            <button class="f-btn primary lg" onclick="openAddModal()">+ เพิ่มภารกิจแรกของคุณ</button>
-          </div>
-        `;
+        container.innerHTML =
+          '<div class="empty-tasks-card">' +
+            '<div class="empty-icon">' + TASK_STICKERS[0].svg + '</div>' +
+            '<div class="empty-title">ยังไม่มีภารกิจในวันนี้</div>' +
+            '<div class="empty-sub">กดเพิ่มภารกิจเพื่อเลือกสติ๊กเกอร์ และเลือกว่าจะทำทุกวันหรือเฉพาะวันนี้ได้เลย</div>' +
+            '<button class="f-btn primary lg" onclick="openAddModal()">+ เพิ่มภารกิจ</button>' +
+          '</div>';
       } else {
         const categories = [];
         const catMap = {};
-        state.tasks.forEach(t => {
+        dayTasks.forEach(function(t) {
           if (!catMap[t.cat]) {
             catMap[t.cat] = [];
             categories.push(t.cat);
@@ -2233,35 +1766,37 @@
           catMap[t.cat].push(t);
         });
 
-        categories.forEach(cat => {
+        categories.forEach(function(cat) {
           const tasksInCat = catMap[cat];
-          const doneInCat = tasksInCat.filter(t => dayChecked[t.id]).length;
+          const doneInCat = tasksInCat.filter(function(t) { return !!dayChecked[t.id]; }).length;
 
           const group = document.createElement("div");
           group.className = "cat-group " + getCategoryClass(cat);
 
           const head = document.createElement("div");
           head.className = "cat-head";
-          head.innerHTML = `
-            <div class="cat-name"><span class="cat-dot"></span>${escapeHtml(cat)}</div>
-            <span class="cat-pill mono">${doneInCat}/${tasksInCat.length}</span>
-          `;
+          head.innerHTML =
+            '<div class="cat-name"><span class="cat-dot"></span>' + escapeHtml(cat) + '</div>' +
+            '<span class="cat-pill mono">' + doneInCat + '/' + tasksInCat.length + '</span>';
           group.appendChild(head);
 
-          tasksInCat.forEach(task => {
+          tasksInCat.forEach(function(task) {
             const isChecked = !!dayChecked[task.id];
+            const isOnce = task.repeat === "once";
+            const stkObj = getStickerObj(task.sticker, task.cat);
             const item = document.createElement("label");
             item.className = "task-card" + (isChecked ? " checked" : "");
-            item.innerHTML = `
-              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleTask('${task.id}', this.checked)" />
-              <span class="check-circle">
-                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </span>
-              <div class="task-body">
-                <div class="task-title">${escapeHtml(task.label)}</div>
-                ${task.sub ? `<div class="task-desc">${escapeHtml(task.sub)}</div>` : ""}
-              </div>
-            `;
+            item.innerHTML =
+              '<input type="checkbox" ' + (isChecked ? "checked" : "") + ' onchange="toggleTask(\'' + task.id + '\', this.checked)" />' +
+              '<span class="check-circle"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span>' +
+              '<span class="task-sticker-badge" style="border-color:' + stkObj.color + '44;">' + stkObj.svg + '</span>' +
+              '<div class="task-body">' +
+                '<div class="task-title-row">' +
+                  '<span class="task-title">' + escapeHtml(task.label) + '</span>' +
+                  (isOnce ? '<span class="once-badge">📌 เฉพาะวันนี้</span>' : '') +
+                '</div>' +
+                (task.sub ? '<div class="task-desc">' + escapeHtml(task.sub) + '</div>' : '') +
+              '</div>';
             group.appendChild(item);
           });
 
@@ -2269,17 +1804,15 @@
         });
       }
 
-      // Update Circular Progress Ring
-      const doneCount = state.tasks.filter(t => dayChecked[t.id]).length;
+      const doneCount = dayTasks.filter(function(t) { return !!dayChecked[t.id]; }).length;
       const pct = totalTasks > 0 ? Math.round((doneCount / totalTasks) * 100) : 0;
       const passed = totalTasks > 0 && pct >= 80;
 
       const ringEl = document.getElementById("dailyRingProgress");
-      const ringCircumference = 226.2;
-      ringEl.style.strokeDashoffset = ringCircumference * (1 - pct / 100);
+      ringEl.style.strokeDashoffset = 226.2 * (1 - pct / 100);
       ringEl.setAttribute("class", "ring-progress" + (passed ? " passed" : ""));
 
-      document.getElementById("dailyPctText").textContent = `${pct}%`;
+      document.getElementById("dailyPctText").textContent = pct + "%";
 
       const statusBadge = document.getElementById("dailyStatusBadge");
       if (totalTasks === 0) {
@@ -2289,20 +1822,16 @@
         statusBadge.textContent = "PASSED ✓";
         statusBadge.className = "status-pill passed";
       } else {
-        statusBadge.textContent = `${doneCount} / ${totalTasks} ข้อ`;
+        statusBadge.textContent = doneCount + " / " + totalTasks + " ข้อ";
         statusBadge.className = "status-pill";
       }
 
-      // Note
       const noteEl = document.getElementById("dayNote");
       noteEl.value = state.notes[dateKey] || "";
-      noteEl.oninput = (e) => {
+      noteEl.oninput = function(e) {
         const val = e.target.value;
-        if (val.trim() === "") {
-          delete state.notes[dateKey];
-        } else {
-          state.notes[dateKey] = val;
-        }
+        if (val.trim() === "") delete state.notes[dateKey];
+        else state.notes[dateKey] = val;
         saveState();
       };
 
@@ -2331,24 +1860,21 @@
         const newInfo = getStreakInfoForDate(selectedDate);
         const newTier = getTierForStreak(newInfo.streak);
         const isLevelUp = newTier.level > prevTier.level && newTier.level > 1;
-
         playIgniteSound(isLevelUp);
         if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
-
         if (isLevelUp) {
-          showStreakToast(`🎉 อัปเกรดสีไฟ! ${newTier.name} (${newInfo.streak} วัน)`, newTier.color);
+          showStreakToast("🎉 อัปเกรดสีไฟ! " + newTier.name + " (" + newInfo.streak + " วัน)", newTier.color);
         } else {
-          showStreakToast(`🔥 เติมไฟสำเร็จ! สตรีค ${newInfo.streak} วันติด`, newTier.color);
+          showStreakToast("🔥 เติมไฟสำเร็จ! สตรีค " + newInfo.streak + " วันติด", newTier.color);
         }
       }
-
       render(justIgnited);
     }
 
     function changeDay(delta) {
       previewTierLevel = null;
       selectedDate = addDays(selectedDate, delta);
-      render();
+      render(false);
     }
 
     function jumpToToday() {
@@ -2357,7 +1883,7 @@
       calendarViewYear = selectedDate.getFullYear();
       calendarViewMonth = selectedDate.getMonth();
       switchTab("Today");
-      render();
+      render(false);
     }
 
     function jumpToPickedDate(isoStr) {
@@ -2366,10 +1892,9 @@
       selectedDate = parseDateKey(isoStr);
       calendarViewYear = selectedDate.getFullYear();
       calendarViewMonth = selectedDate.getMonth();
-      render();
+      render(false);
     }
 
-    // --- All-Time Infinite Stats Calculation ---
     function renderStats() {
       const keys = Object.keys(state.records).sort();
       let passedTotal = 0;
@@ -2377,11 +1902,11 @@
       let curRun = 0;
       let prevDateObj = null;
 
-      keys.forEach(k => {
+      keys.forEach(function(k) {
         const dObj = parseDateKey(k);
         if (isDatePassed(dObj)) {
           passedTotal++;
-          if (prevDateObj && Math.round((dObj - prevDateObj) / (1000 * 60 * 60 * 24)) === 1) {
+          if (prevDateObj && Math.round((dObj - prevDateObj) / 86400000) === 1) {
             curRun++;
           } else {
             curRun = 1;
@@ -2392,13 +1917,11 @@
       });
 
       const currentStreak = getStreakInfoForDate(getTodayDate()).streak;
-
-      document.getElementById("statPassed").textContent = `${passedTotal} วัน`;
-      document.getElementById("statStreak").textContent = `🔥 ${maxStreak} วัน`;
-      document.getElementById("statCurrentStreak").textContent = `⚡ ${currentStreak} วัน`;
+      document.getElementById("statPassed").textContent = passedTotal + " วัน";
+      document.getElementById("statStreak").textContent = "🔥 " + maxStreak + " วัน";
+      document.getElementById("statCurrentStreak").textContent = "⚡ " + currentStreak + " วัน";
     }
 
-    // --- Infinite Monthly Calendar View ---
     function changeCalendarMonth(delta) {
       const d = new Date(calendarViewYear, calendarViewMonth + delta, 1);
       calendarViewYear = d.getFullYear();
@@ -2421,17 +1944,15 @@
     function renderCalendar() {
       const grid = document.getElementById("daysGrid");
       grid.innerHTML = "";
-
       const thaiYear = calendarViewYear + 543;
-      document.getElementById("calMonthTitle").textContent = `${THAI_MONTHS[calendarViewMonth]} ${thaiYear}`;
+      document.getElementById("calMonthTitle").textContent = THAI_MONTHS[calendarViewMonth] + " " + thaiYear;
 
       const firstDayOfMonth = new Date(calendarViewYear, calendarViewMonth, 1);
-      const startWeekday = firstDayOfMonth.getDay(); // 0 (Sun) - 6 (Sat)
+      const startWeekday = firstDayOfMonth.getDay();
       const daysInMonth = new Date(calendarViewYear, calendarViewMonth + 1, 0).getDate();
       const today = getTodayDate();
       let passedInMonth = 0;
 
-      // Blank cells before day 1
       for (let b = 0; b < startWeekday; b++) {
         const blank = document.createElement("div");
         blank.className = "m-cell empty";
@@ -2453,7 +1974,7 @@
           const tier = getTierForStreak(dayStreak);
           cell.style.borderColor = tier.color;
           cell.style.color = tier.color;
-          statusTag = `🔥${dayStreak}`;
+          statusTag = "🔥" + dayStreak;
         } else if (isDatePartial(cellDate)) {
           cls += " partial";
           statusTag = "•••";
@@ -2462,34 +1983,59 @@
         }
 
         cell.className = cls;
-        cell.innerHTML = `
-          <div class="m-d mono">${dayNum}</div>
-          <div class="m-dt">${statusTag}</div>
-        `;
-        cell.onclick = () => {
+        cell.innerHTML = '<div class="m-d mono">' + dayNum + '</div><div class="m-dt">' + statusTag + '</div>';
+        cell.onclick = function() {
           previewTierLevel = null;
           selectedDate = cellDate;
-          render();
+          render(false);
           switchTab("Today");
         };
         grid.appendChild(cell);
       }
 
-      document.getElementById("calMonthSummary").textContent = `ผ่านเกณฑ์เดือนนี้ ${passedInMonth} / ${daysInMonth} วัน`;
+      document.getElementById("calMonthSummary").textContent = "ผ่านเกณฑ์เดือนนี้ " + passedInMonth + " / " + daysInMonth + " วัน";
     }
 
-    // --- Quick Add Task Modal ---
+    function renderAddStickerPicker() {
+      const container = document.getElementById("addStickerPicker");
+      container.innerHTML = "";
+      TASK_STICKERS.forEach(function(st) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sticker-opt-btn" + (selectedAddSticker === st.key ? " selected" : "");
+        btn.title = st.label;
+        btn.innerHTML = st.svg;
+        btn.onclick = function() {
+          selectedAddSticker = st.key;
+          renderAddStickerPicker();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function selectTaskMode(mode) {
+      newTaskMode = mode;
+      document.getElementById("modeDailyBtn").classList.toggle("selected", mode === "daily");
+      document.getElementById("modeOnceBtn").classList.toggle("selected", mode === "once");
+    }
+
     function openAddModal() {
       document.getElementById("newTaskLabel").value = "";
       document.getElementById("newTaskSub").value = "";
       document.getElementById("newTaskCat").value = "เป้าหมายประจำวัน";
+      selectedAddSticker = "target";
+      renderAddStickerPicker();
+      selectTaskMode("daily");
 
-      document.querySelectorAll("#catPresetChips .cat-preset-chip").forEach(chip => {
-        chip.classList.toggle("selected", chip.textContent.includes("เป้าหมายประจำวัน"));
+      const thaiLabel = selectedDate.getDate() + " " + SHORT_MONTHS[selectedDate.getMonth()] + " " + (selectedDate.getFullYear() + 543);
+      document.getElementById("modeOnceBtn").textContent = "📌 เฉพาะ " + thaiLabel;
+      document.getElementById("addModalSubtext").textContent = "กำลังเพิ่มภารกิจสำหรับวันที่ " + thaiLabel;
+
+      document.querySelectorAll("#catPresetChips .cat-preset-chip").forEach(function(chip) {
+        chip.classList.toggle("selected", chip.textContent.indexOf("เป้าหมายประจำวัน") !== -1);
       });
 
       document.getElementById("addModal").classList.add("open");
-      setTimeout(() => document.getElementById("newTaskLabel").focus(), 100);
     }
 
     function closeAddModal() {
@@ -2498,7 +2044,7 @@
 
     function selectPresetCat(catName, btn) {
       document.getElementById("newTaskCat").value = catName;
-      document.querySelectorAll("#catPresetChips .cat-preset-chip").forEach(c => c.classList.remove("selected"));
+      document.querySelectorAll("#catPresetChips .cat-preset-chip").forEach(function(c) { c.classList.remove("selected"); });
       btn.classList.add("selected");
     }
 
@@ -2506,6 +2052,7 @@
       const label = document.getElementById("newTaskLabel").value.trim();
       const cat = document.getElementById("newTaskCat").value.trim() || "เป้าหมายประจำวัน";
       const sub = document.getElementById("newTaskSub").value.trim();
+      const targetKey = toDateKey(selectedDate);
 
       if (!label) {
         document.getElementById("newTaskLabel").focus();
@@ -2516,46 +2063,63 @@
         id: "t_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         cat: cat,
         label: label,
-        sub: sub
+        sub: sub,
+        sticker: selectedAddSticker,
+        repeat: newTaskMode,
+        dateKey: newTaskMode === "once" ? targetKey : null
       });
 
       saveState();
       closeAddModal();
       render(false);
-      showStreakToast(`✅ เพิ่มภารกิจ "${label}" แล้ว`, "#22d3ee");
+      showStreakToast(
+        newTaskMode === "once"
+          ? '📌 เพิ่มภารกิจเฉพาะวันนี้ "' + label + '" แล้ว'
+          : '🔁 เพิ่มภารกิจทำทุกวัน "' + label + '" แล้ว',
+        "#22d3ee"
+      );
     }
 
-    document.getElementById("newTaskLabel").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        confirmAddTask();
-      }
-    });
-
-    // --- Edit / Manage All Tasks Modal ---
     function openEditModal() {
       const list = document.getElementById("editTasksList");
       list.innerHTML = "";
-      state.tasks.forEach(t => {
+      const dayTasks = getTasksForDate(selectedDate);
+      dayTasks.forEach(function(t) {
         appendEditTaskRow(list, t);
       });
       document.getElementById("editModal").classList.add("open");
     }
 
+    function cycleEditRowSticker(btnEl) {
+      const card = btnEl.closest(".edit-task-card");
+      const curKey = card.dataset.sticker || "target";
+      const idx = TASK_STICKERS.findIndex(function(s) { return s.key === curKey; });
+      const nextObj = TASK_STICKERS[(idx + 1) % TASK_STICKERS.length];
+      card.dataset.sticker = nextObj.key;
+      btnEl.innerHTML = nextObj.svg;
+    }
+
     function appendEditTaskRow(container, taskObj) {
+      const repeatMode = taskObj ? (taskObj.repeat || "daily") : "daily";
+      const dateKey = taskObj && taskObj.dateKey ? taskObj.dateKey : toDateKey(selectedDate);
+      const stkObj = getStickerObj(taskObj ? taskObj.sticker : "target", taskObj ? taskObj.cat : "");
       const row = document.createElement("div");
       row.className = "edit-task-card";
       row.dataset.id = taskObj ? taskObj.id : ("t_custom_" + Date.now() + "_" + Math.floor(Math.random() * 1000));
-      row.innerHTML = `
-        <div class="edit-task-top">
-          <input type="text" class="edit-label-inp" value="${taskObj ? escapeHtml(taskObj.label) : ""}" placeholder="ชื่อภารกิจ / เป้าหมาย..." />
-          <button type="button" class="del-btn" onclick="this.closest('.edit-task-card').remove()">ลบ</button>
-        </div>
-        <div class="edit-task-sub">
-          <input type="text" class="edit-cat-inp" value="${taskObj ? escapeHtml(taskObj.cat) : "เป้าหมายประจำวัน"}" placeholder="หมวดหมู่" />
-          <input type="text" class="edit-sub-inp" value="${taskObj && taskObj.sub ? escapeHtml(taskObj.sub) : ""}" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)" />
-        </div>
-      `;
+      row.dataset.repeat = repeatMode;
+      row.dataset.dateKey = repeatMode === "once" ? dateKey : "";
+      row.dataset.sticker = stkObj.key;
+      row.innerHTML =
+        '<div class="edit-task-top">' +
+          '<button type="button" class="edit-sticker-cycle" title="แตะเพื่อเปลี่ยนสติ๊กเกอร์" onclick="cycleEditRowSticker(this)">' + stkObj.svg + '</button>' +
+          '<input type="text" class="edit-label-inp" value="' + (taskObj ? escapeHtml(taskObj.label) : "") + '" placeholder="ชื่อภารกิจ / เป้าหมาย..." />' +
+          '<button type="button" class="del-btn" onclick="this.closest(\'.edit-task-card\').remove()">ลบ</button>' +
+        '</div>' +
+        '<div class="edit-task-sub">' +
+          '<input type="text" class="edit-cat-inp" value="' + (taskObj ? escapeHtml(taskObj.cat) : "เป้าหมายประจำวัน") + '" placeholder="หมวดหมู่" />' +
+          '<input type="text" class="edit-sub-inp" value="' + (taskObj && taskObj.sub ? escapeHtml(taskObj.sub) : "") + '" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)" />' +
+          '<span class="edit-mode-tag">' + (repeatMode === "once" ? "📌 เฉพาะวัน" : "🔁 ทุกวัน") + '</span>' +
+        '</div>';
       container.appendChild(row);
     }
 
@@ -2570,22 +2134,33 @@
 
     function saveEditedTasks() {
       const cards = document.querySelectorAll("#editTasksList .edit-task-card");
-      const updated = [];
-      cards.forEach(card => {
+      const activeIdsOnDay = {};
+      getTasksForDate(selectedDate).forEach(function(t) { activeIdsOnDay[t.id] = true; });
+      const keptOtherTasks = state.tasks.filter(function(t) { return !activeIdsOnDay[t.id]; });
+
+      const editedDayTasks = [];
+      cards.forEach(function(card) {
         const label = card.querySelector(".edit-label-inp").value.trim();
         const cat = card.querySelector(".edit-cat-inp").value.trim() || "เป้าหมายประจำวัน";
         const sub = card.querySelector(".edit-sub-inp").value.trim();
+        const repeatMode = card.dataset.repeat || "daily";
+        const dateKey = repeatMode === "once" ? (card.dataset.dateKey || toDateKey(selectedDate)) : null;
+        const stickerKey = card.dataset.sticker || "target";
+
         if (label) {
-          updated.push({
+          editedDayTasks.push({
             id: card.dataset.id,
             cat: cat,
             label: label,
-            sub: sub
+            sub: sub,
+            sticker: stickerKey,
+            repeat: repeatMode,
+            dateKey: dateKey
           });
         }
       });
 
-      state.tasks = updated;
+      state.tasks = keptOtherTasks.concat(editedDayTasks);
       saveState();
       render(false);
       closeEditModal();
@@ -2606,11 +2181,11 @@
       const input = document.createElement("input");
       input.type = "file";
       input.accept = ".json";
-      input.onchange = (e) => {
+      input.onchange = function(e) {
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = (ev) => {
+        reader.onload = function(ev) {
           try {
             const parsed = JSON.parse(ev.target.result);
             if (Array.isArray(parsed.tasks) && parsed.records) {
@@ -2629,9 +2204,9 @@
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+      return String(str).replace(/[&<>"']/g, function(m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+      });
     }
 
     render(false);
