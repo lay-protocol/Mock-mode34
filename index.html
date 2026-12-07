@@ -218,29 +218,10 @@
       </div>
     </section>
 
-    <!-- มุมมองที่ 3: เพื่อน & โปรไฟล์ -->
+    <!-- มุมมองที่ 3: ข้อมูลผู้เล่น & เพื่อน -->
     <section id="viewFriends" class="view-section">
-      <div class="glass-panel my-profile-card">
-        <div class="profile-top-row">
-          <div class="profile-identity">
-            <div id="myProfileAvatar" class="profile-avatar-box"></div>
-            <div>
-              <div class="profile-name-row">
-                <span id="myProfileName" class="profile-name">นักรบ</span>
-                <span id="cloudSyncStatus" class="sync-badge">● กำลังเชื่อมต่อ</span>
-              </div>
-              <div class="profile-code-row">
-                <span id="myFriendCode" class="profile-code-tag mono">#MK-0000</span>
-                <button type="button" class="copy-code-btn" onclick="MonkFriends.copyMyCode()">คัดลอกรหัส</button>
-              </div>
-            </div>
-          </div>
-          <button type="button" class="f-btn" onclick="MonkFriends.openProfileModal()">✏️ โปรไฟล์</button>
-        </div>
-        <div class="privacy-note">
-          🔒 แชร์เฉพาะรูปโปรไฟล์ ชื่อเล่น และจำนวนวันไฟสตรีค (ไม่เปิดเผยรายการภารกิจและบันทึกส่วนตัว)
-        </div>
-      </div>
+      <!-- การ์ดข้อมูลผู้เล่นสไตล์เกม -->
+      <div id="myPlayerCardMount"></div>
 
       <div class="glass-panel">
         <div class="panel-label">
@@ -255,7 +236,7 @@
 
       <div class="tasks-toolbar">
         <div class="tasks-toolbar-title">
-          <span>🔥 รายชื่อเพื่อน</span>
+          <span>🔥 รายชื่อเพื่อน (แตะเพื่อดูโปรไฟล์)</span>
           <span id="friendsCountPill" class="cat-pill mono">0 คน</span>
         </div>
         <button type="button" class="f-btn" onclick="MonkFriends.refreshFriends()">🔄 รีเฟรช</button>
@@ -301,7 +282,7 @@
   <nav class="bottom-dock">
     <button type="button" id="dockToday" class="dock-btn active" onclick="switchTab('Today')">⚡ ภารกิจ</button>
     <button type="button" id="dockMatrix" class="dock-btn" onclick="switchTab('Matrix')">📅 ปฏิทิน</button>
-    <button type="button" id="dockFriends" class="dock-btn" onclick="switchTab('Friends')">👥 เพื่อน</button>
+    <button type="button" id="dockFriends" class="dock-btn" onclick="switchTab('Friends')">👥 โปรไฟล์</button>
     <button type="button" id="dockBackup" class="dock-btn" onclick="switchTab('Backup')">⚙️ ข้อมูล</button>
   </nav>
 
@@ -367,16 +348,16 @@
     </div>
   </div>
 
-  <!-- หน้าต่างแก้ไขโปรไฟล์ (รองรับรูปถ่ายและสติ๊กเกอร์) -->
+  <!-- หน้าต่างแก้ไขข้อมูลผู้เล่น -->
   <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this) MonkFriends.closeProfileModal()">
     <div class="modal-box">
-      <h3>👤 ตั้งค่าโปรไฟล์ของคุณ</h3>
-      <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">เพื่อนจะเห็นรูปโปรไฟล์และชื่อเล่นนี้ในรายการเพื่อน</p>
+      <h3>⚙️ ตั้งค่าข้อมูลผู้เล่น</h3>
+      <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">ปรับแต่งรูปโปรไฟล์ ลายเซ็น เหรียญตรา และแท็กที่โชว์ให้เพื่อนเห็น</p>
 
       <div class="form-field">
         <label class="form-label">รูปโปรไฟล์ (ใช้รูปถ่ายหรือภาพในเครื่อง)</label>
         <div class="photo-upload-box">
-          <div id="profilePhotoPreview" class="photo-preview-circle"></div>
+          <div id="profilePhotoPreview" class="photo-preview-square"></div>
           <div class="photo-upload-controls">
             <input type="file" id="profilePhotoInput" accept="image/*" style="display: none;" onchange="MonkFriends.handlePhotoSelected(this)" />
             <button type="button" class="f-btn primary" onclick="document.getElementById('profilePhotoInput').click()">📷 เลือกรูป / ถ่ายรูป</button>
@@ -386,26 +367,60 @@
       </div>
 
       <div class="form-field">
-        <label class="form-label">ชื่อเล่นที่แสดงให้เพื่อนเห็น</label>
-        <input type="text" id="profileNicknameInput" class="form-input" maxlength="24" placeholder="ตั้งชื่อเล่นของคุณ..." />
+        <label class="form-label">ชื่อเล่น & สัญลักษณ์เพศ</label>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="profileNicknameInput" class="form-input" maxlength="20" placeholder="ตั้งชื่อเล่น..." style="flex: 1;" />
+          <div id="profileGenderGroup" class="gender-btn-group">
+            <button type="button" class="gender-opt-btn" data-gender="male" onclick="MonkFriends.selectGender('male')">♂</button>
+            <button type="button" class="gender-opt-btn" data-gender="female" onclick="MonkFriends.selectGender('female')">♀</button>
+            <button type="button" class="gender-opt-btn" data-gender="none" onclick="MonkFriends.selectGender('none')">⚡</button>
+          </div>
+        </div>
       </div>
 
       <div class="form-field">
-        <label class="form-label">หรือเลือกไอคอนสติ๊กเกอร์สำรอง</label>
+        <label class="form-label">แถบฉายา / พื้นที่ (เว้นว่างเพื่อใช้ชื่อแรงก์อัตโนมัติ)</label>
+        <input type="text" id="profileTitleInput" class="form-input" maxlength="32" placeholder="เช่น สายวินัย อันดับ 1 (แพร่)" />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">ลายเซ็น / คติประจำใจ</label>
+        <input type="text" id="profileSignatureInput" class="form-input" maxlength="55" placeholder="เช่น วินัยสร้างอนาคต ไม่ยอมแพ้ง่ายๆ..." />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">แสดงเหรียญตรา 3 ช่อง (เลือกได้สูงสุด 3 อัน)</label>
+        <div id="profileShowcasePicker" class="sticker-picker-row"></div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">เลือกแท็กประจำตัว (สูงสุด 3 แท็ก)</label>
+        <div id="profileTagsPicker" class="cat-chips-wrap"></div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">ไอคอนสำรอง (กรณีไม่ได้ใส่รูปถ่าย)</label>
         <div id="profileAvatarPicker" class="sticker-picker-row"></div>
       </div>
 
       <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;">
         <button type="button" class="f-btn" onclick="MonkFriends.closeProfileModal()">ยกเลิก</button>
-        <button type="button" class="f-btn primary" onclick="MonkFriends.saveProfileModal()">บันทึกโปรไฟล์</button>
+        <button type="button" class="f-btn primary" onclick="MonkFriends.saveProfileModal()">บันทึกข้อมูล</button>
       </div>
+    </div>
+  </div>
+
+  <!-- หน้าต่างส่องการ์ดโปรไฟล์เพื่อน -->
+  <div id="friendDetailModal" class="modal-backdrop" onclick="if(event.target===this) MonkFriends.closeFriendDetail()">
+    <div class="modal-box" style="padding: 12px; background: transparent; border: none; box-shadow: none;">
+      <div id="friendDetailCardMount"></div>
     </div>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=4"></script>
-  <script src="js/friends.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/firebase-config.js?v=5"></script>
+  <script src="js/friends.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>
