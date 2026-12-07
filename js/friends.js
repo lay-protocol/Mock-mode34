@@ -78,6 +78,8 @@
         return '<svg ' + base + ' stroke-width="2.4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
       case "camera":
         return '<svg ' + base + '><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+      case "trash":
+        return '<svg ' + base + '><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
       case "refresh":
         return '<svg ' + base + '><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
       case "flameMini":
@@ -228,13 +230,19 @@
       ".rp-bottom-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 14px 14px; background: rgba(10, 15, 29, 0.65); }" +
       ".rp-action-btn { background: linear-gradient(180deg, #3b5998 0%, #263c6e 100%); border: 1px solid rgba(147, 197, 253, 0.45); border-radius: 8px; padding: 9px 10px; color: #f8fafc; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2); }" +
       ".rp-action-btn.gold { background: linear-gradient(180deg, #4b6cb7 0%, #2b4480 100%); border-color: rgba(253, 224, 71, 0.5); }" +
-      ".photo-upload-box { display: flex; align-items: center; gap: 14px; background: rgba(9, 8, 18, 0.72); border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 12px; }" +
+      ".photo-upload-box { display: flex; align-items: center; gap: 14px; background: rgba(9, 8, 18, 0.72); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 12px; padding: 12px; margin-bottom: 12px; }" +
       ".photo-preview-square { width: 68px; height: 68px; border-radius: 10px; background: #1e293b; border: 2px solid #94a3b8; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }" +
       ".photo-preview-square img { width: 100%; height: 100%; object-fit: cover; display: block; }" +
-      ".photo-upload-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; flex: 1; }" +
-      ".gender-btn-group { display: flex; gap: 4px; }" +
-      ".gender-opt-btn { width: 38px; height: 42px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid var(--hairline); color: var(--text-secondary); font-size: 16px; font-weight: 800; cursor: pointer; }" +
-      ".gender-opt-btn.selected { background: rgba(34, 211, 238, 0.2); border-color: var(--cyan-bright); color: #ffffff; }" +
+      ".photo-upload-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; flex: 1; min-width: 0; }" +
+      ".photo-btn-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }" +
+      ".photo-pick-label { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #0284c7, #2563eb); border: 1px solid rgba(125, 211, 252, 0.5); color: #ffffff; font-size: 12.5px; font-weight: 800; padding: 7px 12px; border-radius: 9px; cursor: pointer; user-select: none; }" +
+      ".photo-remove-btn { display: inline-flex; align-items: center; gap: 5px; background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.45); color: #fda4af; font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 9px; cursor: pointer; }" +
+      ".rp-extra-field { margin-top: 12px; }" +
+      ".rp-extra-label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }" +
+      ".rp-extra-input { width: 100%; box-sizing: border-box; background: rgba(9, 8, 18, 0.72); border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 10px; padding: 9px 12px; color: #f8fafc; font-size: 13.5px; }" +
+      ".gender-btn-group { display: flex; gap: 6px; }" +
+      ".gender-opt-btn { min-width: 46px; height: 38px; padding: 0 10px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(148, 163, 184, 0.24); color: #94a3b8; font-size: 14px; font-weight: 800; cursor: pointer; }" +
+      ".gender-opt-btn.selected { background: rgba(34, 211, 238, 0.2); border-color: #22d3ee; color: #ffffff; }" +
       ".friend-avatar { border-radius: 10px !important; overflow: hidden; }" +
       ".avatar-photo-img { width: 100%; height: 100%; object-fit: cover; display: block; }" +
       ".req-section-box { margin-bottom: 14px; }" +
@@ -246,6 +254,94 @@
       ".req-decline-btn { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.4); color: #fda4af; font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }" +
       ".req-cancel-btn { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--hairline); color: var(--text-secondary); font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; }";
     document.head.appendChild(style);
+  }
+
+  function ensureProfileModalFields() {
+    const modal = document.getElementById("profileModal");
+    if (!modal) return;
+
+    const nickInp = document.getElementById("profileNicknameInput");
+    const hostContainer = (nickInp && nickInp.parentElement && nickInp.parentElement.parentElement)
+      ? nickInp.parentElement.parentElement
+      : (modal.querySelector(".modal-body") || modal.querySelector(".modal-box") || modal);
+
+    if (!document.getElementById("profilePhotoPreview")) {
+      const uploadBox = document.createElement("div");
+      uploadBox.className = "photo-upload-box";
+      uploadBox.innerHTML =
+        '<div id="profilePhotoPreview" class="photo-preview-square"></div>' +
+        '<div class="photo-upload-controls">' +
+          '<div style="font-size:12.5px;font-weight:800;color:#f8fafc;">รูปโปรไฟล์ผู้เล่น</div>' +
+          '<div class="photo-btn-row">' +
+            '<label for="profilePhotoFileInput" class="photo-pick-label">' +
+              getUiIcon("camera", 15, "#ffffff") +
+              '<span>เลือกรูปภาพ</span>' +
+            '</label>' +
+            '<input type="file" id="profilePhotoFileInput" accept="image/*" style="position:fixed;left:-9999px;top:-9999px;opacity:0;" onchange="MonkFriends.handlePhotoSelected(this)" />' +
+            '<button type="button" id="removePhotoBtn" class="photo-remove-btn" style="display:none;" onclick="MonkFriends.clearDraftPhoto()">' +
+              getUiIcon("trash", 14, "#fda4af") +
+              '<span>ลบรูป</span>' +
+            '</button>' +
+          '</div>' +
+          '<div style="font-size:11px;color:#94a3b8;">รองรับไฟล์รูปจากมือถือ (ย่อขนาดอัตโนมัติ)</div>' +
+        '</div>';
+
+      const anchor = nickInp && nickInp.parentElement ? nickInp.parentElement : hostContainer.firstChild;
+      if (anchor && anchor.parentElement === hostContainer) {
+        hostContainer.insertBefore(uploadBox, anchor);
+      } else {
+        hostContainer.prepend(uploadBox);
+      }
+    }
+
+    const avatarPicker = document.getElementById("profileAvatarPicker");
+    const insertAnchor = avatarPicker && avatarPicker.parentElement ? avatarPicker.parentElement : null;
+
+    function appendExtraBlock(idCheck, htmlContent) {
+      if (document.getElementById(idCheck)) return;
+      const wrap = document.createElement("div");
+      wrap.className = "rp-extra-field";
+      wrap.innerHTML = htmlContent;
+      if (insertAnchor && insertAnchor.parentElement === hostContainer) {
+        hostContainer.insertBefore(wrap, insertAnchor);
+      } else {
+        hostContainer.appendChild(wrap);
+      }
+    }
+
+    appendExtraBlock(
+      "profileGenderGroup",
+      '<label class="rp-extra-label">เพศ / สัญลักษณ์</label>' +
+      '<div id="profileGenderGroup" class="gender-btn-group">' +
+        '<button type="button" class="gender-opt-btn" data-gender="male" onclick="MonkFriends.selectGender(\'male\')">♂ ชาย</button>' +
+        '<button type="button" class="gender-opt-btn" data-gender="female" onclick="MonkFriends.selectGender(\'female\')">♀ หญิง</button>' +
+        '<button type="button" class="gender-opt-btn" data-gender="none" onclick="MonkFriends.selectGender(\'none\')">⚡ ไม่ระบุ</button>' +
+      '</div>'
+    );
+
+    appendExtraBlock(
+      "profileTitleInput",
+      '<label class="rp-extra-label" for="profileTitleInput">ฉายาบนแถบเกียรติยศ (เว้นว่างเพื่อใช้ระดับไฟอัตโนมัติ)</label>' +
+      '<input type="text" id="profileTitleInput" class="rp-extra-input" maxlength="28" placeholder="เช่น นักรบวินัยเหล็ก" />'
+    );
+
+    appendExtraBlock(
+      "profileSignatureInput",
+      '<label class="rp-extra-label" for="profileSignatureInput">ลายเซ็นประจำตัว</label>' +
+      '<input type="text" id="profileSignatureInput" class="rp-extra-input" maxlength="45" placeholder="พิมพ์คติหรือเป้าหมายของคุณ..." />'
+    );
+
+    appendExtraBlock(
+      "profileShowcasePicker",
+      '<label class="rp-extra-label">เลือกเหรียญตราโชว์ (สูงสุด 3 อัน)</label>' +
+      '<div id="profileShowcasePicker" class="sticker-picker-grid"></div>'
+    );
+
+    appendExtraBlock(
+      "profileTagsPicker",
+      '<label class="rp-extra-label">เลือกแท็กสายวินัย (สูงสุด 3 แท็ก)</label>' +
+      '<div id="profileTagsPicker" class="cat-preset-row"></div>'
+    );
   }
 
   function setProfileTopSectionsHidden(shouldHide) {
@@ -1188,19 +1284,35 @@
     }
   }
 
+  function readViaFileReader(file, cb) {
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const img = new Image();
+      img.onload = function () { cb(img, null); };
+      img.onerror = function () {
+        if (typeof showStreakToast === "function") showStreakToast("โหลดรูปภาพไม่สำเร็จ ลองเลือกรูปอื่นครับ", "#f43f5e");
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
   function handlePhotoSelected(inputEl) {
     if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
     const file = inputEl.files[0];
 
-    if (!file.type || file.type.indexOf("image/") !== 0) {
+    const isImgMime = file.type && file.type.indexOf("image/") === 0;
+    const isImgExt = /\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name || "");
+    if (!isImgMime && !isImgExt) {
       if (typeof showStreakToast === "function") showStreakToast("กรุณาเลือกไฟล์รูปภาพเท่านั้น", "#f59e0b");
+      inputEl.value = "";
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = function (e) {
-      const img = new Image();
-      img.onload = function () {
+    if (typeof showStreakToast === "function") showStreakToast("กำลังโหลดและปรับขนาดรูป...", "#22d3ee");
+
+    function processImageElement(img, revokeUrl) {
+      try {
         const targetSize = 180;
         const canvas = document.createElement("canvas");
         canvas.width = targetSize;
@@ -1215,14 +1327,28 @@
         draftPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.78);
         updateModalPhotoPreview();
         renderProfileAvatarPicker();
-        if (typeof showStreakToast === "function") showStreakToast("ปรับขนาดรูปโปรไฟล์พร้อมใช้งานแล้ว!", "#22d3ee");
-      };
+        if (typeof showStreakToast === "function") showStreakToast("เลือกรูปโปรไฟล์แล้ว กดบันทึกด้านล่างได้เลย", "#34d399");
+      } catch (err) {
+        if (typeof showStreakToast === "function") showStreakToast("ประมวลผลรูปไม่สำเร็จ ลองเลือกรูปอื่นครับ", "#f43f5e");
+      } finally {
+        if (revokeUrl) {
+          try { URL.revokeObjectURL(revokeUrl); } catch (e) {}
+        }
+      }
+    }
+
+    if (typeof URL !== "undefined" && URL.createObjectURL) {
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = function () { processImageElement(img, objUrl); };
       img.onerror = function () {
-        if (typeof showStreakToast === "function") showStreakToast("โหลดรูปภาพไม่สำเร็จ ลองเลือกรูปอื่นครับ", "#f43f5e");
+        try { URL.revokeObjectURL(objUrl); } catch (e) {}
+        readViaFileReader(file, processImageElement);
       };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+      img.src = objUrl;
+    } else {
+      readViaFileReader(file, processImageElement);
+    }
     inputEl.value = "";
   }
 
@@ -1308,6 +1434,8 @@
 
   function openProfileModal() {
     injectPlayerCardStyles();
+    ensureProfileModalFields();
+
     const inp = document.getElementById("profileNicknameInput");
     const titleInp = document.getElementById("profileTitleInput");
     const sigInp = document.getElementById("profileSignatureInput");
