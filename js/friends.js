@@ -1,4 +1,4 @@
-// ระบบการ์ดข้อมูลผู้เล่น (Player Card สไตล์เกม) + แอดเพื่อนแบบส่งคำขอ-รอรับแอด
+// ระบบการ์ดข้อมูลผู้เล่น (Player Card สไตล์เกม) + แอดเพื่อน + อัปเกรดไอคอน SVG ทั้งแอป
 (function () {
   const PROFILE_KEY = "monk_mode_profile_v1";
   const FRIENDS_LIST_KEY = "monk_mode_friends_list_v1";
@@ -51,9 +51,15 @@
   function getUiIcon(name, size, color) {
     const s = size || 16;
     const c = color || "currentColor";
-    const base = 'width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-3px;flex-shrink:0;"';
+    const base = 'width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2.8px;flex-shrink:0;"';
 
     switch (name) {
+      case "calendar":
+        return '<svg ' + base + '><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15.5" r="1.4" fill="' + c + '" stroke="none"/></svg>';
+      case "bolt":
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '" fill-opacity="0.2" stroke="' + c + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2.8px;flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+      case "sparkle":
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '" fill-opacity="0.24" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2.2px;flex-shrink:0;"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/><path d="M19 3v3M17.5 4.5h3" stroke-width="1.8"/></svg>';
       case "pencil":
         return '<svg ' + base + '><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="m15 5 3 3"/></svg>';
       case "copy":
@@ -82,6 +88,12 @@
         return '<svg ' + base + '><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
       case "refresh":
         return '<svg ' + base + '><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
+      case "trophy":
+        return '<svg ' + base + '><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>';
+      case "target":
+        return '<svg ' + base + '><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="' + c + '" stroke="none"/></svg>';
+      case "chart":
+        return '<svg ' + base + '><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>';
       case "flameMini":
         return buildHeroFlameSvg(1, s, Math.round(s * 1.15));
       case "flameOff":
@@ -130,56 +142,112 @@
     );
   }
 
+  const EMOJI_ICON_MAP = {
+    "📅": function () { return getUiIcon("calendar", 15, "currentColor"); },
+    "📆": function () { return getUiIcon("calendar", 15, "currentColor"); },
+    "🗓️": function () { return getUiIcon("calendar", 15, "currentColor"); },
+    "🗓": function () { return getUiIcon("calendar", 15, "currentColor"); },
+    "⚡️": function () { return getUiIcon("bolt", 15, "currentColor"); },
+    "⚡": function () { return getUiIcon("bolt", 15, "currentColor"); },
+    "✨": function () { return getUiIcon("sparkle", 13, "currentColor"); },
+    "✏️": function () { return getUiIcon("pencil", 14, "currentColor"); },
+    "✏": function () { return getUiIcon("pencil", 14, "currentColor"); },
+    "📝": function () { return getUiIcon("pencil", 14, "currentColor"); },
+    "📋": function () { return getUiIcon("copy", 14, "currentColor"); },
+    "⚙️": function () { return getUiIcon("gear", 16, "currentColor"); },
+    "⚙": function () { return getUiIcon("gear", 16, "currentColor"); },
+    "🛡️": function () { return getUiIcon("shield", 15, "currentColor"); },
+    "🛡": function () { return getUiIcon("shield", 15, "currentColor"); },
+    "🔥": function () { return getUiIcon("flameMini", 15, "#fb923c"); },
+    "➕": function () { return getUiIcon("userPlus", 15, "#38bdf8"); },
+    "📷": function () { return getUiIcon("camera", 15, "#38bdf8"); },
+    "👥": function () { return getUiIcon("users", 16, "currentColor"); },
+    "📩": function () { return getUiIcon("inbox", 15, "#38bdf8"); },
+    "⏳": function () { return getUiIcon("clock", 14, "#fcd34d"); },
+    "⌛": function () { return getUiIcon("clock", 14, "#fcd34d"); },
+    "🌑": function () { return getUiIcon("flameOff", 14, "#94a3b8"); },
+    "🔄": function () { return getUiIcon("refresh", 14, "currentColor"); },
+    "🏆": function () { return getUiIcon("trophy", 15, "#fde047"); },
+    "🎯": function () { return getUiIcon("target", 15, "#38bdf8"); },
+    "📊": function () { return getUiIcon("chart", 15, "#38bdf8"); },
+    "📈": function () { return getUiIcon("chart", 15, "#34d399"); },
+    "🗑️": function () { return getUiIcon("trash", 14, "currentColor"); },
+    "🗑": function () { return getUiIcon("trash", 14, "currentColor"); }
+  };
+
+  const EMOJI_SPLIT_REGEX = /(📅|📆|🗓️|🗓|⚡️|⚡|✨|✏️|✏|📝|📋|⚙️|⚙|🛡️|🛡|🔥|➕|📷|👥|📩|⏳|⌛|🌑|🔄|🏆|🎯|📊|📈|🗑️|🗑)/g;
+
   function replaceEmojisInElement(rootEl) {
     if (!rootEl || typeof document.createTreeWalker === "undefined") return;
-    const map = {
-      "✏️": function () { return getUiIcon("pencil", 14, "currentColor"); },
-      "✏": function () { return getUiIcon("pencil", 14, "currentColor"); },
-      "📋": function () { return getUiIcon("copy", 14, "currentColor"); },
-      "⚙️": function () { return getUiIcon("gear", 15, "currentColor"); },
-      "⚙": function () { return getUiIcon("gear", 15, "currentColor"); },
-      "🛡️": function () { return getUiIcon("shield", 15, "currentColor"); },
-      "🛡": function () { return getUiIcon("shield", 15, "currentColor"); },
-      "🔥": function () { return getUiIcon("flameMini", 15, "#fb923c"); },
-      "➕": function () { return getUiIcon("userPlus", 15, "#38bdf8"); },
-      "📷": function () { return getUiIcon("camera", 15, "#38bdf8"); },
-      "👥": function () { return getUiIcon("users", 15, "currentColor"); },
-      "📩": function () { return getUiIcon("inbox", 15, "#38bdf8"); },
-      "⏳": function () { return getUiIcon("clock", 14, "#fcd34d"); },
-      "🌑": function () { return getUiIcon("flameOff", 14, "#94a3b8"); },
-      "🔄": function () { return getUiIcon("refresh", 14, "currentColor"); }
-    };
-    const regex = /(✏️|✏|📋|⚙️|⚙|🛡️|🛡|🔥|➕|📷|👥|📩|⏳|🌑|🔄)/g;
+    if (rootEl.nodeType === 3) {
+      replaceEmojiTextNode(rootEl);
+      return;
+    }
+
     const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null, false);
     const targets = [];
     let node;
     while ((node = walker.nextNode())) {
-      const pTag = node.parentNode ? node.parentNode.nodeName : "";
-      if (pTag === "SCRIPT" || pTag === "STYLE" || pTag === "TEXTAREA" || pTag === "INPUT") continue;
-      if (node.nodeValue && regex.test(node.nodeValue)) {
+      const p = node.parentNode;
+      if (!p) continue;
+      const pTag = p.nodeName;
+      if (pTag === "SCRIPT" || pTag === "STYLE" || pTag === "TEXTAREA" || pTag === "INPUT" || pTag === "OPTION") continue;
+      if (p.closest && p.closest(".rp-inline-svg-ico")) continue;
+      if (node.nodeValue && EMOJI_SPLIT_REGEX.test(node.nodeValue)) {
         targets.push(node);
       }
-      regex.lastIndex = 0;
+      EMOJI_SPLIT_REGEX.lastIndex = 0;
     }
 
-    targets.forEach(function (txtNode) {
-      const parts = txtNode.nodeValue.split(regex);
-      const frag = document.createDocumentFragment();
-      parts.forEach(function (part) {
-        if (!part) return;
-        if (map[part]) {
-          const span = document.createElement("span");
-          span.className = "rp-inline-svg-ico";
-          span.innerHTML = map[part]();
-          frag.appendChild(span);
-        } else {
-          frag.appendChild(document.createTextNode(part));
-        }
-      });
-      if (txtNode.parentNode) {
-        txtNode.parentNode.replaceChild(frag, txtNode);
+    targets.forEach(replaceEmojiTextNode);
+  }
+
+  function replaceEmojiTextNode(txtNode) {
+    if (!txtNode || !txtNode.parentNode || !txtNode.nodeValue) return;
+    const parts = txtNode.nodeValue.split(EMOJI_SPLIT_REGEX);
+    EMOJI_SPLIT_REGEX.lastIndex = 0;
+    if (parts.length <= 1) return;
+
+    const frag = document.createDocumentFragment();
+    parts.forEach(function (part) {
+      if (!part) return;
+      if (EMOJI_ICON_MAP[part]) {
+        const span = document.createElement("span");
+        span.className = "rp-inline-svg-ico";
+        span.innerHTML = EMOJI_ICON_MAP[part]();
+        frag.appendChild(span);
+      } else {
+        frag.appendChild(document.createTextNode(part));
       }
     });
+    txtNode.parentNode.replaceChild(frag, txtNode);
+  }
+
+  function setupGlobalEmojiObserver() {
+    if (typeof document === "undefined" || !document.body) return;
+    replaceEmojisInElement(document.body);
+
+    if (typeof MutationObserver === "undefined" || window.__monkGlobalIconObserver) return;
+    const observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (m) {
+        if (m.type === "characterData" && m.target) {
+          replaceEmojiTextNode(m.target);
+        } else if (m.addedNodes && m.addedNodes.length > 0) {
+          for (let i = 0; i < m.addedNodes.length; i++) {
+            const added = m.addedNodes[i];
+            if (added.nodeType === 1 && added.classList && added.classList.contains("rp-inline-svg-ico")) continue;
+            replaceEmojisInElement(added);
+          }
+        }
+      });
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+    window.__monkGlobalIconObserver = observer;
   }
 
   function injectPlayerCardStyles() {
@@ -187,7 +255,7 @@
     const style = document.createElement("style");
     style.id = "monk-player-card-style";
     style.textContent =
-      ".rp-inline-svg-ico { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-right: 3px; }" +
+      ".rp-inline-svg-ico { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-right: 2px; line-height: 1; }" +
       ".rp-card { background: linear-gradient(180deg, #1b2847 0%, #151e38 48%, #10162b 100%); border: 1.5px solid rgba(125, 162, 224, 0.35); border-radius: 18px; overflow: hidden; box-shadow: 0 18px 42px rgba(4, 7, 18, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14); margin-bottom: 14px; color: #f1f5f9; }" +
       ".rp-topbar { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; background: linear-gradient(90deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 75, 0.75)); border-bottom: 1px solid rgba(148, 163, 184, 0.16); }" +
       ".rp-top-title { font-size: 15px; font-weight: 800; color: #f8fafc; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }" +
@@ -441,7 +509,7 @@
 
   function getGenderHtml(gender) {
     if (gender === "female") return '<span class="rp-gender-icon" style="color:#f472b6;">♀</span>';
-    if (gender === "none") return '<span class="rp-gender-icon" style="color:#38bdf8;">⚡</span>';
+    if (gender === "none") return '<span class="rp-gender-icon" style="color:#38bdf8;">' + getUiIcon("bolt", 15, "#38bdf8") + '</span>';
     return '<span class="rp-gender-icon" style="color:#38bdf8;">♂</span>';
   }
 
@@ -1506,6 +1574,13 @@
     }, true);
   }
 
+  setupTabVisibilityWatcher();
+  setupGlobalEmojiObserver();
+  renderMyProfileUI();
+  subscribeIncomingRequests();
+  subscribeOutgoingRequests();
+  subscribeFriends();
+
   window.MonkFriends = {
     syncMyFlame: syncMyFlame,
     addFriendFromInput: addFriendFromInput,
@@ -1532,10 +1607,4 @@
       subscribeFriends();
     }
   };
-
-  setupTabVisibilityWatcher();
-  renderMyProfileUI();
-  subscribeIncomingRequests();
-  subscribeOutgoingRequests();
-  subscribeFriends();
 })();
