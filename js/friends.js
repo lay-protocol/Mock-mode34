@@ -463,7 +463,6 @@
     const maxStreak = Math.max(streak, Number(pData.maxStreak) || 0);
     const passedTotal = Number(pData.passedTotal) || 0;
     const winRate = Number(pData.winRate) || 0;
-    const disciplineScore = Number(pData.disciplineScore) || 80;
 
     const curTier = typeof getTierForStreak === "function"
       ? getTierForStreak(streak)
@@ -471,6 +470,8 @@
     const maxTier = typeof getTierForStreak === "function"
       ? getTierForStreak(maxStreak)
       : { level: 0, name: "เริ่มต้น" };
+
+    const winRateTierLv = winRate >= 95 ? 6 : winRate >= 85 ? 5 : winRate >= 70 ? 4 : winRate >= 50 ? 2 : 1;
 
     const isLit = streak > 0;
     const flameColor = getFlameThemeColor(streak);
@@ -489,7 +490,7 @@
 
     const tagsList = Array.isArray(pData.tags) ? pData.tags.slice(0, 3) : [];
     const romanTiers = ["I", "I", "II", "III", "IV", "V", "VI"];
-    const emblemRoman = romanTiers[Math.min(6, Math.max(1, curTier.level || 1))];
+    const maxEmblemRoman = romanTiers[Math.min(6, Math.max(1, maxTier.level || 1))];
 
     const showcaseHtml = showcaseList.map(function (sKey) {
       const stk = typeof getStickerObj === "function"
@@ -584,17 +585,17 @@
           '</div>' +
 
           '<div class="rp-stat-col">' +
-            '<div class="rp-crest-box">' + buildRankCrestSvg(maxTier.level, "") + '</div>' +
-            '<div class="rp-stat-kicker">ประวัติสูงสุด</div>' +
+            '<div class="rp-crest-box">' + buildRankCrestSvg(winRateTierLv, "") + '</div>' +
+            '<div class="rp-stat-kicker">ความสม่ำเสมอ</div>' +
             '<div class="rp-stat-big mono">' + winRate + '%</div>' +
             '<div class="rp-stat-sub">อัตราสำเร็จ</div>' +
           '</div>' +
 
           '<div class="rp-stat-col">' +
-            '<div class="rp-crest-box">' + buildRankCrestSvg(Math.max(1, curTier.level), emblemRoman) + '</div>' +
-            '<div class="rp-stat-kicker">เหรียญตราวินัย</div>' +
-            '<div class="rp-stat-big mono">' + disciplineScore + '</div>' +
-            '<div class="rp-stat-sub">คะแนนผู้เล่น</div>' +
+            '<div class="rp-crest-box">' + buildRankCrestSvg(Math.max(1, maxTier.level), maxEmblemRoman) + '</div>' +
+            '<div class="rp-stat-kicker">ประวัติสูงสุด</div>' +
+            '<div class="rp-stat-big mono">' + maxStreak + ' วัน</div>' +
+            '<div class="rp-stat-sub">สตรีคสูงสุด</div>' +
           '</div>' +
         '</div>' +
 
