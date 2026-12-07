@@ -3,174 +3,169 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MONK MODE // INFINITE PROTOCOL</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>MONK MODE • ระบบติดตามวินัยและสตรีค</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-
-  <svg width="0" height="0" style="position:absolute">
-    <defs>
-      <linearGradient id="dailyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#a855f7" />
-        <stop offset="100%" stop-color="#22d3ee" />
-      </linearGradient>
-      <linearGradient id="passedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#10b981" />
-        <stop offset="100%" stop-color="#22d3ee" />
-      </linearGradient>
-
-      <linearGradient id="flameGray" x1="0%" y1="100%" x2="0%" y2="0%">
-        <stop offset="0%" stop-color="#27272a" />
-        <stop offset="55%" stop-color="#52525b" />
-        <stop offset="100%" stop-color="#a1a1aa" />
-      </linearGradient>
-      <linearGradient id="flameOrange" x1="0%" y1="100%" x2="15%" y2="0%">
-        <stop offset="0%" stop-color="#c2410c" />
-        <stop offset="48%" stop-color="#f97316" />
-        <stop offset="85%" stop-color="#facc15" />
-        <stop offset="100%" stop-color="#fef9c3" />
-      </linearGradient>
-      <linearGradient id="flameTikTok" x1="0%" y1="100%" x2="10%" y2="0%">
-        <stop offset="0%" stop-color="#be123c" />
-        <stop offset="45%" stop-color="#ff2a5f" />
-        <stop offset="80%" stop-color="#fb923c" />
-        <stop offset="100%" stop-color="#fef08a" />
-      </linearGradient>
-      <linearGradient id="flamePink" x1="0%" y1="100%" x2="10%" y2="0%">
-        <stop offset="0%" stop-color="#9d174d" />
-        <stop offset="48%" stop-color="#ec4899" />
-        <stop offset="84%" stop-color="#f472b6" />
-        <stop offset="100%" stop-color="#fce7f3" />
-      </linearGradient>
-      <linearGradient id="flameBlue" x1="0%" y1="100%" x2="10%" y2="0%">
-        <stop offset="0%" stop-color="#1e40af" />
-        <stop offset="46%" stop-color="#0284c7" />
-        <stop offset="82%" stop-color="#22d3ee" />
-        <stop offset="100%" stop-color="#ecfeff" />
-      </linearGradient>
-      <linearGradient id="flameViolet" x1="0%" y1="100%" x2="10%" y2="0%">
-        <stop offset="0%" stop-color="#5b21b6" />
-        <stop offset="48%" stop-color="#a855f7" />
-        <stop offset="82%" stop-color="#e879f9" />
-        <stop offset="100%" stop-color="#fef08a" />
-      </linearGradient>
-      <linearGradient id="flameMythic" x1="0%" y1="100%" x2="15%" y2="0%">
-        <stop offset="0%" stop-color="#d97706" />
-        <stop offset="35%" stop-color="#10b981" />
-        <stop offset="70%" stop-color="#22d3ee" />
-        <stop offset="100%" stop-color="#fae8ff" />
-      </linearGradient>
-    </defs>
-  </svg>
-
-  <div class="streak-toast" id="streakToast">🔥 เติมไฟสำเร็จ!</div>
+  <div id="streakToast" class="streak-toast"></div>
 
   <div class="app-shell">
+    <!-- แถบบน -->
     <div class="top-bar">
       <div class="brand-pill">
         <span class="live-dot"></span>
-        <span>MONK MODE • ∞</span>
+        <span>MONK MODE</span>
       </div>
       <div class="top-actions">
         <label class="today-chip" title="เลือกวันที่ต้องการดู">
           <span>📅 เลือกวัน</span>
-          <input type="date" class="hidden-date-input" id="jumpDatePicker" onchange="jumpToPickedDate(this.value)" />
+          <input type="date" id="jumpDatePicker" class="hidden-date-input" onchange="jumpToPickedDate(this.value)" />
         </label>
-        <button class="today-chip" onclick="jumpToToday()">⚡ วันนี้</button>
+        <button type="button" class="today-chip" onclick="jumpToToday()">⚡ วันนี้</button>
       </div>
     </div>
 
-    <!-- แท็บ 1: ภารกิจวันนี้ -->
-    <div class="view-section active" id="viewToday">
-      <section class="hero-card">
-        <div class="hero-main">
-          <div class="hero-info">
-            <div class="day-kicker">
-              <span class="day-badge mono" id="dayTitle">TODAY</span>
-              <span class="status-pill" id="dailyStatusBadge">ยังไม่มีภารกิจ</span>
-            </div>
-            <div class="hero-date" id="dayDateText">วันจันทร์ที่ 7 ธันวาคม 2569</div>
-            <div class="hero-phase" id="phaseTitle">โหมดวินัยไม่จำกัดวัน • สะสมความสม่ำเสมอได้ตลอดชีพ</div>
+    <!-- การ์ดสรุปประจำวัน -->
+    <div class="hero-card">
+      <div class="hero-main">
+        <div class="hero-info">
+          <div class="day-kicker">
+            <span id="dayTitle" class="day-badge mono">TODAY</span>
+            <span id="dailyStatusBadge" class="status-pill">0 / 0 ข้อ</span>
           </div>
-
-          <div class="ring-box">
-            <svg viewBox="0 0 86 86">
-              <circle class="ring-bg" cx="43" cy="43" r="36"></circle>
-              <circle class="ring-progress" id="dailyRingProgress" cx="43" cy="43" r="36"></circle>
-            </svg>
-            <div class="ring-center">
-              <div class="ring-pct mono" id="dailyPctText">0%</div>
-              <div class="ring-sub">เกณฑ์ 80%</div>
-            </div>
-          </div>
+          <div id="dayDateText" class="hero-date" onclick="jumpToToday()">กำลังโหลดวันที่...</div>
+          <div id="phaseTitle" class="hero-phase">โฟกัสวินัยปัจจุบันให้ครบตามเป้า</div>
         </div>
 
-        <div class="bento-stats">
-          <div class="bento-item">
-            <span class="bento-lbl">ผ่านเกณฑ์สะสม</span>
-            <span class="bento-val mono" style="color: var(--emerald-bright);" id="statPassed">0 วัน</span>
-          </div>
-          <div class="bento-item">
-            <span class="bento-lbl">สตรีคสูงสุด</span>
-            <span class="bento-val" style="color: #fb923c;" id="statStreak">🔥 0 วัน</span>
-          </div>
-          <div class="bento-item">
-            <span class="bento-lbl">สตรีคปัจจุบัน</span>
-            <span class="bento-val" style="color: var(--cyan-bright);" id="statCurrentStreak">⚡ 0 วัน</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="flame-card unlit" id="flameCard">
-        <div class="flame-ambient" id="flameAmbient"></div>
-        <div class="flame-top">
-          <div class="flame-visual" id="flameVisualBox">
-            <div class="flame-pedestal"></div>
-            <svg class="flame-svg" id="flameSvg" viewBox="0 0 72 80">
-              <circle class="ember-particle ember-1" cx="22" cy="30" r="2.2" fill="#fde047" />
-              <circle class="ember-particle ember-2" cx="49" cy="26" r="1.8" fill="#ffffff" />
-              <circle class="ember-particle ember-3" cx="35" cy="18" r="2.4" fill="#fde047" />
-              <path id="flameOuterPath" fill="url(#flameGray)" d="M38.2 5.5C39.6 17.5 32.1 24.8 26.1 31.3C19.1 38.8 13.2 46.7 13.2 57.6C13.2 70.6 23.4 76.5 36 76.5C48.6 76.5 58.8 70.6 58.8 57.6C58.8 45.8 51.6 37.3 46.2 30.6C44.7 28.8 43.3 27.1 42.3 25.3C41.3 30.2 38.4 33.1 35.3 34.6C37.6 26.6 40.6 16.7 38.2 5.5Z"/>
-              <path id="flameMidPath" fill="#ffffff" fill-opacity="0.24" d="M36.6 27.5C37.5 34.8 32.8 39.6 29.1 43.8C25.1 48.3 22.1 52.8 22.1 58.5C22.1 66.2 28.3 71.5 36 71.5C43.7 71.5 49.9 66.2 49.9 58.5C49.9 51.1 45.1 45.6 41.3 41.2C39.8 39.5 38.5 37.8 37.7 36.1C37.1 39.1 35.2 41.1 33.3 42.2C34.8 37.5 37.4 32.8 36.6 27.5Z"/>
-              <path id="flameCorePath" fill="#ffffff" fill-opacity="0.72" d="M36.1 45.5C36.6 50.1 33.8 53.2 31.6 55.8C29.4 58.5 27.8 61.1 27.8 64.4C27.8 68.6 31.4 71.6 36 71.6C40.6 71.6 44.2 68.6 44.2 64.4C44.2 60.1 41.2 56.7 38.8 54.1C37.9 53.1 37.1 52.1 36.6 50.9C36.3 52.6 35.2 53.8 34.1 54.4C35 51.6 36.6 48.8 36.1 45.5Z"/>
-            </svg>
-          </div>
-
-          <div class="flame-details">
-            <div class="flame-header-row">
-              <div class="flame-count-wrap">
-                <span class="flame-days-num mono" id="flameDaysNum">0</span>
-                <span class="flame-days-unit" id="flameDaysUnit">วันติด</span>
-              </div>
-              <span class="flame-state-pill" id="flameStatePill">➕ เพิ่มภารกิจก่อน</span>
-            </div>
-            <div class="flame-tier-name" id="flameTierName">ยังไม่มีภารกิจ • เพิ่มรายการด้านล่างเพื่อเริ่มจุดไฟ</div>
-            <div class="flame-next-bar-bg">
-              <div class="flame-next-bar-fill" id="flameNextBarFill" style="width: 0%;"></div>
-            </div>
-            <div class="flame-next-hint" id="flameNextHint">สร้างภารกิจของคุณ แล้วทำครบเกณฑ์ ≥ 80% เพื่อจุดไฟวันแรก</div>
+        <div class="ring-box">
+          <svg viewBox="0 0 86 86">
+            <defs>
+              <linearGradient id="dailyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#a855f7" />
+                <stop offset="100%" stop-color="#22d3ee" />
+              </linearGradient>
+              <linearGradient id="passedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#10b981" />
+                <stop offset="100%" stop-color="#22d3ee" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="43" cy="43" r="36" />
+            <circle id="dailyRingProgress" class="ring-progress" cx="43" cy="43" r="36" />
+          </svg>
+          <div class="ring-center">
+            <div id="dailyPctText" class="ring-pct mono">0%</div>
+            <div class="ring-sub">เกณฑ์ 80%</div>
           </div>
         </div>
-        <div class="flame-tiers-strip" id="flameTiersStrip"></div>
-      </section>
-
-      <div class="ribbon-wrap">
-        <button class="arrow-btn" onclick="changeDay(-1)" aria-label="วันก่อนหน้า">‹</button>
-        <div class="day-ribbon" id="dayRibbon"></div>
-        <button class="arrow-btn" onclick="changeDay(1)" aria-label="วันถัดไป">›</button>
       </div>
 
+      <div class="bento-stats">
+        <div class="bento-item">
+          <span class="bento-lbl">ผ่านเกณฑ์สะสม</span>
+          <span id="statPassed" class="bento-val mono" style="color: var(--emerald-bright);">0 วัน</span>
+        </div>
+        <div class="bento-item">
+          <span class="bento-lbl">สตรีคสูงสุด</span>
+          <span id="statStreak" class="bento-val mono" style="color: #fb923c;">🔥 0 วัน</span>
+        </div>
+        <div class="bento-item">
+          <span class="bento-lbl">สตรีคปัจจุบัน</span>
+          <span id="statCurrentStreak" class="bento-val mono" style="color: var(--cyan-bright);">⚡ 0 วัน</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- การ์ดสติ๊กเกอร์ไฟสตรีค -->
+    <div id="flameCard" class="flame-card unlit">
+      <div id="flameAmbient" class="flame-ambient"></div>
+      <div class="flame-top">
+        <div id="flameVisualBox" class="flame-visual">
+          <div class="flame-pedestal"></div>
+          <svg class="flame-svg" viewBox="0 0 24 28">
+            <defs>
+              <linearGradient id="flameGray" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#4b5563" />
+                <stop offset="100%" stop-color="#9ca3af" />
+              </linearGradient>
+              <linearGradient id="flameOrange" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#ea580c" />
+                <stop offset="60%" stop-color="#f97316" />
+                <stop offset="100%" stop-color="#fde047" />
+              </linearGradient>
+              <linearGradient id="flameTikTok" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#be123c" />
+                <stop offset="55%" stop-color="#ff2a5f" />
+                <stop offset="100%" stop-color="#fb923c" />
+              </linearGradient>
+              <linearGradient id="flamePink" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#be185d" />
+                <stop offset="55%" stop-color="#ec4899" />
+                <stop offset="100%" stop-color="#fbcfe8" />
+              </linearGradient>
+              <linearGradient id="flameBlue" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#1d4ed8" />
+                <stop offset="55%" stop-color="#06b6d4" />
+                <stop offset="100%" stop-color="#a5f3fc" />
+              </linearGradient>
+              <linearGradient id="flameViolet" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#6d28d9" />
+                <stop offset="55%" stop-color="#c084fc" />
+                <stop offset="100%" stop-color="#fef08a" />
+              </linearGradient>
+              <linearGradient id="flameMythic" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f59e0b" />
+                <stop offset="40%" stop-color="#10b981" />
+                <stop offset="75%" stop-color="#22d3ee" />
+                <stop offset="100%" stop-color="#f0abfc" />
+              </linearGradient>
+            </defs>
+            <circle class="ember-particle" cx="8" cy="14" r="1.1" fill="#fde047" />
+            <circle class="ember-particle ember-2" cx="16" cy="12" r="1" fill="#ffffff" />
+            <circle class="ember-particle ember-3" cx="12" cy="10" r="1.2" fill="#fed7aa" />
+            <path id="flameOuterPath" fill="url(#flameGray)" d="M13.2 1.8C13.8 6.2 10.8 8.9 8.6 11.4C5.9 14.3 3.6 17.4 3.6 21.6C3.6 26.6 7.4 28 12 28C16.6 28 20.4 26.6 20.4 21.6C20.4 17 17.7 13.7 15.7 11.1C15.1 10.4 14.6 9.7 14.2 9C13.8 10.9 12.7 12.1 11.6 12.7C12.5 9.6 14 5.9 13.2 1.8Z" />
+            <path fill="#ffffff" fill-opacity="0.32" d="M12 15.5C10.2 17.6 8.8 19.6 8.8 22.1C8.8 24.8 10.2 26 12 26C13.8 26 15.2 24.8 15.2 22.1C15.2 19.8 13.9 17.8 12 15.5Z" />
+          </svg>
+        </div>
+
+        <div class="flame-details">
+          <div class="flame-header-row">
+            <div class="flame-count-wrap">
+              <span id="flameDaysNum" class="flame-days-num mono">0</span>
+              <span id="flameDaysUnit" class="flame-days-unit">วันติด</span>
+            </div>
+            <span id="flameStatePill" class="flame-state-pill">🌑 ไฟดับ</span>
+          </div>
+          <div id="flameTierName" class="flame-tier-name">ไฟดับ • ทำครบเกณฑ์ 80% เพื่อจุดไฟ</div>
+          <div class="flame-next-bar-bg">
+            <div id="flameNextBarFill" class="flame-next-bar-fill" style="width: 0%;"></div>
+          </div>
+          <div id="flameNextHint" class="flame-next-hint">สร้างภารกิจของคุณ แล้วทำครบเกณฑ์ ≥ 80% เพื่อจุดไฟวันแรก</div>
+        </div>
+      </div>
+
+      <div id="flameTiersStrip" class="flame-tiers-strip"></div>
+    </div>
+
+    <!-- แถบเลื่อนวัน -->
+    <div class="ribbon-wrap">
+      <button type="button" class="arrow-btn" onclick="changeDay(-1)" aria-label="วันก่อนหน้า">‹</button>
+      <div id="dayRibbon" class="day-ribbon"></div>
+      <button type="button" class="arrow-btn" onclick="changeDay(1)" aria-label="วันถัดไป">›</button>
+    </div>
+
+    <!-- มุมมองที่ 1: ภารกิจวันนี้ -->
+    <section id="viewToday" class="view-section active">
       <div class="tasks-toolbar">
         <div class="tasks-toolbar-title">
-          <span>📋 ภารกิจประจำวัน</span>
-          <span class="cat-pill mono" id="totalTasksPill">0 ข้อ</span>
+          <span>📋 รายการภารกิจ</span>
+          <span id="totalTasksPill" class="cat-pill mono">0 ข้อ</span>
         </div>
         <div class="tasks-toolbar-actions">
-          <button class="f-btn" id="manageTasksBtn" onclick="openEditModal()" style="display:none;">✏️ แก้ไข</button>
-          <button class="f-btn primary" onclick="openAddModal()">+ เพิ่มภารกิจ</button>
+          <button type="button" id="manageTasksBtn" class="f-btn" onclick="openEditModal()" style="display: none;">✏️ แก้ไข</button>
+          <button type="button" class="f-btn primary" onclick="openAddModal()">+ เพิ่มภารกิจ</button>
         </div>
       </div>
 
@@ -178,245 +173,239 @@
 
       <div class="glass-panel">
         <div class="panel-label">
-          <span>📝 บันทึกประจำวัน</span>
-          <span class="save-hint">● บันทึกอัตโนมัติ</span>
+          <span>📝 บันทึกประจำวัน / สิ่งที่ได้เรียนรู้</span>
+          <span class="save-hint">บันทึกอัตโนมัติ</span>
         </div>
-        <textarea class="modern-note" id="dayNote" placeholder="จดสิ่งที่ทำสำเร็จวันนี้ หรือจุดที่ต้องอัปเกรดพรุ่งนี้..."></textarea>
+        <textarea id="dayNote" class="modern-note" placeholder="จดสรุปความคืบหน้า อุปสรรค หรือเป้าหมายสำหรับวันพรุ่งนี้..."></textarea>
       </div>
-    </div>
+    </section>
 
-    <!-- แท็บ 2: เพื่อน & ไฟสตรีค -->
-    <div class="view-section" id="viewFriends">
+    <!-- มุมมองที่ 2: ปฏิทินสตรีค -->
+    <section id="viewMatrix" class="view-section">
+      <div class="glass-panel">
+        <div class="cal-header">
+          <div class="cal-nav-group">
+            <button type="button" class="cal-nav-btn" onclick="changeCalendarYear(-1)" title="ปีก่อนหน้า">«</button>
+            <button type="button" class="cal-nav-btn" onclick="changeCalendarMonth(-1)" title="เดือนก่อนหน้า">‹</button>
+          </div>
+          <div class="cal-title-wrap" onclick="jumpCalendarToCurrentMonth()" style="cursor: pointer;" title="แตะเพื่อกลับเดือนปัจจุบัน">
+            <div id="calMonthTitle" class="cal-month-title">เดือน ปี</div>
+            <div id="calMonthSummary" class="cal-month-sub">ผ่านเกณฑ์เดือนนี้ 0 / 30 วัน</div>
+          </div>
+          <div class="cal-nav-group">
+            <button type="button" class="cal-nav-btn" onclick="changeCalendarMonth(1)" title="เดือนถัดไป">›</button>
+            <button type="button" class="cal-nav-btn" onclick="changeCalendarYear(1)" title="ปีถัดไป">»</button>
+          </div>
+        </div>
+
+        <div class="cal-weekdays">
+          <div class="cal-wd sun">อา</div>
+          <div class="cal-wd">จ</div>
+          <div class="cal-wd">อ</div>
+          <div class="cal-wd">พ</div>
+          <div class="cal-wd">พฤ</div>
+          <div class="cal-wd">ศ</div>
+          <div class="cal-wd sat">ส</div>
+        </div>
+
+        <div id="daysGrid" class="calendar-grid"></div>
+
+        <div class="legend-row" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hairline);">
+          <div class="legend-item"><span class="legend-swatch" style="background: rgba(16, 185, 129, 0.5);"></span>ผ่านเกณฑ์ (≥80%)</div>
+          <div class="legend-item"><span class="legend-swatch" style="background: rgba(139, 92, 246, 0.45);"></span>ทำไปบางส่วน</div>
+          <div class="legend-item"><span class="legend-swatch" style="border: 1.5px solid #a855f7;"></span>วันนี้</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- มุมมองที่ 3: เพื่อน & โปรไฟล์ -->
+    <section id="viewFriends" class="view-section">
       <div class="glass-panel my-profile-card">
         <div class="profile-top-row">
           <div class="profile-identity">
-            <div class="profile-avatar-box" id="myProfileAvatar"></div>
+            <div id="myProfileAvatar" class="profile-avatar-box"></div>
             <div>
               <div class="profile-name-row">
-                <span class="profile-name" id="myProfileName">นักรบนิรนาม</span>
-                <span class="sync-badge" id="cloudSyncStatus">● ออนไลน์</span>
+                <span id="myProfileName" class="profile-name">นักรบ</span>
+                <span id="cloudSyncStatus" class="sync-badge">● กำลังเชื่อมต่อ</span>
               </div>
               <div class="profile-code-row">
-                <span class="mono profile-code-tag" id="myFriendCode">#MK-0000</span>
-                <button class="copy-code-btn" onclick="MonkFriends.copyMyCode()">คัดลอกรหัส</button>
+                <span id="myFriendCode" class="profile-code-tag mono">#MK-0000</span>
+                <button type="button" class="copy-code-btn" onclick="MonkFriends.copyMyCode()">คัดลอกรหัส</button>
               </div>
             </div>
           </div>
-          <button class="f-btn" onclick="MonkFriends.openProfileModal()">✏️ โปรไฟล์</button>
+          <button type="button" class="f-btn" onclick="MonkFriends.openProfileModal()">✏️ โปรไฟล์</button>
         </div>
         <div class="privacy-note">
-          🔒 เพื่อนจะเห็นเฉพาะ <strong>ชื่อ โปรไฟล์ สีไฟ และจำนวนวันสตรีค</strong> เท่านั้น (ไม่เห็นภารกิจย่อยของคุณ)
+          🔒 แชร์เฉพาะรูปโปรไฟล์ ชื่อเล่น และจำนวนวันไฟสตรีค (ไม่เปิดเผยรายการภารกิจและบันทึกส่วนตัว)
         </div>
       </div>
 
       <div class="glass-panel">
         <div class="panel-label">
           <span>➕ เพิ่มเพื่อนด้วยรหัส</span>
-          <span style="font-size:11px; color:var(--text-secondary);">กรอกรหัสของเพื่อน</span>
+          <span style="font-size: 11px; color: var(--text-secondary);">ส่งคำขอรอเพื่อนกดรับ</span>
         </div>
         <div class="add-friend-row">
-          <input type="text" class="form-input mono" id="friendCodeInput" placeholder="เช่น MK-4829" maxlength="10" style="text-transform:uppercase;" />
-          <button class="f-btn primary" onclick="MonkFriends.addFriendFromInput()">เพิ่มเพื่อน</button>
+          <input type="text" id="friendCodeInput" class="form-input mono" placeholder="กรอกรหัสเพื่อน เช่น MK-4829" maxlength="10" onkeydown="if(event.key==='Enter') MonkFriends.addFriendFromInput()" />
+          <button type="button" class="f-btn primary" onclick="MonkFriends.addFriendFromInput()">ส่งคำขอ</button>
         </div>
       </div>
 
       <div class="tasks-toolbar">
         <div class="tasks-toolbar-title">
-          <span>🔥 ไฟสตรีคของเพื่อน</span>
-          <span class="cat-pill mono" id="friendsCountPill">0 คน</span>
+          <span>🔥 รายชื่อเพื่อน</span>
+          <span id="friendsCountPill" class="cat-pill mono">0 คน</span>
         </div>
-        <button class="f-btn" onclick="MonkFriends.refreshFriends()">🔄 รีเฟรช</button>
+        <button type="button" class="f-btn" onclick="MonkFriends.refreshFriends()">🔄 รีเฟรช</button>
       </div>
 
       <div id="friendsListContainer"></div>
-    </div>
+    </section>
 
-    <!-- แท็บ 3: ปฏิทิน -->
-    <div class="view-section" id="viewMatrix">
+    <!-- มุมมองที่ 4: สำรองข้อมูล -->
+    <section id="viewBackup" class="view-section">
       <div class="glass-panel">
-        <div class="cal-header">
-          <div class="cal-nav-group">
-            <button class="cal-nav-btn" onclick="changeCalendarYear(-1)">«</button>
-            <button class="cal-nav-btn" onclick="changeCalendarMonth(-1)">‹</button>
-          </div>
-          <div class="cal-title-wrap">
-            <div class="cal-month-title" id="calMonthTitle">ธันวาคม 2569</div>
-            <div class="cal-month-sub" id="calMonthSummary">ผ่านเกณฑ์เดือนนี้ 0 วัน</div>
-          </div>
-          <div class="cal-nav-group">
-            <button class="cal-nav-btn" onclick="changeCalendarMonth(1)">›</button>
-            <button class="cal-nav-btn" onclick="changeCalendarYear(1)">»</button>
-          </div>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
-          <div class="legend-row">
-            <span class="legend-item"><span class="legend-swatch" style="background:var(--emerald);"></span>ผ่านเกณฑ์ (≥80%)</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:var(--violet);"></span>ทำบางส่วน</span>
-            <span class="legend-item"><span class="legend-swatch" style="border:1.5px solid var(--purple);"></span>วันนี้</span>
-          </div>
-          <button class="f-btn" onclick="jumpCalendarToCurrentMonth()">กลับเดือนนี้</button>
-        </div>
-
-        <div class="cal-weekdays">
-          <div class="cal-wd sun">อา.</div>
-          <div class="cal-wd">จ.</div>
-          <div class="cal-wd">อ.</div>
-          <div class="cal-wd">พ.</div>
-          <div class="cal-wd">พฤ.</div>
-          <div class="cal-wd">ศ.</div>
-          <div class="cal-wd sat">ส.</div>
-        </div>
-        <div class="calendar-grid" id="daysGrid"></div>
-      </div>
-    </div>
-
-    <!-- แท็บ 4: ตั้งค่า -->
-    <div class="view-section" id="viewTools">
-      <div class="glass-panel">
-        <div style="margin-bottom:12px;">
-          <strong style="font-size:15px; color:#fff;">จัดการระบบ & สำรองข้อมูล</strong>
-          <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">สร้าง แก้ไข ลบรายการภารกิจ หรือสำรองไฟล์ความคืบหน้าเก็บไว้</div>
+        <div class="panel-label">
+          <span>⚙️ จัดการข้อมูลและสำรองไฟล์</span>
         </div>
         <div class="action-list">
-          <button class="action-card" onclick="MonkFriends.openProfileModal()">
+          <button type="button" class="action-card" onclick="openEditModal()">
             <div>
-              <div class="action-title">👤 ตั้งค่าโปรไฟล์ & รหัสเพื่อน</div>
-              <div class="action-sub">เปลี่ยนชื่อเล่นและไอคอนที่แสดงให้เพื่อนเห็น</div>
+              <div class="action-title">✏️ แก้ไขรายการภารกิจทั้งหมด</div>
+              <div class="action-sub">เปลี่ยนชื่อ หมวดหมู่ สติ๊กเกอร์ หรือลบรายการภารกิจ</div>
             </div>
-            <span style="color:var(--text-secondary);">›</span>
+            <span>›</span>
           </button>
-          <button class="action-card" onclick="openAddModal()">
+          <button type="button" class="action-card" onclick="exportBackup()">
             <div>
-              <div class="action-title">➕ เพิ่มภารกิจใหม่</div>
-              <div class="action-sub">เลือกสติ๊กเกอร์ และตั้งค่าทำทุกวันหรือเฉพาะวันที่เลือก</div>
+              <div class="action-title">📤 ส่งออกไฟล์สำรองข้อมูล (.json)</div>
+              <div class="action-sub">ดาวน์โหลดประวัติการเช็กชื่อและบันทึกเก็บไว้ในเครื่อง</div>
             </div>
-            <span style="color:var(--text-secondary);">›</span>
+            <span>›</span>
           </button>
-          <button class="action-card" onclick="openEditModal()">
+          <button type="button" class="action-card" onclick="importBackup()">
             <div>
-              <div class="action-title">✏️ แก้ไข / ลบรายการภารกิจ</div>
-              <div class="action-sub">เปลี่ยนสติ๊กเกอร์ ปรับข้อความ หรือลบรายการของวันที่เลือก</div>
+              <div class="action-title">📥 นำเข้าไฟล์สำรองข้อมูล (.json)</div>
+              <div class="action-sub">กู้คืนข้อมูลภารกิจและสตรีคจากไฟล์สำรองเดิม</div>
             </div>
-            <span style="color:var(--text-secondary);">›</span>
-          </button>
-          <button class="action-card" onclick="exportBackup()">
-            <div>
-              <div class="action-title">💾 สำรองข้อมูล (Export JSON)</div>
-              <div class="action-sub">ดาวน์โหลดไฟล์เก็บสถิติและบันทึกทั้งหมดลงเครื่อง</div>
-            </div>
-            <span style="color:var(--text-secondary);">›</span>
-          </button>
-          <button class="action-card" onclick="importBackup()">
-            <div>
-              <div class="action-title">📂 กู้คืนข้อมูล (Import JSON)</div>
-              <div class="action-sub">นำเข้าไฟล์สำรองที่เคยบันทึกไว้กลับเข้าสู่ระบบ</div>
-            </div>
-            <span style="color:var(--text-secondary);">›</span>
+            <span>›</span>
           </button>
         </div>
       </div>
-    </div>
+    </section>
   </div>
 
+  <!-- แถบนำทางด้านล่าง -->
   <nav class="bottom-dock">
-    <button class="dock-btn active" id="dockToday" onclick="switchTab('Today')">✓ ภารกิจ</button>
-    <button class="dock-btn" id="dockFriends" onclick="switchTab('Friends')">👥 เพื่อน</button>
-    <button class="dock-btn" id="dockMatrix" onclick="switchTab('Matrix')">📅 ปฏิทิน</button>
-    <button class="dock-btn" id="dockTools" onclick="switchTab('Tools')">⚙ ตั้งค่า</button>
+    <button type="button" id="dockToday" class="dock-btn active" onclick="switchTab('Today')">⚡ ภารกิจ</button>
+    <button type="button" id="dockMatrix" class="dock-btn" onclick="switchTab('Matrix')">📅 ปฏิทิน</button>
+    <button type="button" id="dockFriends" class="dock-btn" onclick="switchTab('Friends')">👥 เพื่อน</button>
+    <button type="button" id="dockBackup" class="dock-btn" onclick="switchTab('Backup')">⚙️ ข้อมูล</button>
   </nav>
 
-  <!-- หน้าต่างแก้ไขโปรไฟล์ -->
-  <div class="modal-backdrop" id="profileModal">
-    <div class="modal-box">
-      <h3>👤 โปรไฟล์ของฉัน</h3>
-      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">ข้อมูลนี้จะแสดงให้เพื่อนเห็นคู่กับเปลวไฟสตรีคของคุณ</p>
-
-      <div class="form-field">
-        <label class="form-label">เลือกไอคอนโปรไฟล์</label>
-        <div class="sticker-picker-row" id="profileAvatarPicker"></div>
-      </div>
-
-      <div class="form-field">
-        <label class="form-label" for="profileNicknameInput">ชื่อเล่นที่แสดงให้เพื่อนเห็น</label>
-        <input class="form-input" type="text" id="profileNicknameInput" maxlength="24" placeholder="พิมพ์ชื่อเล่นของคุณ..." />
-      </div>
-
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
-        <button class="f-btn" onclick="MonkFriends.closeProfileModal()">ยกเลิก</button>
-        <button class="f-btn primary" onclick="MonkFriends.saveProfileModal()">บันทึกโปรไฟล์</button>
-      </div>
-    </div>
-  </div>
-
   <!-- หน้าต่างเพิ่มภารกิจ -->
-  <div class="modal-backdrop" id="addModal">
+  <div id="addModal" class="modal-backdrop" onclick="if(event.target===this) closeAddModal()">
     <div class="modal-box">
-      <h3>➕ เพิ่มภารกิจ</h3>
-      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;" id="addModalSubtext">เลือกว่าจะให้ทำต่อเนื่องทุกวัน หรือทำเฉพาะวันที่เลือก</p>
+      <h3>+ เพิ่มภารกิจใหม่</h3>
+      <p id="addModalSubtext" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;"></p>
 
       <div class="form-field">
-        <label class="form-label">ความถี่ของภารกิจ</label>
+        <label class="form-label">ชื่อภารกิจ / เป้าหมาย</label>
+        <input type="text" id="newTaskLabel" class="form-input" placeholder="เช่น อ่านหนังสือ 30 นาที, วิ่ง 5 กม." />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">รูปแบบการทำ</label>
         <div class="mode-switch-row">
-          <button type="button" class="mode-option-btn selected" id="modeDailyBtn" onclick="selectTaskMode('daily')">🔁 ทำทุกวัน</button>
-          <button type="button" class="mode-option-btn" id="modeOnceBtn" onclick="selectTaskMode('once')">📌 ทำแค่วันนี้</button>
+          <button type="button" id="modeDailyBtn" class="mode-option-btn selected" onclick="selectTaskMode('daily')">🔁 ทำทุกวัน</button>
+          <button type="button" id="modeOnceBtn" class="mode-option-btn" onclick="selectTaskMode('once')">📌 เฉพาะวันนี้</button>
         </div>
-      </div>
-
-      <div class="form-field">
-        <label class="form-label">เลือกสติ๊กเกอร์ประจำภารกิจ</label>
-        <div class="sticker-picker-row" id="addStickerPicker"></div>
-      </div>
-
-      <div class="form-field">
-        <label class="form-label" for="newTaskLabel">ชื่อภารกิจ / เป้าหมาย *</label>
-        <input class="form-input" type="text" id="newTaskLabel" placeholder="เช่น ตื่น 6 โมงเช้า, ส่งงานวิชา..., กระโดดเชือก" />
       </div>
 
       <div class="form-field">
         <label class="form-label">หมวดหมู่</label>
-        <div class="cat-chips-wrap" id="catPresetChips">
-          <button type="button" class="cat-preset-chip selected" onclick="selectPresetCat('ช่วงเช้า', this)">🌅 ช่วงเช้า</button>
-          <button type="button" class="cat-preset-chip" onclick="selectPresetCat('เป้าหมายประจำวัน', this)">🎯 เป้าหมายประจำวัน</button>
-          <button type="button" class="cat-preset-chip" onclick="selectPresetCat('สุขภาพ & ออกกำลังกาย', this)">💪 สุขภาพ & ออกกำลังกาย</button>
-          <button type="button" class="cat-preset-chip" onclick="selectPresetCat('ช่วงค่ำ & การพักผ่อน', this)">🌙 ช่วงค่ำ & การพักผ่อน</button>
+        <div id="catPresetChips" class="cat-chips-wrap">
+          <button type="button" class="cat-preset-chip selected" onclick="selectPresetCat('เป้าหมายประจำวัน', this)">🎯 เป้าหมายประจำวัน</button>
+          <button type="button" class="cat-preset-chip" onclick="selectPresetCat('ช่วงเช้า & ร่างกาย', this)">🌅 ช่วงเช้า</button>
+          <button type="button" class="cat-preset-chip" onclick="selectPresetCat('สุขภาพ & ออกกำลัง', this)">💪 สุขภาพ</button>
+          <button type="button" class="cat-preset-chip" onclick="selectPresetCat('ช่วงค่ำ & พักผ่อน', this)">🌙 ช่วงค่ำ</button>
         </div>
-        <input class="form-input" type="text" id="newTaskCat" value="ช่วงเช้า" placeholder="หรือพิมพ์ชื่อหมวดหมู่เอง..." />
+        <input type="text" id="newTaskCat" class="form-input" value="เป้าหมายประจำวัน" />
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="newTaskSub">รายละเอียดเพิ่มเติม (ไม่บังคับ)</label>
-        <input class="form-input" type="text" id="newTaskSub" placeholder="เช่น ทำทันทีหลังตื่นนอน หรือทำให้ครบ 30 นาที" />
+        <label class="form-label">เลือกสติ๊กเกอร์ประจำข้อ</label>
+        <div id="addStickerPicker" class="sticker-picker-row"></div>
       </div>
 
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
-        <button class="f-btn" onclick="closeAddModal()">ยกเลิก</button>
-        <button class="f-btn primary" onclick="confirmAddTask()">เพิ่มภารกิจ</button>
+      <div class="form-field">
+        <label class="form-label">รายละเอียดเพิ่มเติม (ไม่บังคับ)</label>
+        <input type="text" id="newTaskSub" class="form-input" placeholder="เช่น โฟกัสห้ามจับมือถือระหว่างทำ" />
+      </div>
+
+      <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;">
+        <button type="button" class="f-btn" onclick="closeAddModal()">ยกเลิก</button>
+        <button type="button" class="f-btn primary" onclick="confirmAddTask()">บันทึกภารกิจ</button>
       </div>
     </div>
   </div>
 
   <!-- หน้าต่างแก้ไขภารกิจ -->
-  <div class="modal-backdrop" id="editModal">
+  <div id="editModal" class="modal-backdrop" onclick="if(event.target===this) closeEditModal()">
     <div class="modal-box">
-      <h3>✏️ จัดการภารกิจของวันที่เลือก</h3>
-      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">แตะที่สติ๊กเกอร์ด้านหน้าเพื่อเปลี่ยนไอคอน หรือแก้ไขข้อความด้านล่าง</p>
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <h3>✏️ แก้ไขรายการภารกิจ</h3>
+        <button type="button" class="f-btn" onclick="addTaskRowInEdit()">+ เพิ่มแถว</button>
+      </div>
       <div id="editTasksList"></div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap;">
-        <button class="f-btn" onclick="addTaskRowInEdit()">+ เพิ่มข้อ</button>
-        <button class="f-btn" onclick="closeEditModal()">ยกเลิก</button>
-        <button class="f-btn primary" onclick="saveEditedTasks()">บันทึกทั้งหมด</button>
+      <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px;">
+        <button type="button" class="f-btn" onclick="closeEditModal()">ยกเลิก</button>
+        <button type="button" class="f-btn primary" onclick="saveEditedTasks()">บันทึกการแก้ไข</button>
       </div>
     </div>
   </div>
 
-  <!-- Firebase SDK -->
+  <!-- หน้าต่างแก้ไขโปรไฟล์ (รองรับรูปถ่ายและสติ๊กเกอร์) -->
+  <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this) MonkFriends.closeProfileModal()">
+    <div class="modal-box">
+      <h3>👤 ตั้งค่าโปรไฟล์ของคุณ</h3>
+      <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">เพื่อนจะเห็นรูปโปรไฟล์และชื่อเล่นนี้ในรายการเพื่อน</p>
+
+      <div class="form-field">
+        <label class="form-label">รูปโปรไฟล์ (ใช้รูปถ่ายหรือภาพในเครื่อง)</label>
+        <div class="photo-upload-box">
+          <div id="profilePhotoPreview" class="photo-preview-circle"></div>
+          <div class="photo-upload-controls">
+            <input type="file" id="profilePhotoInput" accept="image/*" style="display: none;" onchange="MonkFriends.handlePhotoSelected(this)" />
+            <button type="button" class="f-btn primary" onclick="document.getElementById('profilePhotoInput').click()">📷 เลือกรูป / ถ่ายรูป</button>
+            <button type="button" id="removePhotoBtn" class="f-btn" onclick="MonkFriends.clearDraftPhoto()" style="display: none;">ลบรูป (ใช้สติ๊กเกอร์)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">ชื่อเล่นที่แสดงให้เพื่อนเห็น</label>
+        <input type="text" id="profileNicknameInput" class="form-input" maxlength="24" placeholder="ตั้งชื่อเล่นของคุณ..." />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">หรือเลือกไอคอนสติ๊กเกอร์สำรอง</label>
+        <div id="profileAvatarPicker" class="sticker-picker-row"></div>
+      </div>
+
+      <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;">
+        <button type="button" class="f-btn" onclick="MonkFriends.closeProfileModal()">ยกเลิก</button>
+        <button type="button" class="f-btn primary" onclick="MonkFriends.saveProfileModal()">บันทึกโปรไฟล์</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-  <!-- ไฟล์ระบบที่แยกส่วนการทำงาน -->
-  <script src="js/firebase-config.js?v=3"></script>
-  <script src="js/friends.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/firebase-config.js?v=4"></script>
+  <script src="js/friends.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>
