@@ -515,9 +515,15 @@
     style.textContent =
       ".rp-hide-on-subtab { display: none !important; }" +
       ".rp-inline-svg-ico { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-right: 3px; line-height: 1; }" +
-      "#myPlayerCardMount { display: block !important; width: 100%; }" +
+      "#myPlayerCardMount { width: 100%; }" +
 
-      /* สไตล์หน้าการตั้งค่าแบบ Facebook (ชิดซ้าย ไม่มีกรอบการ์ด) */
+      /* ปุ่มตั้งค่าข้อมูลผู้เล่นแยกไว้บนหัวหน้าโปรไฟล์ */
+      ".rp-profile-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding: 2px 2px; }" +
+      ".rp-profile-sec-title { font-size: 14.5px; font-weight: 800; color: #f8fafc; display: inline-flex; align-items: center; gap: 7px; }" +
+      ".rp-profile-edit-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; font-size: 12.5px; font-weight: 800; padding: 7px 12px; border-radius: 10px; cursor: pointer; }" +
+      ".rp-profile-edit-chip:active { transform: scale(0.98); }" +
+
+      /* สไตล์หน้าการตั้งค่าแบบ Facebook */
       ".rp-fb-settings-wrap { padding: 4px 2px 24px; text-align: left; }" +
       ".rp-fb-cat-title { font-size: 16px; font-weight: 800; color: #f8fafc; margin: 10px 0 4px; padding: 0 4px; }" +
       ".rp-fb-cat-sub { font-size: 12.5px; color: #94a3b8; margin: 0 0 12px; padding: 0 4px; line-height: 1.4; }" +
@@ -545,7 +551,7 @@
       ".rp-wp-slider-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #cbd5e1; }" +
       ".rp-wp-slider-row input[type='range'] { flex: 1; accent-color: #22d3ee; }" +
 
-      /* เลเยอร์พื้นหลังวอลเปเปอร์เต็มจอ + โหมดกระจกโปร่งแสง (App Icon / Widget Style) */
+      /* เลเยอร์พื้นหลังวอลเปเปอร์เต็มจอ + โหมดกระจกโปร่งแสง */
       "#monkWallpaperBgLayer { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-position: center center; background-size: cover; background-repeat: no-repeat; display: none; }" +
       "#monkWallpaperDimLayer { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: rgba(6, 10, 22, 0.48); display: none; }" +
       "body.has-monk-wallpaper { background: #060a16 !important; }" +
@@ -791,8 +797,11 @@
     const dockData = document.getElementById("dockData");
     if (dockData && dockData.classList.contains("active")) return "settings";
 
-    const friendsList = document.getElementById("friendsListContainer");
-    if (friendsList && friendsList.offsetParent !== null) return "profile";
+    const dockTasks = document.getElementById("dockTasks");
+    if (dockTasks && dockTasks.classList.contains("active")) return "tasks";
+
+    const dockCalendar = document.getElementById("dockCalendar");
+    if (dockCalendar && dockCalendar.classList.contains("active")) return "calendar";
 
     return activeSubTab;
   }
@@ -1055,23 +1064,56 @@
     });
   }
 
+  function setProfileBlocksVisibility(show) {
+    const mount = document.getElementById("myPlayerCardMount");
+    if (mount) {
+      mount.style.display = show ? "block" : "none";
+      mount.style.visibility = show ? "visible" : "hidden";
+    }
+    const friendsList = document.getElementById("friendsListContainer");
+    if (friendsList) {
+      friendsList.style.display = show ? "" : "none";
+    }
+    const friendInp = document.getElementById("friendCodeInput");
+    if (friendInp) {
+      const addCard = friendInp.closest(".card, .glass-card, .section-card, section, div");
+      if (addCard && addCard.parentElement && !addCard.contains(mount)) {
+        addCard.style.display = show ? "" : "none";
+      }
+    }
+  }
+
+  function setSettingsBlocksVisibility(show) {
+    const dataBox = findDataTabContainer();
+    if (dataBox) {
+      dataBox.style.display = show ? "" : "none";
+      const fbWrap = dataBox.querySelector(".rp-fb-settings-wrap");
+      if (fbWrap) fbWrap.style.display = show ? "block" : "none";
+    }
+  }
+
   function syncSubTabLayout() {
     try {
       injectPlayerCardStyles();
       const subTab = detectCurrentSubTab();
+      activeSubTab = subTab;
       syncTopBrandHeader(subTab);
+      clearHiddenDashboardSections();
 
       if (subTab === "profile") {
-        clearHiddenDashboardSections();
+        setSettingsBlocksVisibility(false);
+        setProfileBlocksVisibility(true);
         const mount = ensurePlayerCardMount();
         hideTopSummaryAboveTarget(mount);
       } else if (subTab === "settings") {
-        clearHiddenDashboardSections();
+        setProfileBlocksVisibility(false);
+        setSettingsBlocksVisibility(true);
         const dataBox = findDataTabContainer();
         renderFacebookSettingsUI();
         hideTopSummaryAboveTarget(dataBox);
       } else {
-        clearHiddenDashboardSections();
+        setProfileBlocksVisibility(false);
+        setSettingsBlocksVisibility(false);
       }
     } catch (e) {
       console.warn("syncSubTabLayout warning:", e);
@@ -1108,7 +1150,7 @@
       true
     );
 
-    ["dockFriends", "dockData"].forEach(function (dockId) {
+    ["dockFriends", "dockData", "dockTasks", "dockCalendar"].forEach(function (dockId) {
       const el = document.getElementById(dockId);
       if (el && typeof MutationObserver !== "undefined") {
         const obs = new MutationObserver(function () {
@@ -1145,11 +1187,6 @@
       }
     }
 
-    if (mount) {
-      mount.style.display = "block";
-      mount.style.visibility = "visible";
-      mount.style.opacity = "1";
-    }
     return mount;
   }
 
@@ -1349,7 +1386,7 @@
       : '';
 
     const topRightActionBtn = isSelf
-      ? '<button type="button" class="rp-gear-btn" onclick="MonkFriends.openProfileModal()" title="ตั้งค่าโปรไฟล์">' + getUiIcon("gear", 16, "#cbd5e1") + '</button>'
+      ? '<button type="button" class="rp-gear-btn" onclick="MonkFriends.openProfileModal()" title="ตั้งค่าข้อมูลส่วนตัว">' + getUiIcon("gear", 16, "#cbd5e1") + '</button>'
       : '<button type="button" class="rp-gear-btn" onclick="MonkFriends.closeFriendDetail()" title="ปิด">' + getUiIcon("close", 16, "#cbd5e1") + '</button>';
 
     const bigFlameBoxHtml =
@@ -1367,7 +1404,18 @@
       : '<button type="button" class="rp-action-btn" onclick="MonkFriends.closeFriendDetail()">ปิดหน้าต่าง</button>' +
         '<button type="button" class="rp-action-btn gold" onclick="MonkFriends.copySpecificCode(\'' + code + '\')">' + getUiIcon("copy", 15, "#fde047") + '<span>คัดลอกรหัสเพื่อน</span></button>';
 
+    const headerBarHtml = isSelf
+      ? '<div class="rp-profile-header-bar">' +
+          '<span class="rp-profile-sec-title">' + getUiIcon("users", 16, "#38bdf8") + '<span>โปรไฟล์และข้อมูลผู้เล่น</span></span>' +
+          '<button type="button" class="rp-profile-edit-chip" onclick="MonkFriends.openProfileModal()">' +
+            getUiIcon("gear", 14, "#bae6fd") +
+            '<span>ตั้งค่าข้อมูลส่วนตัว</span>' +
+          '</button>' +
+        '</div>'
+      : '';
+
     return (
+      headerBarHtml +
       '<div class="rp-card">' +
         '<div class="rp-topbar">' +
           '<div class="rp-top-title"><span>ข้อมูลผู้เล่น</span>' + topRightStatus + '</div>' +
@@ -1542,7 +1590,7 @@
       if (mount.parentElement) {
         replaceEmojisInElement(mount.parentElement);
       }
-      syncSubTabLayout();
+      setProfileBlocksVisibility(detectCurrentSubTab() === "profile");
     } catch (err) {
       console.error("Render player card error:", err);
     }
@@ -2330,6 +2378,7 @@
     setupGlobalEmojiObserver();
     setupTabSwitchListeners();
     renderMyProfileUI();
+    syncSubTabLayout();
     subscribeIncomingRequests();
     subscribeOutgoingRequests();
     subscribeFriends();
