@@ -1,8 +1,9 @@
-// ระบบการ์ดข้อมูลผู้เล่น (Player Card) + แอดเพื่อน + ซ่อนส่วนหัวแดชบอร์ดเฉพาะหน้าโปรไฟล์ + ระบบไอคอนและสติ๊กเกอร์เวกเตอร์
+// ระบบการ์ดข้อมูลผู้เล่น (Player Card) + แอดเพื่อน + หน้าการตั้งค่าแบบ Facebook + วอลเปเปอร์พื้นหลังทุกหน้า
 (function () {
   const PROFILE_KEY = "monk_mode_profile_v1";
   const FRIENDS_LIST_KEY = "monk_mode_friends_list_v1";
   const SENT_REQ_KEY = "monk_mode_sent_requests_v1";
+  const WALLPAPER_KEY = "monk_mode_wallpaper_v1";
 
   const PRESET_TAGS = [
     "ตื่นเช้า",
@@ -30,6 +31,7 @@
   let profile = loadProfile();
   let friendCodes = loadCodeArray(FRIENDS_LIST_KEY);
   let sentCodes = loadCodeArray(SENT_REQ_KEY);
+  let wallpaperState = loadWallpaperState();
 
   let friendsCache = {};
   let incomingRequests = [];
@@ -46,7 +48,8 @@
   let draftShowcase = Array.isArray(profile.showcase) ? profile.showcase.slice(0, 3) : ["bolt", "dumbbell", "trophy"];
   let draftTags = Array.isArray(profile.tags) ? profile.tags.slice(0, 3) : [];
   let flameSvgUid = 0;
-  let profileTabForced = false;
+  let activeSubTab = "tasks";
+  let wallpaperPanelOpen = false;
 
   let lastFlamePayload = {
     streak: 0,
@@ -89,12 +92,16 @@
         return '<svg ' + base + '><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
       case "download":
         return '<svg ' + base + '><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+      case "image":
+        return '<svg ' + base + '><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
       case "gear":
         return '<svg ' + base + '><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.15.17.03.35.05.53.05H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
       case "shield":
         return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" style="display:inline-block;vertical-align:-3px;flex-shrink:0;"><path d="M12 2.5L4.5 5.8v5.6c0 5.1 3.2 9.8 7.5 11.1 4.3-1.3 7.5-6 7.5-11.1V5.8L12 2.5Z" fill="#fde047" fill-opacity="0.22" stroke="#fde047" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 12.2l1.8 1.8 3.6-3.8" stroke="#ecfdf5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       case "chevronRight":
         return '<svg ' + base + '><path d="m9 6 6 6-6 6"/></svg>';
+      case "chevronDown":
+        return '<svg ' + base + '><path d="m6 9 6 6 6-6"/></svg>';
       case "users":
         return '<svg ' + base + '><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
       case "userPlus":
@@ -506,9 +513,47 @@
     const style = document.createElement("style");
     style.id = "monk-player-card-style";
     style.textContent =
-      ".rp-hide-on-profile { display: none !important; }" +
+      ".rp-hide-on-subtab { display: none !important; }" +
       ".rp-inline-svg-ico { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-right: 3px; line-height: 1; }" +
       "#myPlayerCardMount { display: block !important; width: 100%; }" +
+
+      /* สไตล์หน้าการตั้งค่าแบบ Facebook (ชิดซ้าย ไม่มีกรอบการ์ด) */
+      ".rp-fb-settings-wrap { padding: 4px 2px 24px; text-align: left; }" +
+      ".rp-fb-cat-title { font-size: 16px; font-weight: 800; color: #f8fafc; margin: 10px 0 4px; padding: 0 4px; }" +
+      ".rp-fb-cat-sub { font-size: 12.5px; color: #94a3b8; margin: 0 0 12px; padding: 0 4px; line-height: 1.4; }" +
+      ".rp-fb-list { display: flex; flex-direction: column; gap: 2px; }" +
+      ".rp-fb-row { width: 100%; background: transparent !important; border: none !important; box-shadow: none !important; border-radius: 12px; padding: 13px 6px; display: flex; align-items: center; justify-content: space-between; gap: 14px; color: #f1f5f9; text-align: left; cursor: pointer; transition: background 0.15s ease; }" +
+      ".rp-fb-row:active { background: rgba(255, 255, 255, 0.08) !important; }" +
+      ".rp-fb-row-left { display: flex; align-items: center; gap: 15px; min-width: 0; flex: 1; }" +
+      ".rp-fb-ico { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; color: #e2e8f0; flex-shrink: 0; }" +
+      ".rp-fb-label { font-size: 15.5px; font-weight: 600; color: #f1f5f9; letter-spacing: 0.01em; }" +
+      ".rp-fb-divider { height: 1px; background: rgba(148, 163, 184, 0.14); margin: 14px 4px; }" +
+
+      /* สวิตช์เปิด-ปิดวอลเปเปอร์และแผงเลือกรูป */
+      ".rp-wp-switch { position: relative; width: 46px; height: 26px; border-radius: 999px; background: rgba(148, 163, 184, 0.28); border: 1px solid rgba(255, 255, 255, 0.16); transition: background 0.2s ease; flex-shrink: 0; cursor: pointer; padding: 0; }" +
+      ".rp-wp-switch.on { background: #22d3ee; border-color: #67e8f9; }" +
+      ".rp-wp-knob { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.4); transition: transform 0.2s ease; }" +
+      ".rp-wp-switch.on .rp-wp-knob { transform: translateX(20px); }" +
+      ".rp-wp-drawer { padding: 8px 6px 14px 47px; display: flex; flex-direction: column; gap: 12px; }" +
+      ".rp-wp-preview-row { display: flex; align-items: center; gap: 12px; }" +
+      ".rp-wp-thumb { width: 54px; height: 84px; border-radius: 10px; background: rgba(15, 23, 42, 0.85); border: 1.5px solid rgba(148, 163, 184, 0.35); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #64748b; font-size: 11px; }" +
+      ".rp-wp-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }" +
+      ".rp-wp-controls { display: flex; flex-direction: column; gap: 8px; flex: 1; }" +
+      ".rp-wp-btn-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }" +
+      ".rp-wp-pick-btn { display: inline-flex; align-items: center; gap: 6px; background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.55); color: #e0f2fe; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 9px; cursor: pointer; }" +
+      ".rp-wp-del-btn { display: inline-flex; align-items: center; gap: 5px; background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.45); color: #fda4af; font-size: 12.5px; font-weight: 700; padding: 7px 10px; border-radius: 9px; cursor: pointer; }" +
+      ".rp-wp-slider-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #cbd5e1; }" +
+      ".rp-wp-slider-row input[type='range'] { flex: 1; accent-color: #22d3ee; }" +
+
+      /* เลเยอร์พื้นหลังวอลเปเปอร์เต็มจอ + โหมดกระจกโปร่งแสง (App Icon / Widget Style) */
+      "#monkWallpaperBgLayer { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-position: center center; background-size: cover; background-repeat: no-repeat; display: none; }" +
+      "#monkWallpaperDimLayer { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: rgba(6, 10, 22, 0.48); display: none; }" +
+      "body.has-monk-wallpaper { background: #060a16 !important; }" +
+      "body.has-monk-wallpaper > *:not(#monkWallpaperBgLayer):not(#monkWallpaperDimLayer) { position: relative; z-index: 1; }" +
+      "body.has-monk-wallpaper .card, body.has-monk-wallpaper .glass-card, body.has-monk-wallpaper .task-card, body.has-monk-wallpaper .friend-card, body.has-monk-wallpaper .rp-card, body.has-monk-wallpaper .empty-tasks-card, body.has-monk-wallpaper .req-card { background: rgba(13, 19, 36, 0.56) !important; backdrop-filter: blur(14px) saturate(135%); -webkit-backdrop-filter: blur(14px) saturate(135%); border-color: rgba(255, 255, 255, 0.2) !important; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important; }" +
+      "body.has-monk-wallpaper header, body.has-monk-wallpaper nav, body.has-monk-wallpaper .bottom-dock, body.has-monk-wallpaper .dock-bar { background: rgba(10, 15, 29, 0.62) !important; backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); border-color: rgba(255, 255, 255, 0.16) !important; }" +
+
+      /* สไตล์การ์ดผู้เล่น */
       ".rp-card { background: linear-gradient(180deg, #1b2847 0%, #151e38 48%, #10162b 100%); border: 1.5px solid rgba(125, 162, 224, 0.35); border-radius: 18px; overflow: hidden; box-shadow: 0 18px 42px rgba(4, 7, 18, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14); margin-bottom: 14px; color: #f1f5f9; }" +
       ".rp-topbar { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; background: linear-gradient(90deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 75, 0.75)); border-bottom: 1px solid rgba(148, 163, 184, 0.16); }" +
       ".rp-top-title { font-size: 15px; font-weight: 800; color: #f8fafc; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }" +
@@ -577,19 +622,375 @@
     document.head.appendChild(style);
   }
 
-  function isProfileTabCurrentlyOpen() {
-    const dockBtn = document.getElementById("dockFriends");
-    if (dockBtn && dockBtn.classList.contains("active")) return true;
+  /* =========================================================
+     ระบบวอลเปเปอร์พื้นหลังทุกหน้า (App Icon / Widget Overlay)
+  ========================================================= */
+  function loadWallpaperState() {
+    try {
+      const raw = localStorage.getItem(WALLPAPER_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          return {
+            enabled: !!parsed.enabled,
+            image: typeof parsed.image === "string" ? parsed.image : "",
+            dim: typeof parsed.dim === "number" ? Math.min(0.85, Math.max(0.15, parsed.dim)) : 0.48
+          };
+        }
+      }
+    } catch (e) {}
+    return { enabled: false, image: "", dim: 0.48 };
+  }
+
+  function saveWallpaperState() {
+    try {
+      localStorage.setItem(WALLPAPER_KEY, JSON.stringify(wallpaperState));
+      return true;
+    } catch (e) {
+      if (typeof showStreakToast === "function") {
+        showStreakToast("พื้นที่จัดเก็บเต็ม ลองเลือกรูปที่ขนาดเล็กลงครับ", "#f43f5e");
+      }
+      return false;
+    }
+  }
+
+  function applyWallpaperToDom() {
+    injectPlayerCardStyles();
+    if (!document.body) return;
+
+    let bgLayer = document.getElementById("monkWallpaperBgLayer");
+    if (!bgLayer) {
+      bgLayer = document.createElement("div");
+      bgLayer.id = "monkWallpaperBgLayer";
+      document.body.prepend(bgLayer);
+    }
+
+    let dimLayer = document.getElementById("monkWallpaperDimLayer");
+    if (!dimLayer) {
+      dimLayer = document.createElement("div");
+      dimLayer.id = "monkWallpaperDimLayer";
+      bgLayer.insertAdjacentElement("afterend", dimLayer);
+    }
+
+    const hasValidImg = isValidPhotoDataUrl(wallpaperState.image);
+    if (wallpaperState.enabled && hasValidImg) {
+      bgLayer.style.backgroundImage = 'url("' + wallpaperState.image + '")';
+      bgLayer.style.display = "block";
+      dimLayer.style.background = "rgba(6, 10, 22, " + wallpaperState.dim + ")";
+      dimLayer.style.display = "block";
+      document.body.classList.add("has-monk-wallpaper");
+    } else {
+      bgLayer.style.display = "none";
+      dimLayer.style.display = "none";
+      document.body.classList.remove("has-monk-wallpaper");
+    }
+  }
+
+  function toggleWallpaper(forceVal) {
+    const nextState = typeof forceVal === "boolean" ? forceVal : !wallpaperState.enabled;
+    if (nextState && !isValidPhotoDataUrl(wallpaperState.image)) {
+      wallpaperPanelOpen = true;
+      renderFacebookSettingsUI();
+      if (typeof showStreakToast === "function") {
+        showStreakToast("กรุณากดเลือกรูปภาพวอลเปเปอร์ก่อนครับ", "#38bdf8");
+      }
+      return;
+    }
+    wallpaperState.enabled = nextState;
+    saveWallpaperState();
+    applyWallpaperToDom();
+    renderFacebookSettingsUI();
+    if (typeof showStreakToast === "function") {
+      showStreakToast(nextState ? "เปิดใช้งานวอลเปเปอร์ทุกหน้าแล้ว" : "ปิดวอลเปเปอร์แล้ว (กลับสู่ธีมมืด)", "#22d3ee");
+    }
+  }
+
+  function updateWallpaperDim(val) {
+    const num = parseFloat(val);
+    if (!isNaN(num)) {
+      wallpaperState.dim = Math.min(0.85, Math.max(0.15, num));
+      saveWallpaperState();
+      applyWallpaperToDom();
+    }
+  }
+
+  function handleWallpaperSelected(inputEl) {
+    if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+    const file = inputEl.files[0];
+
+    const isImgMime = file.type && file.type.indexOf("image/") === 0;
+    const isImgExt = /\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name || "");
+    if (!isImgMime && !isImgExt) {
+      if (typeof showStreakToast === "function") showStreakToast("กรุณาเลือกไฟล์รูปภาพเท่านั้น", "#f59e0b");
+      inputEl.value = "";
+      return;
+    }
+
+    if (typeof showStreakToast === "function") showStreakToast("กำลังตั้งค่าวอลเปเปอร์...", "#22d3ee");
+
+    function processWallpaperImg(img, revokeUrl) {
+      try {
+        const maxW = 960;
+        const maxH = 1600;
+        let w = img.width || 720;
+        let h = img.height || 1280;
+        const scale = Math.min(1, maxW / w, maxH / h);
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.76);
+        wallpaperState.image = dataUrl;
+        wallpaperState.enabled = true;
+        wallpaperPanelOpen = true;
+
+        if (saveWallpaperState()) {
+          applyWallpaperToDom();
+          renderFacebookSettingsUI();
+          if (typeof showStreakToast === "function") showStreakToast("ตั้งวอลเปเปอร์พื้นหลังเรียบร้อย!", "#34d399");
+        }
+      } catch (err) {
+        if (typeof showStreakToast === "function") showStreakToast("โหลดรูปไม่สำเร็จ ลองเลือกรูปอื่นครับ", "#f43f5e");
+      } finally {
+        if (revokeUrl) {
+          try { URL.revokeObjectURL(revokeUrl); } catch (e) {}
+        }
+      }
+    }
+
+    if (typeof URL !== "undefined" && URL.createObjectURL) {
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = function () { processWallpaperImg(img, objUrl); };
+      img.onerror = function () {
+        try { URL.revokeObjectURL(objUrl); } catch (e) {}
+        readViaFileReader(file, processWallpaperImg);
+      };
+      img.src = objUrl;
+    } else {
+      readViaFileReader(file, processWallpaperImg);
+    }
+    inputEl.value = "";
+  }
+
+  function removeWallpaper() {
+    wallpaperState.image = "";
+    wallpaperState.enabled = false;
+    saveWallpaperState();
+    applyWallpaperToDom();
+    renderFacebookSettingsUI();
+    if (typeof showStreakToast === "function") showStreakToast("ลบรูปวอลเปเปอร์แล้ว", "#94a3b8");
+  }
+
+  /* =========================================================
+     ระบบจัดการแถบหัวข้อ + หน้าการตั้งค่าแบบ Facebook
+  ========================================================= */
+  function detectCurrentSubTab() {
+    const dockFriends = document.getElementById("dockFriends");
+    if (dockFriends && dockFriends.classList.contains("active")) return "profile";
+
+    const dockData = document.getElementById("dockData");
+    if (dockData && dockData.classList.contains("active")) return "settings";
 
     const friendsList = document.getElementById("friendsListContainer");
-    if (friendsList && friendsList.offsetParent !== null) return true;
+    if (friendsList && friendsList.offsetParent !== null) return "profile";
 
-    return profileTabForced;
+    return activeSubTab;
+  }
+
+  function updateBottomDockLabels() {
+    const dockFriends = document.getElementById("dockFriends");
+    if (dockFriends) {
+      const icon = getUiIcon("users", 16, "currentColor");
+      dockFriends.innerHTML = incomingRequests.length > 0
+        ? icon + ' <span>โปรไฟล์ (' + incomingRequests.length + ')</span>'
+        : icon + ' <span>โปรไฟล์</span>';
+    }
+
+    const dockData = document.getElementById("dockData");
+    if (dockData) {
+      dockData.innerHTML = getUiIcon("gear", 16, "currentColor") + ' <span>การตั้งค่า</span>';
+    }
+  }
+
+  function syncTopBrandHeader(subTab) {
+    const allTopEls = document.querySelectorAll("header, .top-bar, .topbar, .brand-bar, div");
+    for (let i = 0; i < allTopEls.length; i++) {
+      const el = allTopEls[i];
+      if (!el || el.offsetHeight === 0 || el.offsetHeight > 95) continue;
+      const txt = el.textContent || "";
+      if ((/MONK\s*MODE/i.test(txt) || el.dataset.monkBrandBar === "1") && (txt.indexOf("เลือกวัน") !== -1 || el.dataset.monkBrandBar === "1")) {
+        el.dataset.monkBrandBar = "1";
+
+        const badge = el.querySelector(".brand-pill, .logo-badge, span, div");
+        if (badge && !badge.dataset.origHtml) {
+          badge.dataset.origHtml = badge.innerHTML;
+        }
+
+        const rightBtns = el.querySelectorAll("button");
+        if (subTab === "settings") {
+          if (badge) {
+            badge.innerHTML = '<span style="font-size:17px;font-weight:800;color:#f8fafc;letter-spacing:0.01em;">การตั้งค่า</span>';
+          }
+          rightBtns.forEach(function (b) { b.style.display = "none"; });
+        } else {
+          if (badge && badge.dataset.origHtml) {
+            badge.innerHTML = badge.dataset.origHtml;
+          }
+          rightBtns.forEach(function (b) { b.style.display = ""; });
+        }
+        break;
+      }
+    }
+  }
+
+  function findDataTabContainer() {
+    const byId = document.getElementById("dataView") || document.getElementById("tabData") || document.getElementById("dataSection");
+    if (byId) return byId;
+
+    const candidates = document.querySelectorAll("section, div");
+    for (let i = 0; i < candidates.length; i++) {
+      const el = candidates[i];
+      if (el.id === "myPlayerCardMount" || el.closest("#myPlayerCardMount")) continue;
+      const txt = el.textContent || "";
+      if (txt.indexOf("จัดการข้อมูลและสำรองไฟล์") !== -1 && el.offsetHeight > 0 && el.offsetHeight < 750) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function triggerOriginalDataAction(actionKey) {
+    const dataBox = findDataTabContainer();
+    if (dataBox) {
+      const clickables = dataBox.querySelectorAll("button, [onclick], .setting-item, .data-card, a, label");
+      for (let i = 0; i < clickables.length; i++) {
+        const el = clickables[i];
+        if (el.closest(".rp-fb-settings-wrap")) continue;
+        const txt = el.textContent || "";
+        if (actionKey === "manage" && txt.indexOf("แก้ไขรายการภารกิจทั้งหมด") !== -1) {
+          el.click();
+          return;
+        }
+        if (actionKey === "export" && txt.indexOf("ส่งออกไฟล์สำรองข้อมูล") !== -1) {
+          el.click();
+          return;
+        }
+        if (actionKey === "import" && txt.indexOf("นำเข้าไฟล์สำรองข้อมูล") !== -1) {
+          el.click();
+          return;
+        }
+      }
+    }
+
+    if (actionKey === "manage" && typeof window.openManageTasksModal === "function") {
+      window.openManageTasksModal();
+    } else if (actionKey === "export" && typeof window.exportBackupJson === "function") {
+      window.exportBackupJson();
+    } else if (actionKey === "import") {
+      const fileInp = document.querySelector("input[type='file'][accept*='json']");
+      if (fileInp) fileInp.click();
+    }
+  }
+
+  function renderFacebookSettingsUI() {
+    const dataBox = findDataTabContainer();
+    if (!dataBox) return;
+
+    Array.from(dataBox.children).forEach(function (child) {
+      if (!child.classList.contains("rp-fb-settings-wrap")) {
+        child.style.display = "none";
+      }
+    });
+
+    let fbWrap = dataBox.querySelector(".rp-fb-settings-wrap");
+    if (!fbWrap) {
+      fbWrap = document.createElement("div");
+      fbWrap.className = "rp-fb-settings-wrap";
+      dataBox.appendChild(fbWrap);
+    }
+
+    const hasWpImg = isValidPhotoDataUrl(wallpaperState.image);
+    const wpOn = !!(wallpaperState.enabled && hasWpImg);
+
+    fbWrap.innerHTML =
+      '<div class="rp-fb-cat-title">การปรับแต่งหน้าจอ</div>' +
+      '<div class="rp-fb-cat-sub">ตั้งภาพพื้นหลังให้แสดงทุกหน้าเหมือนหน้าจอหลักของโทรศัพท์</div>' +
+      '<div class="rp-fb-list">' +
+        '<div class="rp-fb-row" onclick="MonkFriends.toggleWallpaperPanel()">' +
+          '<div class="rp-fb-row-left">' +
+            '<span class="rp-fb-ico">' + getUiIcon("image", 22, "#e2e8f0") + '</span>' +
+            '<span class="rp-fb-label">วอลเปเปอร์พื้นหลัง</span>' +
+          '</div>' +
+          '<button type="button" class="rp-wp-switch' + (wpOn ? ' on' : '') + '" onclick="event.stopPropagation(); MonkFriends.toggleWallpaper()" title="เปิด/ปิดวอลเปเปอร์">' +
+            '<span class="rp-wp-knob"></span>' +
+          '</button>' +
+        '</div>' +
+        (wallpaperPanelOpen
+          ? '<div class="rp-wp-drawer">' +
+              '<div class="rp-wp-preview-row">' +
+                '<div class="rp-wp-thumb">' +
+                  (hasWpImg ? '<img src="' + wallpaperState.image + '" alt="wallpaper" />' : '<span>ไม่มีรูป</span>') +
+                '</div>' +
+                '<div class="rp-wp-controls">' +
+                  '<div class="rp-wp-btn-group">' +
+                    '<label for="monkWallpaperFileInput" class="rp-wp-pick-btn">' +
+                      getUiIcon("camera", 15, "#e0f2fe") +
+                      '<span>' + (hasWpImg ? 'เปลี่ยนรูปภาพ' : 'เลือกรูปภาพ') + '</span>' +
+                    '</label>' +
+                    '<input type="file" id="monkWallpaperFileInput" accept="image/*" style="position:fixed;left:-9999px;top:-9999px;opacity:0;" onchange="MonkFriends.handleWallpaperSelected(this)" />' +
+                    (hasWpImg
+                      ? '<button type="button" class="rp-wp-del-btn" onclick="MonkFriends.removeWallpaper()">' + getUiIcon("trash", 14, "#fda4af") + '<span>ลบรูป</span></button>'
+                      : '') +
+                  '</div>' +
+                  (hasWpImg
+                    ? '<div class="rp-wp-slider-row">' +
+                        '<span>ความเข้มพื้นหลัง</span>' +
+                        '<input type="range" min="0.15" max="0.85" step="0.05" value="' + wallpaperState.dim + '" oninput="MonkFriends.updateWallpaperDim(this.value)" />' +
+                      '</div>'
+                    : '<div style="font-size:11.5px;color:#94a3b8;">เลือกรูปจากมือถือเพื่อแสดงเป็นพื้นหลังทุกหน้า</div>') +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          : '') +
+      '</div>' +
+
+      '<div class="rp-fb-divider"></div>' +
+
+      '<div class="rp-fb-cat-title">เครื่องมือและแหล่งข้อมูล</div>' +
+      '<div class="rp-fb-cat-sub">จัดการรายการภารกิจและสำรองข้อมูลของคุณ</div>' +
+      '<div class="rp-fb-list">' +
+        '<button type="button" class="rp-fb-row" onclick="MonkFriends.triggerOriginalDataAction(\'manage\')">' +
+          '<div class="rp-fb-row-left">' +
+            '<span class="rp-fb-ico">' + getUiIcon("pencil", 22, "#e2e8f0") + '</span>' +
+            '<span class="rp-fb-label">แก้ไขรายการภารกิจทั้งหมด</span>' +
+          '</div>' +
+        '</button>' +
+
+        '<button type="button" class="rp-fb-row" onclick="MonkFriends.triggerOriginalDataAction(\'export\')">' +
+          '<div class="rp-fb-row-left">' +
+            '<span class="rp-fb-ico">' + getUiIcon("upload", 22, "#e2e8f0") + '</span>' +
+            '<span class="rp-fb-label">ส่งออกไฟล์สำรองข้อมูล (.json)</span>' +
+          '</div>' +
+        '</button>' +
+
+        '<button type="button" class="rp-fb-row" onclick="MonkFriends.triggerOriginalDataAction(\'import\')">' +
+          '<div class="rp-fb-row-left">' +
+            '<span class="rp-fb-ico">' + getUiIcon("download", 22, "#e2e8f0") + '</span>' +
+            '<span class="rp-fb-label">นำเข้าไฟล์สำรองข้อมูล (.json)</span>' +
+          '</div>' +
+        '</button>' +
+      '</div>';
   }
 
   function clearHiddenDashboardSections() {
-    document.querySelectorAll(".rp-hide-on-profile").forEach(function (el) {
-      el.classList.remove("rp-hide-on-profile");
+    document.querySelectorAll(".rp-hide-on-subtab").forEach(function (el) {
+      el.classList.remove("rp-hide-on-subtab");
     });
   }
 
@@ -597,11 +998,12 @@
     if (!el || el.nodeType !== 1) return true;
     const tag = el.tagName;
     if (tag === "HEADER" || tag === "NAV" || tag === "SCRIPT" || tag === "STYLE") return true;
-    if (el.id === "myPlayerCardMount" || el.id === "friendsListContainer" || el.id === "dockFriends") return true;
-    if (el.querySelector("#myPlayerCardMount, #friendCodeInput, #friendsListContainer, #dockFriends")) return true;
+    if (el.id === "myPlayerCardMount" || el.id === "friendsListContainer" || el.id === "dockFriends" || el.id === "dockData") return true;
+    if (el.querySelector("#myPlayerCardMount, #friendCodeInput, #friendsListContainer, #dockFriends, #dockData, .rp-fb-settings-wrap")) return true;
+    if (el.dataset && el.dataset.monkBrandBar === "1") return true;
 
     const txt = el.textContent || "";
-    if (/MONK\s*MODE/i.test(txt) && txt.indexOf("เลือกวัน") !== -1) return true;
+    if ((/MONK\s*MODE/i.test(txt) || txt.indexOf("การตั้งค่า") === 0) && txt.length < 60) return true;
     return false;
   }
 
@@ -622,54 +1024,60 @@
     return false;
   }
 
-  function syncProfileTabLayout() {
-    try {
-      injectPlayerCardStyles();
-      const onProfile = isProfileTabCurrentlyOpen();
+  function hideTopSummaryAboveTarget(targetEl) {
+    if (!targetEl) return;
+    const candidateParents = [];
+    if (targetEl.parentElement) candidateParents.push(targetEl.parentElement);
+    if (
+      targetEl.parentElement &&
+      targetEl.parentElement.parentElement &&
+      targetEl.parentElement.parentElement !== document.body &&
+      targetEl.parentElement.parentElement !== document.documentElement
+    ) {
+      candidateParents.push(targetEl.parentElement.parentElement);
+    }
 
-      if (!onProfile) {
-        clearHiddenDashboardSections();
-        return;
-      }
+    candidateParents.forEach(function (parent) {
+      const children = Array.from(parent.children);
+      for (let i = 0; i < children.length; i++) {
+        const child = children[i];
+        if (child === targetEl || child.contains(targetEl)) {
+          break;
+        }
+        if (isProtectedHeaderOrDock(child)) continue;
 
-      const mount = ensurePlayerCardMount();
-      if (!mount) return;
-
-      const candidateParents = [];
-      if (mount.parentElement) candidateParents.push(mount.parentElement);
-      if (
-        mount.parentElement &&
-        mount.parentElement.parentElement &&
-        mount.parentElement.parentElement !== document.body &&
-        mount.parentElement.parentElement !== document.documentElement
-      ) {
-        candidateParents.push(mount.parentElement.parentElement);
-      }
-
-      candidateParents.forEach(function (parent) {
-        const children = Array.from(parent.children);
-        let reachedProfileSection = false;
-
-        for (let i = 0; i < children.length; i++) {
-          const child = children[i];
-          if (child === mount || child.contains(mount)) {
-            reachedProfileSection = true;
-            break;
-          }
-          if (isProtectedHeaderOrDock(child)) continue;
-
-          if (isDashboardSummaryBlock(child)) {
-            child.classList.add("rp-hide-on-profile");
-          } else {
-            const compStyle = window.getComputedStyle(child);
-            if (compStyle.display !== "none" && child.offsetHeight > 0 && child.offsetHeight < 520) {
-              child.classList.add("rp-hide-on-profile");
-            }
+        if (isDashboardSummaryBlock(child)) {
+          child.classList.add("rp-hide-on-subtab");
+        } else {
+          const compStyle = window.getComputedStyle(child);
+          if (compStyle.display !== "none" && child.offsetHeight > 0 && child.offsetHeight < 520) {
+            child.classList.add("rp-hide-on-subtab");
           }
         }
-      });
+      }
+    });
+  }
+
+  function syncSubTabLayout() {
+    try {
+      injectPlayerCardStyles();
+      const subTab = detectCurrentSubTab();
+      syncTopBrandHeader(subTab);
+
+      if (subTab === "profile") {
+        clearHiddenDashboardSections();
+        const mount = ensurePlayerCardMount();
+        hideTopSummaryAboveTarget(mount);
+      } else if (subTab === "settings") {
+        clearHiddenDashboardSections();
+        const dataBox = findDataTabContainer();
+        renderFacebookSettingsUI();
+        hideTopSummaryAboveTarget(dataBox);
+      } else {
+        clearHiddenDashboardSections();
+      }
     } catch (e) {
-      console.warn("syncProfileTabLayout warning:", e);
+      console.warn("syncSubTabLayout warning:", e);
     }
   }
 
@@ -683,32 +1091,35 @@
         const btn = e.target && e.target.closest ? e.target.closest("button, [role='button'], .dock-btn, .nav-btn") : null;
         if (!btn) return;
 
-        if (btn.id === "dockFriends" || (btn.textContent || "").indexOf("โปรไฟล์") !== -1) {
-          profileTabForced = true;
+        const txt = btn.textContent || "";
+        if (btn.id === "dockFriends" || txt.indexOf("โปรไฟล์") !== -1) {
+          activeSubTab = "profile";
+        } else if (btn.id === "dockData" || txt.indexOf("การตั้งค่า") !== -1 || txt.indexOf("ข้อมูล") !== -1) {
+          activeSubTab = "settings";
         } else if (
           btn.id === "dockTasks" ||
           btn.id === "dockCalendar" ||
-          btn.id === "dockData" ||
-          /ภารกิจ|ปฏิทิน|ข้อมูล/.test(btn.textContent || "")
+          /ภารกิจ|ปฏิทิน/.test(txt)
         ) {
-          profileTabForced = false;
+          activeSubTab = "tasks";
         }
 
-        syncProfileTabLayout();
-        setTimeout(syncProfileTabLayout, 20);
-        setTimeout(syncProfileTabLayout, 100);
+        syncSubTabLayout();
+        setTimeout(syncSubTabLayout, 20);
+        setTimeout(syncSubTabLayout, 100);
       },
       true
     );
 
-    const dockBtn = document.getElementById("dockFriends");
-    if (dockBtn && typeof MutationObserver !== "undefined") {
-      const dockObs = new MutationObserver(function () {
-        profileTabForced = dockBtn.classList.contains("active");
-        syncProfileTabLayout();
-      });
-      dockObs.observe(dockBtn, { attributes: true, attributeFilter: ["class", "style"] });
-    }
+    ["dockFriends", "dockData"].forEach(function (dockId) {
+      const el = document.getElementById(dockId);
+      if (el && typeof MutationObserver !== "undefined") {
+        const obs = new MutationObserver(function () {
+          syncSubTabLayout();
+        });
+        obs.observe(el, { attributes: true, attributeFilter: ["class", "style"] });
+      }
+    });
   }
 
   function ensurePlayerCardMount() {
@@ -1122,20 +1533,10 @@
     return String(code || "").replace(/[^A-Z0-9-]/g, "");
   }
 
-  function updateDockBadge() {
-    const dockBtn = document.getElementById("dockFriends");
-    if (!dockBtn) return;
-    const icon = getUiIcon("users", 16, "currentColor");
-    if (incomingRequests.length > 0) {
-      dockBtn.innerHTML = icon + ' <span>โปรไฟล์ (' + incomingRequests.length + ')</span>';
-    } else {
-      dockBtn.innerHTML = icon + ' <span>โปรไฟล์</span>';
-    }
-  }
-
   function renderMyProfileUI() {
     try {
       injectPlayerCardStyles();
+      updateBottomDockLabels();
       const mount = ensurePlayerCardMount();
       if (!mount) return;
 
@@ -1144,7 +1545,7 @@
       if (mount.parentElement) {
         replaceEmojisInElement(mount.parentElement);
       }
-      syncProfileTabLayout();
+      syncSubTabLayout();
     } catch (err) {
       console.error("Render player card error:", err);
     }
@@ -1218,7 +1619,7 @@
 
   function renderFriendsList() {
     injectPlayerCardStyles();
-    updateDockBadge();
+    updateBottomDockLabels();
 
     const container = document.getElementById("friendsListContainer");
     const countPill = document.getElementById("friendsCountPill");
@@ -1927,6 +2328,7 @@
   }
 
   function bootProfileModule() {
+    applyWallpaperToDom();
     upgradeCleanTaskStickers();
     setupGlobalEmojiObserver();
     setupTabSwitchListeners();
@@ -1960,10 +2362,19 @@
     saveProfileModal: saveProfileModal,
     openFriendDetail: openFriendDetail,
     closeFriendDetail: closeFriendDetail,
+    toggleWallpaperPanel: function () {
+      wallpaperPanelOpen = !wallpaperPanelOpen;
+      renderFacebookSettingsUI();
+    },
+    toggleWallpaper: toggleWallpaper,
+    updateWallpaperDim: updateWallpaperDim,
+    handleWallpaperSelected: handleWallpaperSelected,
+    removeWallpaper: removeWallpaper,
+    triggerOriginalDataAction: triggerOriginalDataAction,
     onTabOpened: function () {
-      profileTabForced = true;
+      activeSubTab = "profile";
       renderMyProfileUI();
-      syncProfileTabLayout();
+      syncSubTabLayout();
       subscribeIncomingRequests();
       subscribeOutgoingRequests();
       subscribeFriends();
