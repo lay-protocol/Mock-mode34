@@ -1,4 +1,4 @@
-// ระบบการ์ดข้อมูลผู้เล่น (Player Card สไตล์เกม) + แอดเพื่อน + อัปเกรดไอคอน SVG ทั้งแอป
+// ระบบการ์ดข้อมูลผู้เล่น (Player Card) + แอดเพื่อน + ระบบไอคอนและสติ๊กเกอร์เวกเตอร์สะอาดตาทั้งเว็บ
 (function () {
   const PROFILE_KEY = "monk_mode_profile_v1";
   const FRIENDS_LIST_KEY = "monk_mode_friends_list_v1";
@@ -57,13 +57,25 @@
       case "calendar":
         return '<svg ' + base + '><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15.5" r="1.4" fill="' + c + '" stroke="none"/></svg>';
       case "bolt":
-        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '" fill-opacity="0.2" stroke="' + c + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2.8px;flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '" fill-opacity="0.18" stroke="' + c + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2.8px;flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
       case "sparkle":
-        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '" fill-opacity="0.24" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2.2px;flex-shrink:0;"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/><path d="M19 3v3M17.5 4.5h3" stroke-width="1.8"/></svg>';
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '" fill-opacity="0.22" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2.2px;flex-shrink:0;"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/><path d="M19 3v3M17.5 4.5h3" stroke-width="1.8"/></svg>';
+      case "star":
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '" fill-opacity="0.22" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2.5px;flex-shrink:0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
       case "pencil":
         return '<svg ' + base + '><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="m15 5 3 3"/></svg>';
       case "copy":
         return '<svg ' + base + '><rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      case "doc":
+        return '<svg ' + base + '><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
+      case "folder":
+        return '<svg ' + base + '><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+      case "save":
+        return '<svg ' + base + '><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>';
+      case "upload":
+        return '<svg ' + base + '><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+      case "download":
+        return '<svg ' + base + '><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
       case "gear":
         return '<svg ' + base + '><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.15.17.03.35.05.53.05H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
       case "shield":
@@ -74,14 +86,42 @@
         return '<svg ' + base + '><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
       case "userPlus":
         return '<svg ' + base + '><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>';
+      case "plus":
+        return '<svg ' + base + '><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+      case "minus":
+        return '<svg ' + base + '><line x1="5" y1="12" x2="19" y2="12"/></svg>';
       case "inbox":
         return '<svg ' + base + '><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
       case "clock":
         return '<svg ' + base + '><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
       case "check":
         return '<svg ' + base + ' stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>';
+      case "checkCircle":
+        return '<svg ' + base + '><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>';
       case "close":
         return '<svg ' + base + ' stroke-width="2.4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+      case "closeCircle":
+        return '<svg ' + base + '><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>';
+      case "alert":
+        return '<svg ' + base + '><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+      case "info":
+        return '<svg ' + base + '><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+      case "bulb":
+        return '<svg ' + base + '><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>';
+      case "pin":
+        return '<svg ' + base + '><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
+      case "tag":
+        return '<svg ' + base + '><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>';
+      case "bell":
+        return '<svg ' + base + '><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+      case "search":
+        return '<svg ' + base + '><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+      case "link":
+        return '<svg ' + base + '><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+      case "lock":
+        return '<svg ' + base + '><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      case "unlock":
+        return '<svg ' + base + '><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
       case "camera":
         return '<svg ' + base + '><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.5"/></svg>';
       case "trash":
@@ -90,10 +130,42 @@
         return '<svg ' + base + '><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
       case "trophy":
         return '<svg ' + base + '><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>';
+      case "crown":
+        return '<svg ' + base + '><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>';
+      case "gem":
+        return '<svg ' + base + '><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>';
       case "target":
         return '<svg ' + base + '><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="' + c + '" stroke="none"/></svg>';
       case "chart":
         return '<svg ' + base + '><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>';
+      case "rocket":
+        return '<svg ' + base + '><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>';
+      case "dumbbell":
+        return '<svg ' + base + '><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>';
+      case "book":
+        return '<svg ' + base + '><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
+      case "brain":
+        return '<svg ' + base + '><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg>';
+      case "water":
+        return '<svg ' + base + '><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>';
+      case "leaf":
+        return '<svg ' + base + '><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>';
+      case "moon":
+        return '<svg ' + base + '><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+      case "sun":
+        return '<svg ' + base + '><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+      case "noPhone":
+        return '<svg ' + base + '><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+      case "gamepad":
+        return '<svg ' + base + '><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>';
+      case "code":
+        return '<svg ' + base + '><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';
+      case "globe":
+        return '<svg ' + base + '><circle cx="12" cy="12" r="9"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+      case "music":
+        return '<svg ' + base + '><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+      case "heart":
+        return '<svg ' + base + '><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
       case "flameMini":
         return buildHeroFlameSvg(1, s, Math.round(s * 1.15));
       case "flameOff":
@@ -142,6 +214,88 @@
     );
   }
 
+  function upgradeCleanTaskStickers() {
+    const cleanPalette = {
+      bolt: { label: "พลังวินัย", icon: "bolt", color: "#38bdf8" },
+      flame: { label: "ไฟต่อเนื่อง", icon: "flameMini", color: "#fb923c" },
+      fire: { label: "ไฟต่อเนื่อง", icon: "flameMini", color: "#fb923c" },
+      book: { label: "อ่านหนังสือ", icon: "book", color: "#60a5fa" },
+      study: { label: "การเรียน", icon: "book", color: "#60a5fa" },
+      dumbbell: { label: "ออกกำลังกาย", icon: "dumbbell", color: "#34d399" },
+      workout: { label: "ฟิตเนส", icon: "dumbbell", color: "#34d399" },
+      gym: { label: "ฟิตเนส", icon: "dumbbell", color: "#34d399" },
+      trophy: { label: "ชัยชนะ", icon: "trophy", color: "#fbbf24" },
+      target: { label: "เป้าหมาย", icon: "target", color: "#f43f5e" },
+      focus: { label: "โฟกัส", icon: "target", color: "#f43f5e" },
+      brain: { label: "สมาธิ", icon: "brain", color: "#c084fc" },
+      meditate: { label: "ทำสมาธิ", icon: "brain", color: "#c084fc" },
+      water: { label: "ดื่มน้ำ", icon: "water", color: "#38bdf8" },
+      drop: { label: "ดื่มน้ำ", icon: "water", color: "#38bdf8" },
+      leaf: { label: "สุขภาพ", icon: "leaf", color: "#4ade80" },
+      food: { label: "คุมอาหาร", icon: "leaf", color: "#4ade80" },
+      moon: { label: "นอนตรงเวลา", icon: "moon", color: "#818cf8" },
+      sleep: { label: "พักผ่อน", icon: "moon", color: "#818cf8" },
+      sun: { label: "ตื่นเช้า", icon: "sun", color: "#fde047" },
+      morning: { label: "ยามเช้า", icon: "sun", color: "#fde047" },
+      code: { label: "เขียนโค้ด", icon: "code", color: "#22d3ee" },
+      work: { label: "ทำงาน", icon: "code", color: "#22d3ee" },
+      shield: { label: "ป้องกัน", icon: "shield", color: "#fde047" },
+      crown: { label: "ราชา", icon: "crown", color: "#fbbf24" },
+      gem: { label: "เพชร", icon: "gem", color: "#22d3ee" },
+      diamond: { label: "เพชร", icon: "gem", color: "#22d3ee" },
+      clock: { label: "ตรงเวลา", icon: "clock", color: "#93c5fd" },
+      timer: { label: "จับเวลา", icon: "clock", color: "#93c5fd" },
+      nophone: { label: "งดมือถือ", icon: "noPhone", color: "#fb7185" },
+      detox: { label: "ดีท็อกซ์", icon: "noPhone", color: "#fb7185" },
+      globe: { label: "ฝึกภาษา", icon: "globe", color: "#38bdf8" },
+      language: { label: "ภาษา", icon: "globe", color: "#38bdf8" },
+      music: { label: "ดนตรี", icon: "music", color: "#f472b6" },
+      heart: { label: "ใจสู้", icon: "heart", color: "#f43f5e" },
+      star: { label: "ดาวเด่น", icon: "star", color: "#fde047" },
+      rocket: { label: "พุ่งทะยาน", icon: "rocket", color: "#38bdf8" }
+    };
+
+    const defaultKeys = [
+      "bolt", "target", "book", "dumbbell", "brain", "code",
+      "sun", "moon", "water", "leaf", "nophone", "globe",
+      "clock", "trophy", "crown", "gem", "shield", "rocket"
+    ];
+
+    function makeCleanSvg(key) {
+      const k = String(key || "bolt").toLowerCase();
+      const entry = cleanPalette[k] || { icon: "target", color: "#38bdf8" };
+      return getUiIcon(entry.icon, 20, entry.color);
+    }
+
+    if (Array.isArray(window.TASK_STICKERS) && window.TASK_STICKERS.length > 0) {
+      window.TASK_STICKERS = window.TASK_STICKERS.map(function (item) {
+        return Object.assign({}, item, {
+          svg: makeCleanSvg(item.key)
+        });
+      });
+    } else {
+      window.TASK_STICKERS = defaultKeys.map(function (k) {
+        const entry = cleanPalette[k];
+        return {
+          key: k,
+          label: entry.label,
+          svg: makeCleanSvg(k)
+        };
+      });
+    }
+
+    window.getStickerObj = function (key) {
+      const k = String(key || "bolt");
+      const found = window.TASK_STICKERS.find(function (s) { return s.key === k; });
+      if (found) return found;
+      return {
+        key: k,
+        label: k,
+        svg: makeCleanSvg(k)
+      };
+    };
+  }
+
   const EMOJI_ICON_MAP = {
     "📅": function () { return getUiIcon("calendar", 15, "currentColor"); },
     "📆": function () { return getUiIcon("calendar", 15, "currentColor"); },
@@ -150,32 +304,115 @@
     "⚡️": function () { return getUiIcon("bolt", 15, "currentColor"); },
     "⚡": function () { return getUiIcon("bolt", 15, "currentColor"); },
     "✨": function () { return getUiIcon("sparkle", 13, "currentColor"); },
+    "🌟": function () { return getUiIcon("star", 14, "#fde047"); },
+    "⭐": function () { return getUiIcon("star", 14, "#fde047"); },
     "✏️": function () { return getUiIcon("pencil", 14, "currentColor"); },
     "✏": function () { return getUiIcon("pencil", 14, "currentColor"); },
     "📝": function () { return getUiIcon("pencil", 14, "currentColor"); },
+    "🖊️": function () { return getUiIcon("pencil", 14, "currentColor"); },
+    "🖊": function () { return getUiIcon("pencil", 14, "currentColor"); },
     "📋": function () { return getUiIcon("copy", 14, "currentColor"); },
+    "📄": function () { return getUiIcon("doc", 14, "currentColor"); },
+    "📑": function () { return getUiIcon("doc", 14, "currentColor"); },
+    "📁": function () { return getUiIcon("folder", 14, "currentColor"); },
+    "📂": function () { return getUiIcon("folder", 14, "currentColor"); },
+    "💾": function () { return getUiIcon("save", 15, "#38bdf8"); },
+    "📤": function () { return getUiIcon("upload", 15, "#38bdf8"); },
+    "📥": function () { return getUiIcon("download", 15, "#34d399"); },
     "⚙️": function () { return getUiIcon("gear", 16, "currentColor"); },
     "⚙": function () { return getUiIcon("gear", 16, "currentColor"); },
     "🛡️": function () { return getUiIcon("shield", 15, "currentColor"); },
     "🛡": function () { return getUiIcon("shield", 15, "currentColor"); },
     "🔥": function () { return getUiIcon("flameMini", 15, "#fb923c"); },
-    "➕": function () { return getUiIcon("userPlus", 15, "#38bdf8"); },
+    "🌑": function () { return getUiIcon("flameOff", 14, "#94a3b8"); },
+    "➕": function () { return getUiIcon("plus", 14, "currentColor"); },
+    "➖": function () { return getUiIcon("minus", 14, "currentColor"); },
     "📷": function () { return getUiIcon("camera", 15, "#38bdf8"); },
+    "📸": function () { return getUiIcon("camera", 15, "#38bdf8"); },
     "👥": function () { return getUiIcon("users", 16, "currentColor"); },
+    "👤": function () { return getUiIcon("users", 16, "currentColor"); },
     "📩": function () { return getUiIcon("inbox", 15, "#38bdf8"); },
     "⏳": function () { return getUiIcon("clock", 14, "#fcd34d"); },
     "⌛": function () { return getUiIcon("clock", 14, "#fcd34d"); },
-    "🌑": function () { return getUiIcon("flameOff", 14, "#94a3b8"); },
+    "⏰": function () { return getUiIcon("clock", 14, "#38bdf8"); },
+    "⏱️": function () { return getUiIcon("clock", 14, "#38bdf8"); },
+    "⏱": function () { return getUiIcon("clock", 14, "#38bdf8"); },
+    "🕒": function () { return getUiIcon("clock", 14, "currentColor"); },
     "🔄": function () { return getUiIcon("refresh", 14, "currentColor"); },
+    "🔁": function () { return getUiIcon("refresh", 14, "currentColor"); },
+    "🔃": function () { return getUiIcon("refresh", 14, "currentColor"); },
     "🏆": function () { return getUiIcon("trophy", 15, "#fde047"); },
+    "🏅": function () { return getUiIcon("trophy", 15, "#fde047"); },
+    "🥇": function () { return getUiIcon("trophy", 15, "#fde047"); },
+    "👑": function () { return getUiIcon("crown", 15, "#fbbf24"); },
+    "💎": function () { return getUiIcon("gem", 15, "#22d3ee"); },
     "🎯": function () { return getUiIcon("target", 15, "#38bdf8"); },
     "📊": function () { return getUiIcon("chart", 15, "#38bdf8"); },
     "📈": function () { return getUiIcon("chart", 15, "#34d399"); },
+    "🚀": function () { return getUiIcon("rocket", 15, "#38bdf8"); },
     "🗑️": function () { return getUiIcon("trash", 14, "currentColor"); },
-    "🗑": function () { return getUiIcon("trash", 14, "currentColor"); }
+    "🗑": function () { return getUiIcon("trash", 14, "currentColor"); },
+    "✅": function () { return getUiIcon("checkCircle", 15, "#34d399"); },
+    "✔️": function () { return getUiIcon("check", 14, "#34d399"); },
+    "✔": function () { return getUiIcon("check", 14, "#34d399"); },
+    "☑️": function () { return getUiIcon("checkCircle", 15, "#34d399"); },
+    "❌": function () { return getUiIcon("closeCircle", 15, "#f43f5e"); },
+    "✖️": function () { return getUiIcon("close", 14, "#f43f5e"); },
+    "✖": function () { return getUiIcon("close", 14, "#f43f5e"); },
+    "⚠️": function () { return getUiIcon("alert", 15, "#fbbf24"); },
+    "⚠": function () { return getUiIcon("alert", 15, "#fbbf24"); },
+    "ℹ️": function () { return getUiIcon("info", 15, "#38bdf8"); },
+    "ℹ": function () { return getUiIcon("info", 15, "#38bdf8"); },
+    "💡": function () { return getUiIcon("bulb", 15, "#fde047"); },
+    "📌": function () { return getUiIcon("pin", 14, "#38bdf8"); },
+    "📍": function () { return getUiIcon("pin", 14, "#f43f5e"); },
+    "🏷️": function () { return getUiIcon("tag", 14, "#38bdf8"); },
+    "🏷": function () { return getUiIcon("tag", 14, "#38bdf8"); },
+    "🔔": function () { return getUiIcon("bell", 15, "#fbbf24"); },
+    "🔍": function () { return getUiIcon("search", 15, "currentColor"); },
+    "🔎": function () { return getUiIcon("search", 15, "currentColor"); },
+    "🔗": function () { return getUiIcon("link", 14, "#38bdf8"); },
+    "🔒": function () { return getUiIcon("lock", 14, "#fbbf24"); },
+    "🔓": function () { return getUiIcon("unlock", 14, "#34d399"); },
+    "🎉": function () { return getUiIcon("sparkle", 15, "#fde047"); },
+    "🎊": function () { return getUiIcon("sparkle", 15, "#38bdf8"); },
+    "💪": function () { return getUiIcon("dumbbell", 15, "#34d399"); },
+    "🏋️": function () { return getUiIcon("dumbbell", 15, "#34d399"); },
+    "🏋": function () { return getUiIcon("dumbbell", 15, "#34d399"); },
+    "📚": function () { return getUiIcon("book", 15, "#60a5fa"); },
+    "📖": function () { return getUiIcon("book", 15, "#60a5fa"); },
+    "📕": function () { return getUiIcon("book", 15, "#60a5fa"); },
+    "🧘": function () { return getUiIcon("brain", 15, "#c084fc"); },
+    "🧠": function () { return getUiIcon("brain", 15, "#c084fc"); },
+    "💧": function () { return getUiIcon("water", 15, "#38bdf8"); },
+    "🥗": function () { return getUiIcon("leaf", 15, "#4ade80"); },
+    "😴": function () { return getUiIcon("moon", 15, "#818cf8"); },
+    "🌙": function () { return getUiIcon("moon", 15, "#818cf8"); },
+    "☀️": function () { return getUiIcon("sun", 15, "#fde047"); },
+    "☀": function () { return getUiIcon("sun", 15, "#fde047"); },
+    "📵": function () { return getUiIcon("noPhone", 15, "#fb7185"); },
+    "🎮": function () { return getUiIcon("gamepad", 15, "#c084fc"); },
+    "💻": function () { return getUiIcon("code", 15, "#22d3ee"); },
+    "⌨️": function () { return getUiIcon("code", 15, "#22d3ee"); },
+    "⌨": function () { return getUiIcon("code", 15, "#22d3ee"); },
+    "🌐": function () { return getUiIcon("globe", 15, "#38bdf8"); },
+    "🗣️": function () { return getUiIcon("globe", 15, "#38bdf8"); },
+    "🗣": function () { return getUiIcon("globe", 15, "#38bdf8"); },
+    "🎵": function () { return getUiIcon("music", 15, "#f472b6"); },
+    "❤️": function () { return getUiIcon("heart", 15, "#f43f5e"); },
+    "❤": function () { return getUiIcon("heart", 15, "#f43f5e"); }
   };
 
-  const EMOJI_SPLIT_REGEX = /(📅|📆|🗓️|🗓|⚡️|⚡|✨|✏️|✏|📝|📋|⚙️|⚙|🛡️|🛡|🔥|➕|📷|👥|📩|⏳|⌛|🌑|🔄|🏆|🎯|📊|📈|🗑️|🗑)/g;
+  const EMOJI_KEYS_SORTED = Object.keys(EMOJI_ICON_MAP).sort(function (a, b) {
+    return b.length - a.length;
+  });
+
+  const EMOJI_SPLIT_REGEX = new RegExp(
+    "(" + EMOJI_KEYS_SORTED.map(function (k) {
+      return k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }).join("|") + ")",
+    "g"
+  );
 
   function replaceEmojisInElement(rootEl) {
     if (!rootEl || typeof document.createTreeWalker === "undefined") return;
@@ -217,7 +454,8 @@
         span.innerHTML = EMOJI_ICON_MAP[part]();
         frag.appendChild(span);
       } else {
-        frag.appendChild(document.createTextNode(part));
+        const cleaned = part.replace(/\uFE0F/g, "");
+        if (cleaned) frag.appendChild(document.createTextNode(cleaned));
       }
     });
     txtNode.parentNode.replaceChild(frag, txtNode);
@@ -255,7 +493,7 @@
     const style = document.createElement("style");
     style.id = "monk-player-card-style";
     style.textContent =
-      ".rp-inline-svg-ico { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-right: 2px; line-height: 1; }" +
+      ".rp-inline-svg-ico { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-right: 3px; line-height: 1; }" +
       ".rp-card { background: linear-gradient(180deg, #1b2847 0%, #151e38 48%, #10162b 100%); border: 1.5px solid rgba(125, 162, 224, 0.35); border-radius: 18px; overflow: hidden; box-shadow: 0 18px 42px rgba(4, 7, 18, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14); margin-bottom: 14px; color: #f1f5f9; }" +
       ".rp-topbar { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; background: linear-gradient(90deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 75, 0.75)); border-bottom: 1px solid rgba(148, 163, 184, 0.16); }" +
       ".rp-top-title { font-size: 15px; font-weight: 800; color: #f8fafc; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }" +
@@ -1574,6 +1812,7 @@
     }, true);
   }
 
+  upgradeCleanTaskStickers();
   setupTabVisibilityWatcher();
   setupGlobalEmojiObserver();
   renderMyProfileUI();
