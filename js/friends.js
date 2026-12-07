@@ -15,6 +15,18 @@
     "งดโซเชียล"
   ];
 
+  function escHtml(str) {
+    if (typeof window.escapeHtml === "function") {
+      return window.escapeHtml(str);
+    }
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   let profile = loadProfile();
   let friendCodes = loadCodeArray(FRIENDS_LIST_KEY);
   let sentCodes = loadCodeArray(SENT_REQ_KEY);
@@ -494,6 +506,7 @@
     style.id = "monk-player-card-style";
     style.textContent =
       ".rp-inline-svg-ico { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-right: 3px; line-height: 1; }" +
+      "#myPlayerCardMount { display: block !important; width: 100%; }" +
       ".rp-card { background: linear-gradient(180deg, #1b2847 0%, #151e38 48%, #10162b 100%); border: 1.5px solid rgba(125, 162, 224, 0.35); border-radius: 18px; overflow: hidden; box-shadow: 0 18px 42px rgba(4, 7, 18, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14); margin-bottom: 14px; color: #f1f5f9; }" +
       ".rp-topbar { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; background: linear-gradient(90deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 75, 0.75)); border-bottom: 1px solid rgba(148, 163, 184, 0.16); }" +
       ".rp-top-title { font-size: 15px; font-weight: 800; color: #f8fafc; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }" +
@@ -560,6 +573,40 @@
       ".req-decline-btn { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.4); color: #fda4af; font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }" +
       ".req-cancel-btn { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--hairline); color: var(--text-secondary); font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; }";
     document.head.appendChild(style);
+  }
+
+  function ensurePlayerCardMount() {
+    let mount =
+      document.getElementById("myPlayerCardMount") ||
+      document.getElementById("myProfileCard") ||
+      document.getElementById("profileCardMount");
+
+    if (!mount) {
+      const friendInp = document.getElementById("friendCodeInput");
+      if (friendInp) {
+        let addFriendCard = friendInp.closest(".card, .glass-card, .section-card, section, div");
+        while (
+          addFriendCard &&
+          addFriendCard.parentElement &&
+          addFriendCard.parentElement !== document.body &&
+          !addFriendCard.parentElement.querySelector("#friendsListContainer")
+        ) {
+          addFriendCard = addFriendCard.parentElement;
+        }
+        if (addFriendCard && addFriendCard.parentElement) {
+          mount = document.createElement("div");
+          mount.id = "myPlayerCardMount";
+          addFriendCard.parentElement.insertBefore(mount, addFriendCard);
+        }
+      }
+    }
+
+    if (mount) {
+      mount.style.display = "block";
+      mount.style.visibility = "visible";
+      mount.style.opacity = "1";
+    }
+    return mount;
   }
 
   function ensureProfileModalFields() {
@@ -650,62 +697,6 @@
     );
   }
 
-  function setProfileTopSectionsHidden(shouldHide) {
-    const mount = document.getElementById("myPlayerCardMount");
-    if (!mount) return;
-
-    if (!shouldHide) {
-      document.querySelectorAll('[data-profile-top-hidden="1"]').forEach(function (el) {
-        el.style.display = el.getAttribute("data-prev-display") || "";
-        el.removeAttribute("data-profile-top-hidden");
-        el.removeAttribute("data-prev-display");
-      });
-      return;
-    }
-
-    let profileSection = mount.parentElement;
-    while (profileSection && profileSection.parentElement && profileSection.parentElement !== document.body) {
-      const parent = profileSection.parentElement;
-      if (parent.children.length > 1 && profileSection.previousElementSibling) {
-        break;
-      }
-      profileSection = parent;
-    }
-
-    if (!profileSection || !profileSection.parentElement) return;
-
-    let prev = profileSection.previousElementSibling;
-    while (prev) {
-      const txt = prev.textContent || "";
-      const isTopHeader =
-        prev.tagName === "HEADER" ||
-        prev.classList.contains("topbar") ||
-        prev.classList.contains("app-header") ||
-        txt.indexOf("MONK MODE") !== -1 ||
-        Boolean(prev.querySelector("#todayBtn, #datePickerBtn"));
-
-      if (!isTopHeader && prev.getAttribute("data-profile-top-hidden") !== "1") {
-        const computedDisplay = window.getComputedStyle(prev).display;
-        if (computedDisplay !== "none") {
-          prev.setAttribute("data-prev-display", prev.style.display || "");
-          prev.setAttribute("data-profile-top-hidden", "1");
-          prev.style.display = "none";
-        }
-      }
-      prev = prev.previousElementSibling;
-    }
-  }
-
-  function syncTopSectionsVisibility() {
-    const mount = document.getElementById("myPlayerCardMount");
-    const dockBtn = document.getElementById("dockFriends");
-    const isProfileOpen = Boolean(
-      (dockBtn && dockBtn.classList.contains("active")) ||
-      (mount && mount.offsetParent !== null)
-    );
-    setProfileTopSectionsHidden(isProfileOpen);
-  }
-
   function isValidPhotoDataUrl(str) {
     return typeof str === "string" && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(str);
   }
@@ -739,7 +730,7 @@
         '<polygon points="32,4 50,14 46,38 32,52 18,38 14,14" fill="' + p.inner + '" stroke="' + p.outer + '" stroke-width="3"/>' +
         '<polygon points="32,10 44,18 41,35 32,45 23,35 20,18" fill="' + p.gem + '" fill-opacity="0.28" stroke="' + p.gem + '" stroke-width="1.5"/>' +
         (labelText
-          ? '<text x="32" y="33" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900" font-family="serif">' + escapeHtml(labelText) + '</text>'
+          ? '<text x="32" y="33" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900" font-family="serif">' + escHtml(labelText) + '</text>'
           : '<circle cx="32" cy="27" r="5" fill="' + p.gem + '"/>') +
       '</svg>'
     );
@@ -806,7 +797,7 @@
     }).join("");
 
     const tagsHtml = tagsList.length > 0
-      ? tagsList.map(function (t) { return '<span class="rp-tag-pill">#' + escapeHtml(t) + '</span>'; }).join("")
+      ? tagsList.map(function (t) { return '<span class="rp-tag-pill">#' + escHtml(t) + '</span>'; }).join("")
       : '<span style="font-size:12.5px;color:#94a3b8;">' + (isSelf ? "ยังไม่ได้เลือกแท็ก" : "ไม่ได้ระบุแท็ก") + '</span>';
 
     const topRightStatus = isSelf
@@ -827,7 +818,7 @@
       '</div>';
 
     const bottomButtonsHtml = isSelf
-      ? '<button type="button" class="rp-action-btn" onclick="MonkFriends.copyMyCode()">' + getUiIcon("copy", 15, "#bae6fd") + '<span>คัดลอกรหัส #' + escapeHtml(code) + '</span></button>' +
+      ? '<button type="button" class="rp-action-btn" onclick="MonkFriends.copyMyCode()">' + getUiIcon("copy", 15, "#bae6fd") + '<span>คัดลอกรหัส #' + escHtml(code) + '</span></button>' +
         '<button type="button" class="rp-action-btn gold" onclick="MonkFriends.openProfileModal()">' + getUiIcon("pencil", 15, "#fde047") + '<span>แก้ไขข้อมูลผู้เล่น</span></button>'
       : '<button type="button" class="rp-action-btn" onclick="MonkFriends.closeFriendDetail()">ปิดหน้าต่าง</button>' +
         '<button type="button" class="rp-action-btn gold" onclick="MonkFriends.copySpecificCode(\'' + code + '\')">' + getUiIcon("copy", 15, "#fde047") + '<span>คัดลอกรหัสเพื่อน</span></button>';
@@ -852,10 +843,10 @@
             '<div class="rp-name-col">' +
               '<div class="rp-name-line">' +
                 getGenderHtml(pData.gender) +
-                '<span class="rp-player-name">' + escapeHtml(nickname) + '</span>' +
+                '<span class="rp-player-name">' + escHtml(nickname) + '</span>' +
               '</div>' +
               '<div class="rp-code-sub mono" onclick="' + (isSelf ? 'MonkFriends.copyMyCode()' : 'MonkFriends.copySpecificCode(\'' + code + '\')') + '">' +
-                '<span>ID: #' + escapeHtml(code) + '</span>' +
+                '<span>ID: #' + escHtml(code) + '</span>' +
                 getUiIcon("copy", 12, "#93c5fd") +
               '</div>' +
             '</div>' +
@@ -864,12 +855,12 @@
           '</div>' +
 
           '<div class="rp-ribbon-banner"' + (isSelf ? ' onclick="MonkFriends.openProfileModal()"' : '') + '>' +
-            '<div class="rp-ribbon-left">' + getUiIcon("shield", 18, "#fde047") + '<span>' + escapeHtml(ribbonText) + '</span></div>' +
+            '<div class="rp-ribbon-left">' + getUiIcon("shield", 18, "#fde047") + '<span>' + escHtml(ribbonText) + '</span></div>' +
             '<span class="rp-ribbon-arrow">' + getUiIcon("chevronRight", 16, "#fde047") + '</span>' +
           '</div>' +
 
           '<div class="rp-signature-bar"' + (isSelf ? ' onclick="MonkFriends.openProfileModal()"' : '') + '>' +
-            '<span>' + escapeHtml(signatureText) + '</span>' +
+            '<span>' + escHtml(signatureText) + '</span>' +
             '<span style="color:#64748b;display:inline-flex;align-items:center;">' + getUiIcon("chevronRight", 15, "#64748b") + '</span>' +
           '</div>' +
         '</div>' +
@@ -1007,16 +998,19 @@
   }
 
   function renderMyProfileUI() {
-    injectPlayerCardStyles();
-    const mount = document.getElementById("myPlayerCardMount");
-    if (!mount) return;
+    try {
+      injectPlayerCardStyles();
+      const mount = ensurePlayerCardMount();
+      if (!mount) return;
 
-    const mergedSelf = Object.assign({}, profile, lastFlamePayload);
-    mount.innerHTML = buildPlayerCardHtml(mergedSelf, true);
-    if (mount.parentElement) {
-      replaceEmojisInElement(mount.parentElement);
+      const mergedSelf = Object.assign({}, profile, lastFlamePayload);
+      mount.innerHTML = buildPlayerCardHtml(mergedSelf, true);
+      if (mount.parentElement) {
+        replaceEmojisInElement(mount.parentElement);
+      }
+    } catch (err) {
+      console.error("Render player card error:", err);
     }
-    syncTopSectionsVisibility();
   }
 
   function syncMyFlame(payload) {
@@ -1118,9 +1112,9 @@
           '<div class="friend-left">' +
             '<div class="friend-avatar">' + avatarHtml + '</div>' +
             '<div class="friend-info">' +
-              '<div class="friend-name">' + escapeHtml(req.fromNickname || sCode) + '</div>' +
+              '<div class="friend-name">' + escHtml(req.fromNickname || sCode) + '</div>' +
               '<div class="friend-meta">' +
-                '<span class="mono" style="font-size:11px;color:var(--cyan-bright);">#' + escapeHtml(sCode) + '</span>' +
+                '<span class="mono" style="font-size:11px;color:var(--cyan-bright);">#' + escHtml(sCode) + '</span>' +
                 '<span class="friend-status-tag pending">ขอเป็นเพื่อนกับคุณ</span>' +
               '</div>' +
             '</div>' +
@@ -1155,9 +1149,9 @@
           '<div class="friend-left">' +
             '<div class="friend-avatar">' + avatarHtml + '</div>' +
             '<div class="friend-info">' +
-              '<div class="friend-name">' + escapeHtml(info.nickname || ("#" + sCode)) + '</div>' +
+              '<div class="friend-name">' + escHtml(info.nickname || ("#" + sCode)) + '</div>' +
               '<div class="friend-meta">' +
-                '<span class="mono" style="font-size:11px;color:var(--text-secondary);">#' + escapeHtml(sCode) + '</span>' +
+                '<span class="mono" style="font-size:11px;color:var(--text-secondary);">#' + escHtml(sCode) + '</span>' +
                 '<span class="friend-status-tag">รออีกฝ่ายยืนยัน...</span>' +
               '</div>' +
             '</div>' +
@@ -1200,7 +1194,7 @@
           '<div class="friend-left">' +
             '<div class="friend-avatar"><span class="mono" style="font-size:11px;color:var(--text-dim);">?</span></div>' +
             '<div class="friend-info">' +
-              '<div class="friend-name mono">#' + escapeHtml(sCode) + '</div>' +
+              '<div class="friend-name mono">#' + escHtml(sCode) + '</div>' +
               '<div class="friend-meta"><span class="friend-status-tag">กำลังซิงก์ข้อมูล...</span></div>' +
             '</div>' +
           '</div>' +
@@ -1232,9 +1226,9 @@
         '<div class="friend-left">' +
           '<div class="friend-avatar" style="border-color:' + tierColor + '77;">' + avatarHtml + '</div>' +
           '<div class="friend-info">' +
-            '<div class="friend-name">' + escapeHtml(data.nickname || sCode) + ' <span class="mono" style="font-size:11px;color:#fde047;">Lv.' + lv + '</span></div>' +
+            '<div class="friend-name">' + escHtml(data.nickname || sCode) + ' <span class="mono" style="font-size:11px;color:#fde047;">Lv.' + lv + '</span></div>' +
             '<div class="friend-meta">' +
-              '<span class="mono" style="font-size:11px;color:var(--text-secondary);">#' + escapeHtml(sCode) + '</span>' +
+              '<span class="mono" style="font-size:11px;color:var(--text-secondary);">#' + escHtml(sCode) + '</span>' +
               '<span class="friend-status-tag' + statusCls + '">' + statusHtml + '</span>' +
             '</div>' +
           '</div>' +
@@ -1763,12 +1757,15 @@
     renderProfileAvatarPicker();
 
     const modalEl = document.getElementById("profileModal");
-    replaceEmojisInElement(modalEl);
-    modalEl.classList.add("open");
+    if (modalEl) {
+      replaceEmojisInElement(modalEl);
+      modalEl.classList.add("open");
+    }
   }
 
   function closeProfileModal() {
-    document.getElementById("profileModal").classList.remove("open");
+    const modalEl = document.getElementById("profileModal");
+    if (modalEl) modalEl.classList.remove("open");
   }
 
   function saveProfileModal() {
@@ -1792,33 +1789,20 @@
     if (typeof showStreakToast === "function") showStreakToast("บันทึกข้อมูลผู้เล่นเรียบร้อย", "#34d399");
   }
 
-  function setupTabVisibilityWatcher() {
-    const dockFriends = document.getElementById("dockFriends");
-    if (dockFriends && typeof MutationObserver !== "undefined") {
-      const observer = new MutationObserver(function () {
-        syncTopSectionsVisibility();
-      });
-      observer.observe(dockFriends, { attributes: true, attributeFilter: ["class"] });
-    }
-
-    document.addEventListener("click", function (e) {
-      const btn = e.target && e.target.closest ? e.target.closest("button") : null;
-      if (!btn) return;
-      if (btn.id === "dockFriends") {
-        setTimeout(syncTopSectionsVisibility, 0);
-      } else if (btn.id && btn.id.indexOf("dock") === 0) {
-        setProfileTopSectionsHidden(false);
-      }
-    }, true);
+  function bootProfileModule() {
+    upgradeCleanTaskStickers();
+    setupGlobalEmojiObserver();
+    renderMyProfileUI();
+    subscribeIncomingRequests();
+    subscribeOutgoingRequests();
+    subscribeFriends();
   }
 
-  upgradeCleanTaskStickers();
-  setupTabVisibilityWatcher();
-  setupGlobalEmojiObserver();
-  renderMyProfileUI();
-  subscribeIncomingRequests();
-  subscribeOutgoingRequests();
-  subscribeFriends();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootProfileModule);
+  } else {
+    bootProfileModule();
+  }
 
   window.MonkFriends = {
     syncMyFlame: syncMyFlame,
@@ -1840,7 +1824,6 @@
     closeFriendDetail: closeFriendDetail,
     onTabOpened: function () {
       renderMyProfileUI();
-      setProfileTopSectionsHidden(true);
       subscribeIncomingRequests();
       subscribeOutgoingRequests();
       subscribeFriends();
