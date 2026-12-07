@@ -55,21 +55,24 @@
       ".rp-card { background: linear-gradient(180deg, #1b2847 0%, #151e38 48%, #10162b 100%); border: 1.5px solid rgba(125, 162, 224, 0.35); border-radius: 18px; overflow: hidden; box-shadow: 0 18px 42px rgba(4, 7, 18, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14); margin-bottom: 14px; color: #f1f5f9; }" +
       ".rp-topbar { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; background: linear-gradient(90deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 75, 0.75)); border-bottom: 1px solid rgba(148, 163, 184, 0.16); }" +
       ".rp-top-title { font-size: 15px; font-weight: 800; color: #f8fafc; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }" +
-      ".rp-flame-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(10, 15, 30, 0.82); border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 800; color: #fde68a; box-shadow: 0 0 12px rgba(245, 158, 11, 0.22); }" +
       ".rp-hero-zone { padding: 14px 14px 10px; background: radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.14), transparent 55%), linear-gradient(180deg, rgba(30, 48, 86, 0.55), rgba(20, 30, 56, 0.2)); }" +
-      ".rp-identity-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }" +
-      ".rp-avatar-col { display: flex; flex-direction: column; align-items: center; width: 78px; flex-shrink: 0; }" +
-      ".rp-avatar-frame { position: relative; width: 76px; height: 76px; border-radius: 10px; background: #1e293b; border: 2px solid #94a3b8; box-shadow: 0 0 0 2px #0f172a, 0 6px 16px rgba(0,0,0,0.5); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }" +
+      ".rp-identity-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }" +
+      ".rp-avatar-col { display: flex; flex-direction: column; align-items: center; width: 74px; flex-shrink: 0; }" +
+      ".rp-avatar-frame { position: relative; width: 74px; height: 74px; border-radius: 10px; background: #1e293b; border: 2px solid #94a3b8; box-shadow: 0 0 0 2px #0f172a, 0 6px 16px rgba(0,0,0,0.5); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }" +
       ".rp-avatar-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }" +
       ".rp-lv-tag { position: absolute; bottom: 0; right: 0; background: rgba(9, 13, 26, 0.9); color: #fde047; font-size: 11px; font-weight: 800; padding: 1px 6px; border-top-left-radius: 6px; border-top: 1px solid rgba(250, 204, 21, 0.4); border-left: 1px solid rgba(250, 204, 21, 0.4); }" +
       ".rp-xp-bar { width: 100%; height: 4px; background: rgba(15, 23, 42, 0.9); border-radius: 99px; margin-top: 5px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }" +
       ".rp-xp-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); border-radius: 99px; }" +
-      ".rp-name-col { flex: 1; min-width: 0; padding-top: 4px; }" +
-      ".rp-name-line { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }" +
+      ".rp-name-col { flex: 1; min-width: 0; }" +
+      ".rp-name-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }" +
       ".rp-gender-icon { font-size: 16px; font-weight: 900; line-height: 1; }" +
-      ".rp-player-name { font-size: 18px; font-weight: 800; color: #ffffff; letter-spacing: 0.02em; }" +
-      ".rp-code-sub { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 11.5px; color: #93c5fd; background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(147, 197, 253, 0.25); padding: 2px 8px; border-radius: 6px; cursor: pointer; }" +
-      ".rp-gear-btn { width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); color: #cbd5e1; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }" +
+      ".rp-player-name { font-size: 18px; font-weight: 800; color: #ffffff; letter-spacing: 0.02em; word-break: break-word; }" +
+      ".rp-code-sub { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 11px; color: #93c5fd; background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(147, 197, 253, 0.25); padding: 3px 8px; border-radius: 6px; cursor: pointer; }" +
+      ".rp-big-flame-box { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 84px; padding: 8px 10px; border-radius: 14px; background: radial-gradient(circle at 50% 35%, rgba(251, 146, 60, 0.22), rgba(10, 15, 30, 0.88)); border: 1.5px solid rgba(251, 191, 36, 0.48); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14); flex-shrink: 0; }" +
+      ".rp-big-flame-top { display: flex; align-items: center; gap: 4px; }" +
+      ".rp-big-flame-num { font-size: 24px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }" +
+      ".rp-big-flame-unit { font-size: 10.5px; font-weight: 800; color: #cbd5e1; margin-top: 3px; letter-spacing: 0.02em; }" +
+      ".rp-gear-btn { width: 32px; height: 32px; border-radius: 9px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #cbd5e1; font-size: 15px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }" +
       ".rp-ribbon-banner { margin-top: 12px; background: linear-gradient(90deg, rgba(16, 118, 86, 0.92), rgba(20, 148, 108, 0.85) 65%, rgba(16, 118, 86, 0.4)); border: 1px solid rgba(52, 211, 153, 0.55); border-radius: 8px; padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 4px 12px rgba(6, 78, 59, 0.4); cursor: pointer; }" +
       ".rp-ribbon-left { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #ecfdf5; }" +
       ".rp-ribbon-arrow { color: #fde047; font-weight: 900; font-size: 14px; }" +
@@ -109,6 +112,62 @@
       ".req-decline-btn { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.4); color: #fda4af; font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; }" +
       ".req-cancel-btn { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--hairline); color: var(--text-secondary); font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; }";
     document.head.appendChild(style);
+  }
+
+  function setProfileTopSectionsHidden(shouldHide) {
+    const mount = document.getElementById("myPlayerCardMount");
+    if (!mount) return;
+
+    if (!shouldHide) {
+      document.querySelectorAll('[data-profile-top-hidden="1"]').forEach(function (el) {
+        el.style.display = el.getAttribute("data-prev-display") || "";
+        el.removeAttribute("data-profile-top-hidden");
+        el.removeAttribute("data-prev-display");
+      });
+      return;
+    }
+
+    let profileSection = mount.parentElement;
+    while (profileSection && profileSection.parentElement && profileSection.parentElement !== document.body) {
+      const parent = profileSection.parentElement;
+      if (parent.children.length > 1 && profileSection.previousElementSibling) {
+        break;
+      }
+      profileSection = parent;
+    }
+
+    if (!profileSection || !profileSection.parentElement) return;
+
+    let prev = profileSection.previousElementSibling;
+    while (prev) {
+      const txt = prev.textContent || "";
+      const isTopHeader =
+        prev.tagName === "HEADER" ||
+        prev.classList.contains("topbar") ||
+        prev.classList.contains("app-header") ||
+        txt.indexOf("MONK MODE") !== -1 ||
+        Boolean(prev.querySelector("#todayBtn, #datePickerBtn"));
+
+      if (!isTopHeader && prev.getAttribute("data-profile-top-hidden") !== "1") {
+        const computedDisplay = window.getComputedStyle(prev).display;
+        if (computedDisplay !== "none") {
+          prev.setAttribute("data-prev-display", prev.style.display || "");
+          prev.setAttribute("data-profile-top-hidden", "1");
+          prev.style.display = "none";
+        }
+      }
+      prev = prev.previousElementSibling;
+    }
+  }
+
+  function syncTopSectionsVisibility() {
+    const mount = document.getElementById("myPlayerCardMount");
+    const dockBtn = document.getElementById("dockFriends");
+    const isProfileOpen = Boolean(
+      (dockBtn && dockBtn.classList.contains("active")) ||
+      (mount && mount.offsetParent !== null)
+    );
+    setProfileTopSectionsHidden(isProfileOpen);
   }
 
   function isValidPhotoDataUrl(str) {
@@ -167,8 +226,16 @@
     const winRate = Number(pData.winRate) || 0;
     const disciplineScore = Number(pData.disciplineScore) || 80;
 
-    const curTier = typeof getTierForStreak === "function" ? getTierForStreak(streak) : { level: 0, name: "เริ่มต้น" };
-    const maxTier = typeof getTierForStreak === "function" ? getTierForStreak(maxStreak) : { level: 0, name: "เริ่มต้น" };
+    const curTier = typeof getTierForStreak === "function"
+      ? getTierForStreak(streak)
+      : { level: 0, name: "เริ่มต้น", gradId: "flameGray", color: "#fb923c" };
+    const maxTier = typeof getTierForStreak === "function"
+      ? getTierForStreak(maxStreak)
+      : { level: 0, name: "เริ่มต้น" };
+
+    const isLit = streak > 0;
+    const flameColor = (isLit && curTier.color) ? curTier.color : (isLit ? "#fb923c" : "#94a3b8");
+    const flameGradId = curTier.gradId || "flameOrange";
 
     const ribbonText = (pData.titleBadge && pData.titleBadge.trim())
       ? pData.titleBadge.trim()
@@ -199,6 +266,21 @@
       ? '<span style="font-size:11px;color:' + (isOnline ? '#34d399' : '#fcd34d') + ';">' + (isOnline ? '● ออนไลน์' : '● ออฟไลน์') + '</span>'
       : '';
 
+    const topRightActionBtn = isSelf
+      ? '<button type="button" class="rp-gear-btn" onclick="MonkFriends.openProfileModal()" title="ตั้งค่าโปรไฟล์">⚙️</button>'
+      : '<button type="button" class="rp-gear-btn" onclick="MonkFriends.closeFriendDetail()" title="ปิด">✕</button>';
+
+    const bigFlameBoxHtml =
+      '<div class="rp-big-flame-box" style="border-color:' + flameColor + '88;background:radial-gradient(circle at 50% 35%, ' + flameColor + '33, rgba(10, 15, 30, 0.9));">' +
+        '<div class="rp-big-flame-top">' +
+          '<svg width="34" height="40" viewBox="0 0 24 28" style="' + (isLit ? 'filter:drop-shadow(0 0 8px ' + flameColor + '99);' : 'opacity:0.42;filter:grayscale(0.85);') + '">' +
+            '<path fill="url(#' + flameGradId + ')" d="M13.2 1.8C13.8 6.2 10.8 8.9 8.6 11.4C5.9 14.3 3.6 17.4 3.6 21.6C3.6 26.6 7.4 28 12 28C16.6 28 20.4 26.6 20.4 21.6C20.4 17 17.7 13.7 15.7 11.1C15.1 10.4 14.6 9.7 14.2 9C13.8 10.9 12.7 12.1 11.6 12.7C12.5 9.6 14 5.9 13.2 1.8Z"/>' +
+          '</svg>' +
+          '<span class="rp-big-flame-num mono" style="color:' + flameColor + ';">' + streak + '</span>' +
+        '</div>' +
+        '<div class="rp-big-flame-unit">' + (isLit ? 'วันติด' : 'ยังไม่จุดไฟ') + '</div>' +
+      '</div>';
+
     const bottomButtonsHtml = isSelf
       ? '<button type="button" class="rp-action-btn" onclick="MonkFriends.copyMyCode()">📋 คัดลอกรหัส #' + escapeHtml(code) + '</button>' +
         '<button type="button" class="rp-action-btn gold" onclick="MonkFriends.openProfileModal()">✏️ แก้ไขข้อมูลผู้เล่น</button>'
@@ -209,7 +291,7 @@
       '<div class="rp-card">' +
         '<div class="rp-topbar">' +
           '<div class="rp-top-title"><span>ข้อมูลผู้เล่น</span>' + topRightStatus + '</div>' +
-          '<div class="rp-flame-pill"><span>🔥</span><span class="mono">' + streak + '</span></div>' +
+          topRightActionBtn +
         '</div>' +
 
         '<div class="rp-hero-zone">' +
@@ -233,9 +315,7 @@
               '</div>' +
             '</div>' +
 
-            (isSelf
-              ? '<button type="button" class="rp-gear-btn" onclick="MonkFriends.openProfileModal()" title="ตั้งค่าโปรไฟล์">⚙️</button>'
-              : '<button type="button" class="rp-gear-btn" onclick="MonkFriends.closeFriendDetail()" title="ปิด">✕</button>') +
+            bigFlameBoxHtml +
           '</div>' +
 
           '<div class="rp-ribbon-banner"' + (isSelf ? ' onclick="MonkFriends.openProfileModal()"' : '') + '>' +
@@ -387,6 +467,7 @@
 
     const mergedSelf = Object.assign({}, profile, lastFlamePayload);
     mount.innerHTML = buildPlayerCardHtml(mergedSelf, true);
+    syncTopSectionsVisibility();
   }
 
   function syncMyFlame(payload) {
@@ -1123,6 +1204,26 @@
     if (typeof showStreakToast === "function") showStreakToast("✓ บันทึกข้อมูลผู้เล่นเรียบร้อย", "#34d399");
   }
 
+  function setupTabVisibilityWatcher() {
+    const dockFriends = document.getElementById("dockFriends");
+    if (dockFriends && typeof MutationObserver !== "undefined") {
+      const observer = new MutationObserver(function () {
+        syncTopSectionsVisibility();
+      });
+      observer.observe(dockFriends, { attributes: true, attributeFilter: ["class"] });
+    }
+
+    document.addEventListener("click", function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (!btn) return;
+      if (btn.id === "dockFriends") {
+        setTimeout(syncTopSectionsVisibility, 0);
+      } else if (btn.id && btn.id.indexOf("dock") === 0) {
+        setProfileTopSectionsHidden(false);
+      }
+    }, true);
+  }
+
   window.MonkFriends = {
     syncMyFlame: syncMyFlame,
     addFriendFromInput: addFriendFromInput,
@@ -1143,12 +1244,14 @@
     closeFriendDetail: closeFriendDetail,
     onTabOpened: function () {
       renderMyProfileUI();
+      setProfileTopSectionsHidden(true);
       subscribeIncomingRequests();
       subscribeOutgoingRequests();
       subscribeFriends();
     }
   };
 
+  setupTabVisibilityWatcher();
   renderMyProfileUI();
   subscribeIncomingRequests();
   subscribeOutgoingRequests();
