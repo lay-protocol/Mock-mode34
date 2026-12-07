@@ -161,7 +161,6 @@
     const code = safeCodeAttr(pData.code || "");
     const level = Math.max(1, Number(pData.level) || 1);
     const xpPct = Math.min(100, Math.max(5, Number(pData.levelProgressPct) || 15));
-    const xpPoints = Number(pData.xpPoints) || 0;
     const streak = Number(pData.streak) || 0;
     const maxStreak = Math.max(streak, Number(pData.maxStreak) || 0);
     const passedTotal = Number(pData.passedTotal) || 0;
@@ -210,7 +209,7 @@
       '<div class="rp-card">' +
         '<div class="rp-topbar">' +
           '<div class="rp-top-title"><span>ข้อมูลผู้เล่น</span>' + topRightStatus + '</div>' +
-          '<div class="rp-flame-pill"><span>🔥</span><span class="mono">' + (xpPoints > 0 ? xpPoints : streak) + '</span></div>' +
+          '<div class="rp-flame-pill"><span>🔥</span><span class="mono">' + streak + '</span></div>' +
         '</div>' +
 
         '<div class="rp-hero-zone">' +
