@@ -1,38 +1,296 @@
-// ระบบโปรไฟล์และแอดเพื่อนแบบส่งคำขอ-รอรับแอด (ซิงก์เฉพาะข้อมูลสตรีคและสีไฟ)
+// ระบบการ์ดข้อมูลผู้เล่น (Player Card สไตล์เกม) + แอดเพื่อนแบบส่งคำขอ-รอรับแอด
 (function () {
   const PROFILE_KEY = "monk_mode_profile_v1";
   const FRIENDS_LIST_KEY = "monk_mode_friends_list_v1";
   const SENT_REQ_KEY = "monk_mode_sent_requests_v1";
+
+  const PRESET_TAGS = [
+    "ตื่นเช้า",
+    "ออกกำลังกาย",
+    "โฟกัสงาน",
+    "อ่านหนังสือ",
+    "เขียนโค้ด",
+    "คุมอาหาร",
+    "ฝึกภาษา",
+    "งดโซเชียล"
+  ];
 
   let profile = loadProfile();
   let friendCodes = loadCodeArray(FRIENDS_LIST_KEY);
   let sentCodes = loadCodeArray(SENT_REQ_KEY);
 
   let friendsCache = {};
-  let incomingRequests = []; // [{ fromCode, fromNickname, fromAvatar, createdAt }]
-  let outgoingProfiles = {}; // { [targetCode]: { nickname, avatar } }
+  let incomingRequests = [];
+  let outgoingProfiles = {};
 
   let friendUnsubs = [];
   let outgoingUnsubs = [];
   let incomingUnsub = null;
 
+  let isOnline = false;
   let selectedAvatarKey = profile.avatar || "bolt";
-  let lastFlamePayload = { streak: 0, todayPassed: false, lastLitDateKey: "" };
+  let draftPhotoDataUrl = profile.photo || "";
+  let draftGender = profile.gender || "male";
+  let draftShowcase = Array.isArray(profile.showcase) ? profile.showcase.slice(0, 3) : ["bolt", "dumbbell", "trophy"];
+  let draftTags = Array.isArray(profile.tags) ? profile.tags.slice(0, 3) : [];
 
-  function injectRequestStyles() {
-    if (document.getElementById("monk-friends-req-style")) return;
+  let lastFlamePayload = {
+    streak: 0,
+    todayPassed: false,
+    lastLitDateKey: "",
+    passedTotal: 0,
+    maxStreak: 0,
+    winRate: 0,
+    xpPoints: 0,
+    level: 1,
+    levelProgressPct: 0,
+    disciplineScore: 80
+  };
+
+  function injectPlayerCardStyles() {
+    if (document.getElementById("monk-player-card-style")) return;
     const style = document.createElement("style");
-    style.id = "monk-friends-req-style";
+    style.id = "monk-player-card-style";
     style.textContent =
+      ".rp-card { background: linear-gradient(180deg, #1b2847 0%, #151e38 48%, #10162b 100%); border: 1.5px solid rgba(125, 162, 224, 0.35); border-radius: 18px; overflow: hidden; box-shadow: 0 18px 42px rgba(4, 7, 18, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14); margin-bottom: 14px; color: #f1f5f9; }" +
+      ".rp-topbar { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; background: linear-gradient(90deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 75, 0.75)); border-bottom: 1px solid rgba(148, 163, 184, 0.16); }" +
+      ".rp-top-title { font-size: 15px; font-weight: 800; color: #f8fafc; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }" +
+      ".rp-flame-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(10, 15, 30, 0.82); border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 800; color: #fde68a; box-shadow: 0 0 12px rgba(245, 158, 11, 0.22); }" +
+      ".rp-hero-zone { padding: 14px 14px 10px; background: radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.14), transparent 55%), linear-gradient(180deg, rgba(30, 48, 86, 0.55), rgba(20, 30, 56, 0.2)); }" +
+      ".rp-identity-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }" +
+      ".rp-avatar-col { display: flex; flex-direction: column; align-items: center; width: 78px; flex-shrink: 0; }" +
+      ".rp-avatar-frame { position: relative; width: 76px; height: 76px; border-radius: 10px; background: #1e293b; border: 2px solid #94a3b8; box-shadow: 0 0 0 2px #0f172a, 0 6px 16px rgba(0,0,0,0.5); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }" +
+      ".rp-avatar-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }" +
+      ".rp-lv-tag { position: absolute; bottom: 0; right: 0; background: rgba(9, 13, 26, 0.9); color: #fde047; font-size: 11px; font-weight: 800; padding: 1px 6px; border-top-left-radius: 6px; border-top: 1px solid rgba(250, 204, 21, 0.4); border-left: 1px solid rgba(250, 204, 21, 0.4); }" +
+      ".rp-xp-bar { width: 100%; height: 4px; background: rgba(15, 23, 42, 0.9); border-radius: 99px; margin-top: 5px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }" +
+      ".rp-xp-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); border-radius: 99px; }" +
+      ".rp-name-col { flex: 1; min-width: 0; padding-top: 4px; }" +
+      ".rp-name-line { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }" +
+      ".rp-gender-icon { font-size: 16px; font-weight: 900; line-height: 1; }" +
+      ".rp-player-name { font-size: 18px; font-weight: 800; color: #ffffff; letter-spacing: 0.02em; }" +
+      ".rp-code-sub { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 11.5px; color: #93c5fd; background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(147, 197, 253, 0.25); padding: 2px 8px; border-radius: 6px; cursor: pointer; }" +
+      ".rp-gear-btn { width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); color: #cbd5e1; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }" +
+      ".rp-ribbon-banner { margin-top: 12px; background: linear-gradient(90deg, rgba(16, 118, 86, 0.92), rgba(20, 148, 108, 0.85) 65%, rgba(16, 118, 86, 0.4)); border: 1px solid rgba(52, 211, 153, 0.55); border-radius: 8px; padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 4px 12px rgba(6, 78, 59, 0.4); cursor: pointer; }" +
+      ".rp-ribbon-left { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #ecfdf5; }" +
+      ".rp-ribbon-arrow { color: #fde047; font-weight: 900; font-size: 14px; }" +
+      ".rp-signature-bar { margin-top: 8px; background: rgba(11, 17, 34, 0.72); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #cbd5e1; cursor: pointer; }" +
+      ".rp-showcase-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-top: 1px solid rgba(148, 163, 184, 0.14); border-bottom: 1px solid rgba(148, 163, 184, 0.14); background: rgba(13, 19, 38, 0.45); }" +
+      ".rp-showcase-label { font-size: 13px; font-weight: 700; color: #cbd5e1; }" +
+      ".rp-showcase-slots { display: flex; align-items: center; gap: 10px; }" +
+      ".rp-hero-slot { position: relative; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.92)); border: 2px solid #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.28); display: flex; align-items: center; justify-content: center; }" +
+      ".rp-slot-crown { position: absolute; top: -5px; right: -4px; background: #10b981; color: #04130d; font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 6px; border: 1px solid #ecfdf5; }" +
+      ".rp-edit-pencil { background: transparent; border: none; color: #94a3b8; font-size: 15px; cursor: pointer; padding: 4px; }" +
+      ".rp-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 14px 10px 12px; text-align: center; position: relative; }" +
+      ".rp-stat-col { display: flex; flex-direction: column; align-items: center; }" +
+      ".rp-crest-box { width: 58px; height: 54px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }" +
+      ".rp-stat-kicker { font-size: 11.5px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; }" +
+      ".rp-stat-big { font-size: 18px; font-weight: 800; color: #f8fafc; line-height: 1.15; }" +
+      ".rp-stat-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }" +
+      ".rp-tags-bar { padding: 10px 14px; border-top: 1px solid rgba(148, 163, 184, 0.14); display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; background: rgba(11, 17, 34, 0.4); cursor: pointer; }" +
+      ".rp-tag-pill { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: #bae6fd; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }" +
+      ".rp-bottom-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 14px 14px; background: rgba(10, 15, 29, 0.65); }" +
+      ".rp-action-btn { background: linear-gradient(180deg, #3b5998 0%, #263c6e 100%); border: 1px solid rgba(147, 197, 253, 0.45); border-radius: 8px; padding: 9px 10px; color: #f8fafc; font-size: 13px; font-weight: 800; cursor: pointer; text-align: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2); }" +
+      ".rp-action-btn.gold { background: linear-gradient(180deg, #4b6cb7 0%, #2b4480 100%); border-color: rgba(253, 224, 71, 0.5); }" +
+      ".photo-upload-box { display: flex; align-items: center; gap: 14px; background: rgba(9, 8, 18, 0.72); border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 12px; }" +
+      ".photo-preview-square { width: 68px; height: 68px; border-radius: 10px; background: #1e293b; border: 2px solid #94a3b8; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }" +
+      ".photo-preview-square img { width: 100%; height: 100%; object-fit: cover; display: block; }" +
+      ".photo-upload-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; flex: 1; }" +
+      ".gender-btn-group { display: flex; gap: 4px; }" +
+      ".gender-opt-btn { width: 38px; height: 42px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid var(--hairline); color: var(--text-secondary); font-size: 16px; font-weight: 800; cursor: pointer; }" +
+      ".gender-opt-btn.selected { background: rgba(34, 211, 238, 0.2); border-color: var(--cyan-bright); color: #ffffff; }" +
+      ".friend-avatar { border-radius: 10px !important; overflow: hidden; }" +
+      ".avatar-photo-img { width: 100%; height: 100%; object-fit: cover; display: block; }" +
       ".req-section-box { margin-bottom: 14px; }" +
       ".req-section-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 800; color: #a5f3fc; padding: 0 4px 8px; }" +
-      ".req-card { background: linear-gradient(145deg, rgba(34, 211, 238, 0.13), rgba(139, 92, 246, 0.14)); border: 1.5px solid rgba(34, 211, 238, 0.5); border-radius: var(--radius-xl); padding: 13px 15px; margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 8px 24px rgba(6, 182, 212, 0.15); }" +
-      ".req-card.outgoing { background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(255, 255, 255, 0.18); box-shadow: none; }" +
+      ".req-card { background: linear-gradient(145deg, rgba(34, 211, 238, 0.13), rgba(139, 92, 246, 0.14)); border: 1.5px solid rgba(34, 211, 238, 0.5); border-radius: var(--radius-xl); padding: 13px 15px; margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }" +
+      ".req-card.outgoing { background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(255, 255, 255, 0.18); }" +
       ".req-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }" +
       ".req-accept-btn { background: linear-gradient(135deg, var(--emerald), var(--cyan)); border: none; color: #04130d; font-size: 12px; font-weight: 800; padding: 7px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap; }" +
       ".req-decline-btn { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.4); color: #fda4af; font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; }" +
       ".req-cancel-btn { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--hairline); color: var(--text-secondary); font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; }";
     document.head.appendChild(style);
+  }
+
+  function isValidPhotoDataUrl(str) {
+    return typeof str === "string" && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(str);
+  }
+
+  function buildAvatarInnerHtml(photoDataUrl, avatarKey) {
+    if (isValidPhotoDataUrl(photoDataUrl)) {
+      return '<img src="' + photoDataUrl + '" alt="avatar" class="avatar-photo-img" />';
+    }
+    if (typeof getStickerObj === "function") {
+      return getStickerObj(avatarKey || "bolt").svg;
+    }
+    return "🔥";
+  }
+
+  function buildRankCrestSvg(tierLevel, centerRoman) {
+    const palettes = [
+      { outer: "#64748b", inner: "#334155", gem: "#94a3b8", wing: "#475569" },
+      { outer: "#fb923c", inner: "#9a3412", gem: "#fde047", wing: "#f97316" },
+      { outer: "#fb7185", inner: "#9f1239", gem: "#fecdd3", wing: "#f43f5e" },
+      { outer: "#f472b6", inner: "#831843", gem: "#fbcfe8", wing: "#ec4899" },
+      { outer: "#22d3ee", inner: "#155e75", gem: "#a5f3fc", wing: "#06b6d4" },
+      { outer: "#c084fc", inner: "#581c87", gem: "#fde047", wing: "#a855f7" },
+      { outer: "#fde047", inner: "#b45309", gem: "#34d399", wing: "#f59e0b" }
+    ];
+    const p = palettes[Math.min(palettes.length - 1, Math.max(0, Number(tierLevel) || 0))];
+    const labelText = centerRoman || "";
+    return (
+      '<svg width="54" height="50" viewBox="0 0 64 58">' +
+        '<path d="M8 18 L2 10 L16 14 L22 8 L24 22 Z" fill="' + p.wing + '" opacity="0.9"/>' +
+        '<path d="M56 18 L62 10 L48 14 L42 8 L40 22 Z" fill="' + p.wing + '" opacity="0.9"/>' +
+        '<polygon points="32,4 50,14 46,38 32,52 18,38 14,14" fill="' + p.inner + '" stroke="' + p.outer + '" stroke-width="3"/>' +
+        '<polygon points="32,10 44,18 41,35 32,45 23,35 20,18" fill="' + p.gem + '" fill-opacity="0.28" stroke="' + p.gem + '" stroke-width="1.5"/>' +
+        (labelText
+          ? '<text x="32" y="33" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900" font-family="serif">' + escapeHtml(labelText) + '</text>'
+          : '<circle cx="32" cy="27" r="5" fill="' + p.gem + '"/>') +
+      '</svg>'
+    );
+  }
+
+  function getGenderHtml(gender) {
+    if (gender === "female") return '<span class="rp-gender-icon" style="color:#f472b6;">♀</span>';
+    if (gender === "none") return '<span class="rp-gender-icon" style="color:#38bdf8;">⚡</span>';
+    return '<span class="rp-gender-icon" style="color:#38bdf8;">♂</span>';
+  }
+
+  function buildPlayerCardHtml(pData, isSelf) {
+    const nickname = pData.nickname || pData.code || "นักรบ";
+    const code = safeCodeAttr(pData.code || "");
+    const level = Math.max(1, Number(pData.level) || 1);
+    const xpPct = Math.min(100, Math.max(5, Number(pData.levelProgressPct) || 15));
+    const xpPoints = Number(pData.xpPoints) || 0;
+    const streak = Number(pData.streak) || 0;
+    const maxStreak = Math.max(streak, Number(pData.maxStreak) || 0);
+    const passedTotal = Number(pData.passedTotal) || 0;
+    const winRate = Number(pData.winRate) || 0;
+    const disciplineScore = Number(pData.disciplineScore) || 80;
+
+    const curTier = typeof getTierForStreak === "function" ? getTierForStreak(streak) : { level: 0, name: "เริ่มต้น" };
+    const maxTier = typeof getTierForStreak === "function" ? getTierForStreak(maxStreak) : { level: 0, name: "เริ่มต้น" };
+
+    const ribbonText = (pData.titleBadge && pData.titleBadge.trim())
+      ? pData.titleBadge.trim()
+      : (curTier.name + (streak > 0 ? " (" + streak + " วัน)" : ""));
+
+    const signatureText = (pData.signature && pData.signature.trim())
+      ? pData.signature.trim()
+      : (isSelf ? "ตั้งลายเซ็น" : "ยังไม่ได้ตั้งลายเซ็น");
+
+    const showcaseList = Array.isArray(pData.showcase) && pData.showcase.length > 0
+      ? pData.showcase.slice(0, 3)
+      : ["bolt", "dumbbell", "trophy"];
+
+    const tagsList = Array.isArray(pData.tags) ? pData.tags.slice(0, 3) : [];
+    const romanTiers = ["I", "I", "II", "III", "IV", "V", "VI"];
+    const emblemRoman = romanTiers[Math.min(6, Math.max(1, curTier.level || 1))];
+
+    const showcaseHtml = showcaseList.map(function (sKey) {
+      const stk = typeof getStickerObj === "function" ? getStickerObj(sKey) : { svg: "🔥" };
+      return '<div class="rp-hero-slot">' + stk.svg + '<span class="rp-slot-crown">★</span></div>';
+    }).join("");
+
+    const tagsHtml = tagsList.length > 0
+      ? tagsList.map(function (t) { return '<span class="rp-tag-pill">#' + escapeHtml(t) + '</span>'; }).join("")
+      : '<span style="font-size:12.5px;color:#94a3b8;">' + (isSelf ? "ยังไม่ได้เลือกแท็ก" : "ไม่ได้ระบุแท็ก") + '</span>';
+
+    const topRightStatus = isSelf
+      ? '<span style="font-size:11px;color:' + (isOnline ? '#34d399' : '#fcd34d') + ';">' + (isOnline ? '● ออนไลน์' : '● ออฟไลน์') + '</span>'
+      : '';
+
+    const bottomButtonsHtml = isSelf
+      ? '<button type="button" class="rp-action-btn" onclick="MonkFriends.copyMyCode()">📋 คัดลอกรหัส #' + escapeHtml(code) + '</button>' +
+        '<button type="button" class="rp-action-btn gold" onclick="MonkFriends.openProfileModal()">✏️ แก้ไขข้อมูลผู้เล่น</button>'
+      : '<button type="button" class="rp-action-btn" onclick="MonkFriends.closeFriendDetail()">ปิดหน้าต่าง</button>' +
+        '<button type="button" class="rp-action-btn gold" onclick="MonkFriends.copySpecificCode(\'' + code + '\')">📋 คัดลอกรหัสเพื่อน</button>';
+
+    return (
+      '<div class="rp-card">' +
+        '<div class="rp-topbar">' +
+          '<div class="rp-top-title"><span>ข้อมูลผู้เล่น</span>' + topRightStatus + '</div>' +
+          '<div class="rp-flame-pill"><span>🔥</span><span class="mono">' + (xpPoints > 0 ? xpPoints : streak) + '</span></div>' +
+        '</div>' +
+
+        '<div class="rp-hero-zone">' +
+          '<div class="rp-identity-row">' +
+            '<div class="rp-avatar-col">' +
+              '<div class="rp-avatar-frame"' + (isSelf ? ' onclick="MonkFriends.openProfileModal()"' : '') + '>' +
+                buildAvatarInnerHtml(pData.photo, pData.avatar) +
+                '<span class="rp-lv-tag mono">Lv.' + level + '</span>' +
+              '</div>' +
+              '<div class="rp-xp-bar"><div class="rp-xp-fill" style="width:' + xpPct + '%;"></div></div>' +
+            '</div>' +
+
+            '<div class="rp-name-col">' +
+              '<div class="rp-name-line">' +
+                getGenderHtml(pData.gender) +
+                '<span class="rp-player-name">' + escapeHtml(nickname) + '</span>' +
+              '</div>' +
+              '<div class="rp-code-sub mono" onclick="' + (isSelf ? 'MonkFriends.copyMyCode()' : 'MonkFriends.copySpecificCode(\'' + code + '\')') + '">' +
+                '<span>ID: #' + escapeHtml(code) + '</span>' +
+                '<span>📋</span>' +
+              '</div>' +
+            '</div>' +
+
+            (isSelf
+              ? '<button type="button" class="rp-gear-btn" onclick="MonkFriends.openProfileModal()" title="ตั้งค่าโปรไฟล์">⚙️</button>'
+              : '<button type="button" class="rp-gear-btn" onclick="MonkFriends.closeFriendDetail()" title="ปิด">✕</button>') +
+          '</div>' +
+
+          '<div class="rp-ribbon-banner"' + (isSelf ? ' onclick="MonkFriends.openProfileModal()"' : '') + '>' +
+            '<div class="rp-ribbon-left"><span>🛡️</span><span>' + escapeHtml(ribbonText) + '</span></div>' +
+            '<span class="rp-ribbon-arrow">❯</span>' +
+          '</div>' +
+
+          '<div class="rp-signature-bar"' + (isSelf ? ' onclick="MonkFriends.openProfileModal()"' : '') + '>' +
+            '<span>' + escapeHtml(signatureText) + '</span>' +
+            '<span style="color:#64748b;font-weight:800;">›</span>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="rp-showcase-row">' +
+          '<span class="rp-showcase-label">แสดงเหรียญตรา</span>' +
+          '<div class="rp-showcase-slots">' +
+            showcaseHtml +
+            (isSelf ? '<button type="button" class="rp-edit-pencil" onclick="MonkFriends.openProfileModal()" title="แก้ไขเหรียญตรา">✏️</button>' : '') +
+          '</div>' +
+        '</div>' +
+
+        '<div class="rp-stats-grid">' +
+          '<div class="rp-stat-col">' +
+            '<div class="rp-crest-box">' + buildRankCrestSvg(curTier.level, "") + '</div>' +
+            '<div class="rp-stat-kicker">ปัจจุบัน</div>' +
+            '<div class="rp-stat-big mono">' + passedTotal + '</div>' +
+            '<div class="rp-stat-sub">ผ่านเกณฑ์ทั้งหมด</div>' +
+          '</div>' +
+
+          '<div class="rp-stat-col">' +
+            '<div class="rp-crest-box">' + buildRankCrestSvg(maxTier.level, "") + '</div>' +
+            '<div class="rp-stat-kicker">ประวัติสูงสุด</div>' +
+            '<div class="rp-stat-big mono">' + winRate + '%</div>' +
+            '<div class="rp-stat-sub">อัตราสำเร็จ</div>' +
+          '</div>' +
+
+          '<div class="rp-stat-col">' +
+            '<div class="rp-crest-box">' + buildRankCrestSvg(Math.max(1, curTier.level), emblemRoman) + '</div>' +
+            '<div class="rp-stat-kicker">เหรียญตราวินัย</div>' +
+            '<div class="rp-stat-big mono">' + disciplineScore + '</div>' +
+            '<div class="rp-stat-sub">คะแนนผู้เล่น</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="rp-tags-bar"' + (isSelf ? ' onclick="MonkFriends.openProfileModal()"' : '') + '>' +
+          tagsHtml +
+          (isSelf ? '<span style="color:#94a3b8;font-size:13px;">✏️</span>' : '') +
+        '</div>' +
+
+        '<div class="rp-bottom-btns">' +
+          bottomButtonsHtml +
+        '</div>' +
+      '</div>'
+    );
   }
 
   function generateFriendCode() {
@@ -49,21 +307,39 @@
       const raw = localStorage.getItem(PROFILE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.code) return parsed;
+        if (parsed && parsed.code) {
+          if (typeof parsed.photo !== "string") parsed.photo = "";
+          if (typeof parsed.gender !== "string") parsed.gender = "male";
+          if (typeof parsed.signature !== "string") parsed.signature = "";
+          if (typeof parsed.titleBadge !== "string") parsed.titleBadge = "";
+          if (!Array.isArray(parsed.showcase)) parsed.showcase = ["bolt", "dumbbell", "trophy"];
+          if (!Array.isArray(parsed.tags)) parsed.tags = [];
+          return parsed;
+        }
       }
     } catch (e) {}
     const code = generateFriendCode();
     const fresh = {
       code: code,
       nickname: "นักรบ " + code.replace("MK-", "#"),
-      avatar: "bolt"
+      avatar: "bolt",
+      photo: "",
+      gender: "male",
+      titleBadge: "",
+      signature: "",
+      showcase: ["bolt", "dumbbell", "trophy"],
+      tags: []
     };
     localStorage.setItem(PROFILE_KEY, JSON.stringify(fresh));
     return fresh;
   }
 
   function saveProfile() {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    try {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    } catch (e) {
+      console.warn("Save profile storage warning:", e);
+    }
   }
 
   function loadCodeArray(key) {
@@ -95,63 +371,69 @@
     return String(code || "").replace(/[^A-Z0-9-]/g, "");
   }
 
-  function setSyncBadge(online) {
-    const el = document.getElementById("cloudSyncStatus");
-    if (!el) return;
-    if (online) {
-      el.textContent = "● ออนไลน์";
-      el.style.color = "var(--emerald-bright)";
-    } else {
-      el.textContent = "● ออฟไลน์";
-      el.style.color = "#fcd34d";
-    }
-  }
-
   function updateDockBadge() {
     const dockBtn = document.getElementById("dockFriends");
     if (!dockBtn) return;
     if (incomingRequests.length > 0) {
-      dockBtn.textContent = "👥 เพื่อน (" + incomingRequests.length + ")";
+      dockBtn.textContent = "👥 โปรไฟล์ (" + incomingRequests.length + ")";
     } else {
-      dockBtn.textContent = "👥 เพื่อน";
+      dockBtn.textContent = "👥 โปรไฟล์";
     }
   }
 
   function renderMyProfileUI() {
-    const nameEl = document.getElementById("myProfileName");
-    const codeEl = document.getElementById("myFriendCode");
-    const avatarEl = document.getElementById("myProfileAvatar");
-    if (nameEl) nameEl.textContent = profile.nickname;
-    if (codeEl) codeEl.textContent = "#" + profile.code;
-    if (avatarEl && typeof getStickerObj === "function") {
-      const stk = getStickerObj(profile.avatar);
-      avatarEl.innerHTML = stk.svg;
-      avatarEl.style.borderColor = stk.color + "77";
-    }
+    injectPlayerCardStyles();
+    const mount = document.getElementById("myPlayerCardMount");
+    if (!mount) return;
+
+    const mergedSelf = Object.assign({}, profile, lastFlamePayload);
+    mount.innerHTML = buildPlayerCardHtml(mergedSelf, true);
   }
 
   function syncMyFlame(payload) {
-    if (payload) lastFlamePayload = payload;
+    if (payload) {
+      lastFlamePayload = Object.assign({}, lastFlamePayload, payload);
+    }
     renderMyProfileUI();
 
     if (!window.db) {
-      setSyncBadge(false);
+      isOnline = false;
+      renderMyProfileUI();
       return;
     }
 
-    window.db.collection("users").doc(profile.code).set({
+    const docPayload = {
       code: profile.code,
       nickname: profile.nickname,
       avatar: profile.avatar,
+      photo: isValidPhotoDataUrl(profile.photo) ? profile.photo : "",
+      gender: profile.gender || "male",
+      titleBadge: profile.titleBadge || "",
+      signature: profile.signature || "",
+      showcase: Array.isArray(profile.showcase) ? profile.showcase.slice(0, 3) : ["bolt", "dumbbell", "trophy"],
+      tags: Array.isArray(profile.tags) ? profile.tags.slice(0, 3) : [],
       streak: lastFlamePayload.streak || 0,
       todayPassed: !!lastFlamePayload.todayPassed,
       lastLitDateKey: lastFlamePayload.lastLitDateKey || "",
+      passedTotal: Number(lastFlamePayload.passedTotal) || 0,
+      maxStreak: Number(lastFlamePayload.maxStreak) || 0,
+      winRate: Number(lastFlamePayload.winRate) || 0,
+      xpPoints: Number(lastFlamePayload.xpPoints) || 0,
+      level: Math.max(1, Number(lastFlamePayload.level) || 1),
+      levelProgressPct: Number(lastFlamePayload.levelProgressPct) || 0,
+      disciplineScore: Number(lastFlamePayload.disciplineScore) || 80,
       updatedAt: Date.now()
-    }, { merge: true }).then(function () {
-      setSyncBadge(true);
+    };
+
+    window.db.collection("users").doc(profile.code).set(docPayload, { merge: true }).then(function () {
+      if (!isOnline) {
+        isOnline = true;
+        renderMyProfileUI();
+      }
     }).catch(function (err) {
       console.warn("Sync flame error:", err);
-      setSyncBadge(false);
+      isOnline = false;
+      renderMyProfileUI();
     });
   }
 
@@ -175,7 +457,7 @@
   }
 
   function renderFriendsList() {
-    injectRequestStyles();
+    injectPlayerCardStyles();
     updateDockBadge();
 
     const container = document.getElementById("friendsListContainer");
@@ -188,23 +470,20 @@
 
     container.innerHTML = "";
 
-    // 1. กล่องคำขอเป็นเพื่อนที่ส่งเข้ามา (รอเรากดรับแอด)
     if (incomingRequests.length > 0) {
       const reqWrap = document.createElement("div");
       reqWrap.className = "req-section-box";
-      reqWrap.innerHTML = '<div class="req-section-head"><span>📩 คำขอเป็นเพื่อนใหม่ (' + incomingRequests.length + ')</span><span>กดรับเพื่อแชร์สตรีค</span></div>';
+      reqWrap.innerHTML = '<div class="req-section-head"><span>📩 คำขอเป็นเพื่อนใหม่ (' + incomingRequests.length + ')</span><span>กดรับเพื่อแชร์โปรไฟล์</span></div>';
 
       incomingRequests.forEach(function (req) {
         const sCode = safeCodeAttr(req.fromCode);
-        const stk = typeof getStickerObj === "function"
-          ? getStickerObj(req.fromAvatar || "bolt")
-          : { svg: "🔥", color: "#22d3ee" };
+        const avatarHtml = buildAvatarInnerHtml(req.fromPhoto, req.fromAvatar || "bolt");
 
         const card = document.createElement("div");
         card.className = "req-card";
         card.innerHTML =
           '<div class="friend-left">' +
-            '<div class="friend-avatar" style="border-color:' + stk.color + '77;">' + stk.svg + '</div>' +
+            '<div class="friend-avatar">' + avatarHtml + '</div>' +
             '<div class="friend-info">' +
               '<div class="friend-name">' + escapeHtml(req.fromNickname || sCode) + '</div>' +
               '<div class="friend-meta">' +
@@ -223,7 +502,6 @@
       container.appendChild(reqWrap);
     }
 
-    // 2. กล่องคำขอที่เราส่งออกไป (รอเพื่อนกดรับ)
     if (sentCodes.length > 0) {
       const outWrap = document.createElement("div");
       outWrap.className = "req-section-box";
@@ -232,15 +510,13 @@
       sentCodes.forEach(function (code) {
         const sCode = safeCodeAttr(code);
         const info = outgoingProfiles[sCode] || {};
-        const stk = typeof getStickerObj === "function"
-          ? getStickerObj(info.avatar || "bolt")
-          : { svg: "⏳", color: "#9b96b8" };
+        const avatarHtml = buildAvatarInnerHtml(info.photo, info.avatar || "bolt");
 
         const card = document.createElement("div");
         card.className = "req-card outgoing";
         card.innerHTML =
           '<div class="friend-left">' +
-            '<div class="friend-avatar">' + stk.svg + '</div>' +
+            '<div class="friend-avatar">' + avatarHtml + '</div>' +
             '<div class="friend-info">' +
               '<div class="friend-name">' + escapeHtml(info.nickname || ("#" + sCode)) + '</div>' +
               '<div class="friend-meta">' +
@@ -258,7 +534,6 @@
       container.appendChild(outWrap);
     }
 
-    // 3. รายชื่อเพื่อนที่ยืนยันแล้ว
     if (friendCodes.length === 0) {
       if (incomingRequests.length === 0 && sentCodes.length === 0) {
         container.innerHTML =
@@ -281,6 +556,7 @@
       const data = friendsCache[sCode];
       const card = document.createElement("div");
       card.className = "friend-card";
+      card.style.cursor = "pointer";
 
       if (!data) {
         card.innerHTML =
@@ -292,7 +568,7 @@
             '</div>' +
           '</div>' +
           '<div class="friend-right">' +
-            '<button type="button" class="friend-del-btn" title="ลบเพื่อน" onclick="MonkFriends.removeFriend(\'' + sCode + '\')">✕</button>' +
+            '<button type="button" class="friend-del-btn" title="ลบเพื่อน" onclick="event.stopPropagation(); MonkFriends.removeFriend(\'' + sCode + '\')">✕</button>' +
           '</div>';
         container.appendChild(card);
         return;
@@ -302,9 +578,8 @@
       const tier = typeof getTierForStreak === "function"
         ? getTierForStreak(live.streak)
         : { gradId: "flameGray", color: "#9ca3af" };
-      const stk = typeof getStickerObj === "function"
-        ? getStickerObj(data.avatar || "bolt")
-        : { svg: "🔥", color: "#22d3ee" };
+      const avatarHtml = buildAvatarInnerHtml(data.photo, data.avatar || "bolt");
+      const lv = Math.max(1, Number(data.level) || 1);
 
       let statusText = "🌑 ไฟดับ";
       let statusCls = "";
@@ -317,11 +592,12 @@
       }
 
       card.style.borderColor = live.status === "lit" ? tier.color + "55" : "var(--hairline)";
+      card.onclick = function () { openFriendDetail(sCode); };
       card.innerHTML =
         '<div class="friend-left">' +
-          '<div class="friend-avatar" style="border-color:' + stk.color + '55;">' + stk.svg + '</div>' +
+          '<div class="friend-avatar" style="border-color:' + tier.color + '77;">' + avatarHtml + '</div>' +
           '<div class="friend-info">' +
-            '<div class="friend-name">' + escapeHtml(data.nickname || sCode) + '</div>' +
+            '<div class="friend-name">' + escapeHtml(data.nickname || sCode) + ' <span class="mono" style="font-size:11px;color:#fde047;">Lv.' + lv + '</span></div>' +
             '<div class="friend-meta">' +
               '<span class="mono" style="font-size:11px;color:var(--text-secondary);">#' + escapeHtml(sCode) + '</span>' +
               '<span class="friend-status-tag' + statusCls + '">' + statusText + '</span>' +
@@ -335,13 +611,34 @@
             '</svg>' +
             '<span class="friend-streak-num mono" style="color:' + (live.status !== "unlit" ? tier.color : "#9ca3af") + ';">' + live.streak + 'd</span>' +
           '</div>' +
-          '<button type="button" class="friend-del-btn" title="ลบเพื่อน" onclick="MonkFriends.removeFriend(\'' + sCode + '\')">✕</button>' +
+          '<button type="button" class="friend-del-btn" title="ลบเพื่อน" onclick="event.stopPropagation(); MonkFriends.removeFriend(\'' + sCode + '\')">✕</button>' +
         '</div>';
       container.appendChild(card);
     });
   }
 
-  // ติดตามคำขอเป็นเพื่อนที่ส่งเข้ามาหาเราแบบ Real-time
+  function openFriendDetail(rawCode) {
+    const code = safeCodeAttr(rawCode);
+    const data = friendsCache[code];
+    if (!data) return;
+
+    const live = evaluateFriendLiveStatus(data);
+    const mergedFriend = Object.assign({}, data, {
+      code: code,
+      streak: live.streak
+    });
+
+    const mount = document.getElementById("friendDetailCardMount");
+    if (mount) {
+      mount.innerHTML = buildPlayerCardHtml(mergedFriend, false);
+    }
+    document.getElementById("friendDetailModal").classList.add("open");
+  }
+
+  function closeFriendDetail() {
+    document.getElementById("friendDetailModal").classList.remove("open");
+  }
+
   function subscribeIncomingRequests() {
     if (incomingUnsub) {
       try { incomingUnsub(); } catch (e) {}
@@ -363,6 +660,7 @@
               fromCode: sender,
               fromNickname: d.fromNickname || sender,
               fromAvatar: d.fromAvatar || "bolt",
+              fromPhoto: d.fromPhoto || "",
               createdAt: d.createdAt || 0
             });
           }
@@ -375,7 +673,6 @@
       });
   }
 
-  // ติดตามสถานะคำขอที่เราส่งออกไปหาเพื่อน (ถ้าเพื่อนกดรับแอด จะย้ายเข้าเพื่อนอัตโนมัติ)
   function subscribeOutgoingRequests() {
     outgoingUnsubs.forEach(function (u) { try { u(); } catch (e) {} });
     outgoingUnsubs = [];
@@ -388,7 +685,6 @@
     sentCodes.forEach(function (rawCode) {
       const targetCode = safeCodeAttr(rawCode);
 
-      // ดึงชื่อเล่นของเพื่อนมาโชว์ระหว่างรอรับแอด
       window.db.collection("users").doc(targetCode).get().then(function (uDoc) {
         if (uDoc.exists) {
           outgoingProfiles[targetCode] = uDoc.data();
@@ -404,7 +700,6 @@
 
       const unsub = reqRef.onSnapshot(function (doc) {
         if (!doc.exists) {
-          // เพื่อนกดปฏิเสธ หรือคำขอถูกลบแล้ว
           if (sentCodes.indexOf(targetCode) !== -1) {
             sentCodes = sentCodes.filter(function (c) { return c !== targetCode; });
             saveCodeArray(SENT_REQ_KEY, sentCodes);
@@ -415,7 +710,6 @@
 
         const data = doc.data() || {};
         if (data.status === "accepted") {
-          // เพื่อนกดรับแอดแล้ว! ย้ายเข้าเพื่อนทันทีและลบใบคำขอที่ใช้งานเสร็จแล้ว
           sentCodes = sentCodes.filter(function (c) { return c !== targetCode; });
           saveCodeArray(SENT_REQ_KEY, sentCodes);
 
@@ -486,7 +780,6 @@
       return;
     }
 
-    // ถ้าเพื่อนคนนี้ส่งคำขอมาหาเราอยู่แล้ว ให้กดรับแอดอัตโนมัติเลย
     const alreadyIncoming = incomingRequests.some(function (r) { return r.fromCode === code; });
     if (alreadyIncoming) {
       inp.value = "";
@@ -505,7 +798,6 @@
       return;
     }
 
-    // ตรวจสอบว่ามีรหัสเพื่อนคนนี้อยู่จริงในระบบก่อนส่งคำขอ
     window.db.collection("users").doc(code).get().then(function (doc) {
       if (!doc.exists) {
         if (typeof showStreakToast === "function") {
@@ -525,6 +817,7 @@
           fromCode: profile.code,
           fromNickname: profile.nickname,
           fromAvatar: profile.avatar,
+          fromPhoto: isValidPhotoDataUrl(profile.photo) ? profile.photo : "",
           status: "pending",
           createdAt: Date.now()
         })
@@ -636,17 +929,132 @@
     subscribeIncomingRequests();
     subscribeOutgoingRequests();
     subscribeFriends();
-    if (typeof showStreakToast === "function") showStreakToast("🔄 อัปเดตคำขอและไฟสตรีคเพื่อนแล้ว", "#22d3ee");
+    if (typeof showStreakToast === "function") showStreakToast("🔄 อัปเดตข้อมูลผู้เล่นและเพื่อนแล้ว", "#22d3ee");
+  }
+
+  function copySpecificCode(codeStr) {
+    const clean = safeCodeAttr(codeStr || profile.code);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(clean).then(function () {
+        if (typeof showStreakToast === "function") showStreakToast("📋 คัดลอกรหัส " + clean + " แล้ว!", "#22d3ee");
+      });
+    } else {
+      if (typeof showStreakToast === "function") showStreakToast("รหัสคือ " + clean, "#22d3ee");
+    }
   }
 
   function copyMyCode() {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(profile.code).then(function () {
-        if (typeof showStreakToast === "function") showStreakToast("📋 คัดลอกรหัส " + profile.code + " แล้ว!", "#22d3ee");
-      });
-    } else {
-      if (typeof showStreakToast === "function") showStreakToast("รหัสของคุณคือ " + profile.code, "#22d3ee");
+    copySpecificCode(profile.code);
+  }
+
+  function updateModalPhotoPreview() {
+    const previewBox = document.getElementById("profilePhotoPreview");
+    const removeBtn = document.getElementById("removePhotoBtn");
+    if (previewBox) {
+      previewBox.innerHTML = buildAvatarInnerHtml(draftPhotoDataUrl, selectedAvatarKey);
     }
+    if (removeBtn) {
+      removeBtn.style.display = isValidPhotoDataUrl(draftPhotoDataUrl) ? "inline-flex" : "none";
+    }
+  }
+
+  function handlePhotoSelected(inputEl) {
+    if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+    const file = inputEl.files[0];
+
+    if (!file.type || file.type.indexOf("image/") !== 0) {
+      if (typeof showStreakToast === "function") showStreakToast("⚠️ กรุณาเลือกไฟล์รูปภาพเท่านั้น", "#f59e0b");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const img = new Image();
+      img.onload = function () {
+        const targetSize = 180;
+        const canvas = document.createElement("canvas");
+        canvas.width = targetSize;
+        canvas.height = targetSize;
+        const ctx = canvas.getContext("2d");
+
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+        draftPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+        updateModalPhotoPreview();
+        renderProfileAvatarPicker();
+        if (typeof showStreakToast === "function") showStreakToast("📷 ปรับขนาดรูปโปรไฟล์พร้อมใช้งานแล้ว!", "#22d3ee");
+      };
+      img.onerror = function () {
+        if (typeof showStreakToast === "function") showStreakToast("⚠️ โหลดรูปภาพไม่สำเร็จ ลองเลือกรูปอื่นครับ", "#f43f5e");
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    inputEl.value = "";
+  }
+
+  function clearDraftPhoto() {
+    draftPhotoDataUrl = "";
+    updateModalPhotoPreview();
+    renderProfileAvatarPicker();
+  }
+
+  function selectGender(g) {
+    draftGender = g;
+    document.querySelectorAll("#profileGenderGroup .gender-opt-btn").forEach(function (btn) {
+      btn.classList.toggle("selected", btn.dataset.gender === g);
+    });
+  }
+
+  function renderShowcasePicker() {
+    const box = document.getElementById("profileShowcasePicker");
+    if (!box || typeof TASK_STICKERS === "undefined") return;
+    box.innerHTML = "";
+    TASK_STICKERS.forEach(function (st) {
+      const isSel = draftShowcase.indexOf(st.key) !== -1;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sticker-opt-btn" + (isSel ? " selected" : "");
+      btn.innerHTML = st.svg;
+      btn.onclick = function () {
+        const idx = draftShowcase.indexOf(st.key);
+        if (idx !== -1) {
+          if (draftShowcase.length > 1) draftShowcase.splice(idx, 1);
+        } else {
+          if (draftShowcase.length >= 3) draftShowcase.shift();
+          draftShowcase.push(st.key);
+        }
+        renderShowcasePicker();
+      };
+      box.appendChild(btn);
+    });
+  }
+
+  function renderTagsPicker() {
+    const box = document.getElementById("profileTagsPicker");
+    if (!box) return;
+    box.innerHTML = "";
+    PRESET_TAGS.forEach(function (tag) {
+      const isSel = draftTags.indexOf(tag) !== -1;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cat-preset-chip" + (isSel ? " selected" : "");
+      btn.textContent = "#" + tag;
+      btn.onclick = function () {
+        const idx = draftTags.indexOf(tag);
+        if (idx !== -1) {
+          draftTags.splice(idx, 1);
+        } else {
+          if (draftTags.length >= 3) draftTags.shift();
+          draftTags.push(tag);
+        }
+        renderTagsPicker();
+      };
+      box.appendChild(btn);
+    });
   }
 
   function renderProfileAvatarPicker() {
@@ -656,10 +1064,12 @@
     TASK_STICKERS.forEach(function (st) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "sticker-opt-btn" + (selectedAvatarKey === st.key ? " selected" : "");
+      btn.className = "sticker-opt-btn" + (!isValidPhotoDataUrl(draftPhotoDataUrl) && selectedAvatarKey === st.key ? " selected" : "");
       btn.innerHTML = st.svg;
       btn.onclick = function () {
         selectedAvatarKey = st.key;
+        draftPhotoDataUrl = "";
+        updateModalPhotoPreview();
         renderProfileAvatarPicker();
       };
       box.appendChild(btn);
@@ -667,9 +1077,24 @@
   }
 
   function openProfileModal() {
+    injectPlayerCardStyles();
     const inp = document.getElementById("profileNicknameInput");
-    if (inp) inp.value = profile.nickname;
+    const titleInp = document.getElementById("profileTitleInput");
+    const sigInp = document.getElementById("profileSignatureInput");
+    if (inp) inp.value = profile.nickname || "";
+    if (titleInp) titleInp.value = profile.titleBadge || "";
+    if (sigInp) sigInp.value = profile.signature || "";
+
     selectedAvatarKey = profile.avatar || "bolt";
+    draftPhotoDataUrl = profile.photo || "";
+    draftGender = profile.gender || "male";
+    draftShowcase = Array.isArray(profile.showcase) && profile.showcase.length > 0 ? profile.showcase.slice(0, 3) : ["bolt", "dumbbell", "trophy"];
+    draftTags = Array.isArray(profile.tags) ? profile.tags.slice(0, 3) : [];
+
+    selectGender(draftGender);
+    updateModalPhotoPreview();
+    renderShowcasePicker();
+    renderTagsPicker();
     renderProfileAvatarPicker();
     document.getElementById("profileModal").classList.add("open");
   }
@@ -680,13 +1105,23 @@
 
   function saveProfileModal() {
     const inp = document.getElementById("profileNicknameInput");
+    const titleInp = document.getElementById("profileTitleInput");
+    const sigInp = document.getElementById("profileSignatureInput");
+
     const newName = inp ? inp.value.trim() : "";
     if (newName) profile.nickname = newName;
+    profile.gender = draftGender;
+    profile.titleBadge = titleInp ? titleInp.value.trim() : "";
+    profile.signature = sigInp ? sigInp.value.trim() : "";
+    profile.showcase = draftShowcase.slice(0, 3);
+    profile.tags = draftTags.slice(0, 3);
     profile.avatar = selectedAvatarKey;
+    profile.photo = isValidPhotoDataUrl(draftPhotoDataUrl) ? draftPhotoDataUrl : "";
+
     saveProfile();
     syncMyFlame(lastFlamePayload);
     closeProfileModal();
-    if (typeof showStreakToast === "function") showStreakToast("✓ บันทึกโปรไฟล์เรียบร้อย", "#34d399");
+    if (typeof showStreakToast === "function") showStreakToast("✓ บันทึกข้อมูลผู้เล่นเรียบร้อย", "#34d399");
   }
 
   window.MonkFriends = {
@@ -698,9 +1133,15 @@
     removeFriend: removeFriend,
     refreshFriends: refreshFriends,
     copyMyCode: copyMyCode,
+    copySpecificCode: copySpecificCode,
+    selectGender: selectGender,
+    handlePhotoSelected: handlePhotoSelected,
+    clearDraftPhoto: clearDraftPhoto,
     openProfileModal: openProfileModal,
     closeProfileModal: closeProfileModal,
     saveProfileModal: saveProfileModal,
+    openFriendDetail: openFriendDetail,
+    closeFriendDetail: closeFriendDetail,
     onTabOpened: function () {
       renderMyProfileUI();
       subscribeIncomingRequests();
