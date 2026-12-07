@@ -1,14 +1,39 @@
-// ระบบโปรไฟล์และแอดเพื่อน (ซิงก์เฉพาะข้อมูลสตรีคและสีไฟ ไม่ส่งข้อมูลภารกิจส่วนตัว)
+// ระบบโปรไฟล์และแอดเพื่อนแบบส่งคำขอ-รอรับแอด (ซิงก์เฉพาะข้อมูลสตรีคและสีไฟ)
 (function () {
   const PROFILE_KEY = "monk_mode_profile_v1";
   const FRIENDS_LIST_KEY = "monk_mode_friends_list_v1";
+  const SENT_REQ_KEY = "monk_mode_sent_requests_v1";
 
   let profile = loadProfile();
-  let friendCodes = loadFriendCodes();
+  let friendCodes = loadCodeArray(FRIENDS_LIST_KEY);
+  let sentCodes = loadCodeArray(SENT_REQ_KEY);
+
   let friendsCache = {};
-  let unsubscribers = [];
+  let incomingRequests = []; // [{ fromCode, fromNickname, fromAvatar, createdAt }]
+  let outgoingProfiles = {}; // { [targetCode]: { nickname, avatar } }
+
+  let friendUnsubs = [];
+  let outgoingUnsubs = [];
+  let incomingUnsub = null;
+
   let selectedAvatarKey = profile.avatar || "bolt";
   let lastFlamePayload = { streak: 0, todayPassed: false, lastLitDateKey: "" };
+
+  function injectRequestStyles() {
+    if (document.getElementById("monk-friends-req-style")) return;
+    const style = document.createElement("style");
+    style.id = "monk-friends-req-style";
+    style.textContent =
+      ".req-section-box { margin-bottom: 14px; }" +
+      ".req-section-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 800; color: #a5f3fc; padding: 0 4px 8px; }" +
+      ".req-card { background: linear-gradient(145deg, rgba(34, 211, 238, 0.13), rgba(139, 92, 246, 0.14)); border: 1.5px solid rgba(34, 211, 238, 0.5); border-radius: var(--radius-xl); padding: 13px 15px; margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 8px 24px rgba(6, 182, 212, 0.15); }" +
+      ".req-card.outgoing { background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(255, 255, 255, 0.18); box-shadow: none; }" +
+      ".req-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }" +
+      ".req-accept-btn { background: linear-gradient(135deg, var(--emerald), var(--cyan)); border: none; color: #04130d; font-size: 12px; font-weight: 800; padding: 7px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap; }" +
+      ".req-decline-btn { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.4); color: #fda4af; font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; }" +
+      ".req-cancel-btn { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--hairline); color: var(--text-secondary); font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; }";
+    document.head.appendChild(style);
+  }
 
   function generateFriendCode() {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -41,9 +66,9 @@
     localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
   }
 
-  function loadFriendCodes() {
+  function loadCodeArray(key) {
     try {
-      const raw = localStorage.getItem(FRIENDS_LIST_KEY);
+      const raw = localStorage.getItem(key);
       if (raw) {
         const arr = JSON.parse(raw);
         if (Array.isArray(arr)) return arr;
@@ -52,18 +77,22 @@
     return [];
   }
 
-  function saveFriendCodes() {
-    localStorage.setItem(FRIENDS_LIST_KEY, JSON.stringify(friendCodes));
+  function saveCodeArray(key, arr) {
+    localStorage.setItem(key, JSON.stringify(arr));
   }
 
   function normalizeCode(raw) {
     if (!raw) return "";
-    let clean = String(raw).trim().toUpperCase().replace(/[#\s]/g, "");
+    let clean = String(raw).trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
     if (!clean) return "";
     if (!clean.startsWith("MK-") && clean.length === 4) {
       clean = "MK-" + clean;
     }
     return clean;
+  }
+
+  function safeCodeAttr(code) {
+    return String(code || "").replace(/[^A-Z0-9-]/g, "");
   }
 
   function setSyncBadge(online) {
@@ -75,6 +104,16 @@
     } else {
       el.textContent = "● ออฟไลน์";
       el.style.color = "#fcd34d";
+    }
+  }
+
+  function updateDockBadge() {
+    const dockBtn = document.getElementById("dockFriends");
+    if (!dockBtn) return;
+    if (incomingRequests.length > 0) {
+      dockBtn.textContent = "👥 เพื่อน (" + incomingRequests.length + ")";
+    } else {
+      dockBtn.textContent = "👥 เพื่อน";
     }
   }
 
@@ -100,7 +139,6 @@
       return;
     }
 
-    // ส่งเฉพาะข้อมูลสาธารณะขึ้น Firestore (ไม่ส่งรายการภารกิจหรือบันทึก)
     window.db.collection("users").doc(profile.code).set({
       code: profile.code,
       nickname: profile.nickname,
@@ -137,31 +175,110 @@
   }
 
   function renderFriendsList() {
+    injectRequestStyles();
+    updateDockBadge();
+
     const container = document.getElementById("friendsListContainer");
     const countPill = document.getElementById("friendsCountPill");
     if (!container) return;
 
-    if (countPill) countPill.textContent = friendCodes.length + " คน";
+    if (countPill) {
+      countPill.textContent = friendCodes.length + " คน" + (incomingRequests.length > 0 ? " • +" + incomingRequests.length + " คำขอ" : "");
+    }
 
+    container.innerHTML = "";
+
+    // 1. กล่องคำขอเป็นเพื่อนที่ส่งเข้ามา (รอเรากดรับแอด)
+    if (incomingRequests.length > 0) {
+      const reqWrap = document.createElement("div");
+      reqWrap.className = "req-section-box";
+      reqWrap.innerHTML = '<div class="req-section-head"><span>📩 คำขอเป็นเพื่อนใหม่ (' + incomingRequests.length + ')</span><span>กดรับเพื่อแชร์สตรีค</span></div>';
+
+      incomingRequests.forEach(function (req) {
+        const sCode = safeCodeAttr(req.fromCode);
+        const stk = typeof getStickerObj === "function"
+          ? getStickerObj(req.fromAvatar || "bolt")
+          : { svg: "🔥", color: "#22d3ee" };
+
+        const card = document.createElement("div");
+        card.className = "req-card";
+        card.innerHTML =
+          '<div class="friend-left">' +
+            '<div class="friend-avatar" style="border-color:' + stk.color + '77;">' + stk.svg + '</div>' +
+            '<div class="friend-info">' +
+              '<div class="friend-name">' + escapeHtml(req.fromNickname || sCode) + '</div>' +
+              '<div class="friend-meta">' +
+                '<span class="mono" style="font-size:11px;color:var(--cyan-bright);">#' + escapeHtml(sCode) + '</span>' +
+                '<span class="friend-status-tag pending">ขอเป็นเพื่อนกับคุณ</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="req-actions">' +
+            '<button type="button" class="req-accept-btn" onclick="MonkFriends.acceptRequest(\'' + sCode + '\')">✓ รับแอด</button>' +
+            '<button type="button" class="req-decline-btn" onclick="MonkFriends.declineRequest(\'' + sCode + '\')">✕</button>' +
+          '</div>';
+        reqWrap.appendChild(card);
+      });
+
+      container.appendChild(reqWrap);
+    }
+
+    // 2. กล่องคำขอที่เราส่งออกไป (รอเพื่อนกดรับ)
+    if (sentCodes.length > 0) {
+      const outWrap = document.createElement("div");
+      outWrap.className = "req-section-box";
+      outWrap.innerHTML = '<div class="req-section-head" style="color:var(--text-secondary);"><span>⏳ คำขอที่ส่งไป (' + sentCodes.length + ')</span><span>รอเพื่อนกดรับแอด</span></div>';
+
+      sentCodes.forEach(function (code) {
+        const sCode = safeCodeAttr(code);
+        const info = outgoingProfiles[sCode] || {};
+        const stk = typeof getStickerObj === "function"
+          ? getStickerObj(info.avatar || "bolt")
+          : { svg: "⏳", color: "#9b96b8" };
+
+        const card = document.createElement("div");
+        card.className = "req-card outgoing";
+        card.innerHTML =
+          '<div class="friend-left">' +
+            '<div class="friend-avatar">' + stk.svg + '</div>' +
+            '<div class="friend-info">' +
+              '<div class="friend-name">' + escapeHtml(info.nickname || ("#" + sCode)) + '</div>' +
+              '<div class="friend-meta">' +
+                '<span class="mono" style="font-size:11px;color:var(--text-secondary);">#' + escapeHtml(sCode) + '</span>' +
+                '<span class="friend-status-tag">รออีกฝ่ายยืนยัน...</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="req-actions">' +
+            '<button type="button" class="req-cancel-btn" onclick="MonkFriends.cancelOutgoingRequest(\'' + sCode + '\')">ยกเลิก</button>' +
+          '</div>';
+        outWrap.appendChild(card);
+      });
+
+      container.appendChild(outWrap);
+    }
+
+    // 3. รายชื่อเพื่อนที่ยืนยันแล้ว
     if (friendCodes.length === 0) {
-      container.innerHTML =
-        '<div class="empty-tasks-card">' +
-          '<div class="empty-title">ยังไม่มีรายชื่อเพื่อน</div>' +
-          '<div class="empty-sub">คัดลอกรหัสของคุณส่งให้เพื่อน หรือกรอกรหัสเพื่อนด้านบนเพื่อดูสีไฟสตรีคของกันและกัน</div>' +
-        '</div>';
+      if (incomingRequests.length === 0 && sentCodes.length === 0) {
+        container.innerHTML =
+          '<div class="empty-tasks-card">' +
+            '<div class="empty-title">ยังไม่มีรายชื่อเพื่อน</div>' +
+            '<div class="empty-sub">คัดลอกรหัสของคุณส่งให้เพื่อน หรือกรอกรหัสเพื่อนด้านบนเพื่อส่งคำขอเป็นเพื่อน</div>' +
+          '</div>';
+      }
       return;
     }
 
-    // เรียงลำดับเพื่อนตามจำนวนวันสตรีคจากมากไปน้อย
     const sorted = friendCodes.slice().sort(function (a, b) {
       const sa = friendsCache[a] ? evaluateFriendLiveStatus(friendsCache[a]).streak : -1;
       const sb = friendsCache[b] ? evaluateFriendLiveStatus(friendsCache[b]).streak : -1;
       return sb - sa;
     });
 
-    container.innerHTML = "";
     sorted.forEach(function (code) {
-      const data = friendsCache[code];
+      const sCode = safeCodeAttr(code);
+      const data = friendsCache[sCode];
       const card = document.createElement("div");
       card.className = "friend-card";
 
@@ -170,12 +287,12 @@
           '<div class="friend-left">' +
             '<div class="friend-avatar"><span class="mono" style="font-size:11px;color:var(--text-dim);">?</span></div>' +
             '<div class="friend-info">' +
-              '<div class="friend-name mono">#' + escapeHtml(code) + '</div>' +
-              '<div class="friend-meta"><span class="friend-status-tag">กำลังโหลดข้อมูลหรือยังไม่พบผู้ใช้...</span></div>' +
+              '<div class="friend-name mono">#' + escapeHtml(sCode) + '</div>' +
+              '<div class="friend-meta"><span class="friend-status-tag">กำลังซิงก์ข้อมูล...</span></div>' +
             '</div>' +
           '</div>' +
           '<div class="friend-right">' +
-            '<button class="friend-del-btn" title="ลบเพื่อน" onclick="MonkFriends.removeFriend(\'' + code + '\')">✕</button>' +
+            '<button type="button" class="friend-del-btn" title="ลบเพื่อน" onclick="MonkFriends.removeFriend(\'' + sCode + '\')">✕</button>' +
           '</div>';
         container.appendChild(card);
         return;
@@ -204,9 +321,9 @@
         '<div class="friend-left">' +
           '<div class="friend-avatar" style="border-color:' + stk.color + '55;">' + stk.svg + '</div>' +
           '<div class="friend-info">' +
-            '<div class="friend-name">' + escapeHtml(data.nickname || code) + '</div>' +
+            '<div class="friend-name">' + escapeHtml(data.nickname || sCode) + '</div>' +
             '<div class="friend-meta">' +
-              '<span class="mono" style="font-size:11px;color:var(--text-secondary);">#' + escapeHtml(code) + '</span>' +
+              '<span class="mono" style="font-size:11px;color:var(--text-secondary);">#' + escapeHtml(sCode) + '</span>' +
               '<span class="friend-status-tag' + statusCls + '">' + statusText + '</span>' +
             '</div>' +
           '</div>' +
@@ -218,22 +335,121 @@
             '</svg>' +
             '<span class="friend-streak-num mono" style="color:' + (live.status !== "unlit" ? tier.color : "#9ca3af") + ';">' + live.streak + 'd</span>' +
           '</div>' +
-          '<button class="friend-del-btn" title="ลบเพื่อน" onclick="MonkFriends.removeFriend(\'' + code + '\')">✕</button>' +
+          '<button type="button" class="friend-del-btn" title="ลบเพื่อน" onclick="MonkFriends.removeFriend(\'' + sCode + '\')">✕</button>' +
         '</div>';
       container.appendChild(card);
     });
   }
 
+  // ติดตามคำขอเป็นเพื่อนที่ส่งเข้ามาหาเราแบบ Real-time
+  function subscribeIncomingRequests() {
+    if (incomingUnsub) {
+      try { incomingUnsub(); } catch (e) {}
+      incomingUnsub = null;
+    }
+    if (!window.db) return;
+
+    incomingUnsub = window.db
+      .collection("users")
+      .doc(profile.code)
+      .collection("requests")
+      .onSnapshot(function (snap) {
+        const list = [];
+        snap.forEach(function (doc) {
+          const d = doc.data() || {};
+          const sender = safeCodeAttr(d.fromCode || doc.id);
+          if (d.status === "pending" && sender && friendCodes.indexOf(sender) === -1) {
+            list.push({
+              fromCode: sender,
+              fromNickname: d.fromNickname || sender,
+              fromAvatar: d.fromAvatar || "bolt",
+              createdAt: d.createdAt || 0
+            });
+          }
+        });
+        list.sort(function (a, b) { return b.createdAt - a.createdAt; });
+        incomingRequests = list;
+        renderFriendsList();
+      }, function (err) {
+        console.warn("Incoming requests listener error:", err);
+      });
+  }
+
+  // ติดตามสถานะคำขอที่เราส่งออกไปหาเพื่อน (ถ้าเพื่อนกดรับแอด จะย้ายเข้าเพื่อนอัตโนมัติ)
+  function subscribeOutgoingRequests() {
+    outgoingUnsubs.forEach(function (u) { try { u(); } catch (e) {} });
+    outgoingUnsubs = [];
+
+    if (!window.db || sentCodes.length === 0) {
+      renderFriendsList();
+      return;
+    }
+
+    sentCodes.forEach(function (rawCode) {
+      const targetCode = safeCodeAttr(rawCode);
+
+      // ดึงชื่อเล่นของเพื่อนมาโชว์ระหว่างรอรับแอด
+      window.db.collection("users").doc(targetCode).get().then(function (uDoc) {
+        if (uDoc.exists) {
+          outgoingProfiles[targetCode] = uDoc.data();
+          renderFriendsList();
+        }
+      }).catch(function () {});
+
+      const reqRef = window.db
+        .collection("users")
+        .doc(targetCode)
+        .collection("requests")
+        .doc(profile.code);
+
+      const unsub = reqRef.onSnapshot(function (doc) {
+        if (!doc.exists) {
+          // เพื่อนกดปฏิเสธ หรือคำขอถูกลบแล้ว
+          if (sentCodes.indexOf(targetCode) !== -1) {
+            sentCodes = sentCodes.filter(function (c) { return c !== targetCode; });
+            saveCodeArray(SENT_REQ_KEY, sentCodes);
+            renderFriendsList();
+          }
+          return;
+        }
+
+        const data = doc.data() || {};
+        if (data.status === "accepted") {
+          // เพื่อนกดรับแอดแล้ว! ย้ายเข้าเพื่อนทันทีและลบใบคำขอที่ใช้งานเสร็จแล้ว
+          sentCodes = sentCodes.filter(function (c) { return c !== targetCode; });
+          saveCodeArray(SENT_REQ_KEY, sentCodes);
+
+          if (friendCodes.indexOf(targetCode) === -1) {
+            friendCodes.push(targetCode);
+            saveCodeArray(FRIENDS_LIST_KEY, friendCodes);
+            if (typeof showStreakToast === "function") {
+              showStreakToast("🎉 #" + targetCode + " รับแอดเป็นเพื่อนแล้ว!", "#34d399");
+            }
+          }
+
+          reqRef.delete().catch(function () {});
+          subscribeFriends();
+          renderFriendsList();
+        }
+      }, function (err) {
+        console.warn("Outgoing request listener error:", err);
+      });
+
+      outgoingUnsubs.push(unsub);
+    });
+  }
+
   function subscribeFriends() {
-    unsubscribers.forEach(function (unsub) { try { unsub(); } catch (e) {} });
-    unsubscribers = [];
+    friendUnsubs.forEach(function (unsub) { try { unsub(); } catch (e) {} });
+    friendUnsubs = [];
 
     if (!window.db || friendCodes.length === 0) {
       renderFriendsList();
       return;
     }
 
-    friendCodes.forEach(function (code) {
+    friendCodes.forEach(function (rawCode) {
+      const code = safeCodeAttr(rawCode);
       const unsub = window.db.collection("users").doc(code).onSnapshot(function (doc) {
         if (doc.exists) {
           friendsCache[code] = doc.data();
@@ -244,7 +460,7 @@
       }, function (err) {
         console.warn("Friend listener error:", err);
       });
-      unsubscribers.push(unsub);
+      friendUnsubs.push(unsub);
     });
   }
 
@@ -265,30 +481,162 @@
     }
 
     if (friendCodes.indexOf(code) !== -1) {
-      if (typeof showStreakToast === "function") showStreakToast("✓ มีเพื่อนคนนี้อยู่ในรายการแล้ว", "#22d3ee");
+      if (typeof showStreakToast === "function") showStreakToast("✓ เป็นเพื่อนกับ #" + code + " อยู่แล้ว", "#22d3ee");
       inp.value = "";
       return;
     }
 
-    friendCodes.push(code);
-    saveFriendCodes();
-    inp.value = "";
-    subscribeFriends();
-    renderFriendsList();
-    if (typeof showStreakToast === "function") showStreakToast("🤝 เพิ่มเพื่อน #" + code + " แล้ว!", "#34d399");
+    // ถ้าเพื่อนคนนี้ส่งคำขอมาหาเราอยู่แล้ว ให้กดรับแอดอัตโนมัติเลย
+    const alreadyIncoming = incomingRequests.some(function (r) { return r.fromCode === code; });
+    if (alreadyIncoming) {
+      inp.value = "";
+      acceptRequest(code);
+      return;
+    }
+
+    if (sentCodes.indexOf(code) !== -1) {
+      if (typeof showStreakToast === "function") showStreakToast("⏳ ส่งคำขอไปที่ #" + code + " แล้ว รอเพื่อนกดรับแอด", "#fcd34d");
+      inp.value = "";
+      return;
+    }
+
+    if (!window.db) {
+      if (typeof showStreakToast === "function") showStreakToast("⚠️ ยังเชื่อมต่อออนไลน์ไม่ได้ กรุณาลองใหม่", "#f43f5e");
+      return;
+    }
+
+    // ตรวจสอบว่ามีรหัสเพื่อนคนนี้อยู่จริงในระบบก่อนส่งคำขอ
+    window.db.collection("users").doc(code).get().then(function (doc) {
+      if (!doc.exists) {
+        if (typeof showStreakToast === "function") {
+          showStreakToast("❌ ไม่พบรหัส #" + code + " (ให้เพื่อนเปิดเว็บ 1 ครั้งก่อน)", "#f43f5e");
+        }
+        return;
+      }
+
+      outgoingProfiles[code] = doc.data();
+
+      return window.db
+        .collection("users")
+        .doc(code)
+        .collection("requests")
+        .doc(profile.code)
+        .set({
+          fromCode: profile.code,
+          fromNickname: profile.nickname,
+          fromAvatar: profile.avatar,
+          status: "pending",
+          createdAt: Date.now()
+        })
+        .then(function () {
+          if (sentCodes.indexOf(code) === -1) {
+            sentCodes.push(code);
+            saveCodeArray(SENT_REQ_KEY, sentCodes);
+          }
+          inp.value = "";
+          subscribeOutgoingRequests();
+          renderFriendsList();
+          if (typeof showStreakToast === "function") {
+            showStreakToast("📨 ส่งคำขอไปที่ #" + code + " แล้ว รอเพื่อนกดรับ!", "#22d3ee");
+          }
+        });
+    }).catch(function (err) {
+      console.warn("Send friend request error:", err);
+      if (typeof showStreakToast === "function") showStreakToast("❌ ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง", "#f43f5e");
+    });
   }
 
-  function removeFriend(code) {
+  function acceptRequest(rawFromCode) {
+    const fromCode = safeCodeAttr(rawFromCode);
+    if (!fromCode) return;
+
+    if (friendCodes.indexOf(fromCode) === -1) {
+      friendCodes.push(fromCode);
+      saveCodeArray(FRIENDS_LIST_KEY, friendCodes);
+    }
+
+    sentCodes = sentCodes.filter(function (c) { return c !== fromCode; });
+    saveCodeArray(SENT_REQ_KEY, sentCodes);
+    incomingRequests = incomingRequests.filter(function (r) { return r.fromCode !== fromCode; });
+
+    subscribeFriends();
+    renderFriendsList();
+
+    if (window.db) {
+      window.db
+        .collection("users")
+        .doc(profile.code)
+        .collection("requests")
+        .doc(fromCode)
+        .set({ status: "accepted", acceptedAt: Date.now() }, { merge: true })
+        .catch(function (err) { console.warn("Accept error:", err); });
+    }
+
+    if (typeof showStreakToast === "function") {
+      showStreakToast("🤝 รับแอด #" + fromCode + " เป็นเพื่อนแล้ว!", "#34d399");
+    }
+  }
+
+  function declineRequest(rawFromCode) {
+    const fromCode = safeCodeAttr(rawFromCode);
+    if (!fromCode) return;
+
+    incomingRequests = incomingRequests.filter(function (r) { return r.fromCode !== fromCode; });
+    renderFriendsList();
+
+    if (window.db) {
+      window.db
+        .collection("users")
+        .doc(profile.code)
+        .collection("requests")
+        .doc(fromCode)
+        .delete()
+        .catch(function () {});
+    }
+
+    if (typeof showStreakToast === "function") {
+      showStreakToast("ปฏิเสธคำขอจาก #" + fromCode + " แล้ว", "#9b96b8");
+    }
+  }
+
+  function cancelOutgoingRequest(rawTargetCode) {
+    const targetCode = safeCodeAttr(rawTargetCode);
+    if (!targetCode) return;
+
+    sentCodes = sentCodes.filter(function (c) { return c !== targetCode; });
+    saveCodeArray(SENT_REQ_KEY, sentCodes);
+    subscribeOutgoingRequests();
+    renderFriendsList();
+
+    if (window.db) {
+      window.db
+        .collection("users")
+        .doc(targetCode)
+        .collection("requests")
+        .doc(profile.code)
+        .delete()
+        .catch(function () {});
+    }
+
+    if (typeof showStreakToast === "function") {
+      showStreakToast("ยกเลิกคำขอที่ส่งไป #" + targetCode + " แล้ว", "#9b96b8");
+    }
+  }
+
+  function removeFriend(rawCode) {
+    const code = safeCodeAttr(rawCode);
     friendCodes = friendCodes.filter(function (c) { return c !== code; });
     delete friendsCache[code];
-    saveFriendCodes();
+    saveCodeArray(FRIENDS_LIST_KEY, friendCodes);
     subscribeFriends();
     renderFriendsList();
   }
 
   function refreshFriends() {
+    subscribeIncomingRequests();
+    subscribeOutgoingRequests();
     subscribeFriends();
-    if (typeof showStreakToast === "function") showStreakToast("🔄 อัปเดตไฟสตรีคเพื่อนแล้ว", "#22d3ee");
+    if (typeof showStreakToast === "function") showStreakToast("🔄 อัปเดตคำขอและไฟสตรีคเพื่อนแล้ว", "#22d3ee");
   }
 
   function copyMyCode() {
@@ -344,6 +692,9 @@
   window.MonkFriends = {
     syncMyFlame: syncMyFlame,
     addFriendFromInput: addFriendFromInput,
+    acceptRequest: acceptRequest,
+    declineRequest: declineRequest,
+    cancelOutgoingRequest: cancelOutgoingRequest,
     removeFriend: removeFriend,
     refreshFriends: refreshFriends,
     copyMyCode: copyMyCode,
@@ -352,10 +703,14 @@
     saveProfileModal: saveProfileModal,
     onTabOpened: function () {
       renderMyProfileUI();
+      subscribeIncomingRequests();
+      subscribeOutgoingRequests();
       subscribeFriends();
     }
   };
 
   renderMyProfileUI();
+  subscribeIncomingRequests();
+  subscribeOutgoingRequests();
   subscribeFriends();
 })();
