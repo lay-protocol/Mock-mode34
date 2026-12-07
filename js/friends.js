@@ -33,6 +33,7 @@
   let draftGender = profile.gender || "male";
   let draftShowcase = Array.isArray(profile.showcase) ? profile.showcase.slice(0, 3) : ["bolt", "dumbbell", "trophy"];
   let draftTags = Array.isArray(profile.tags) ? profile.tags.slice(0, 3) : [];
+  let flameSvgUid = 0;
 
   let lastFlamePayload = {
     streak: 0,
@@ -47,11 +48,144 @@
     disciplineScore: 80
   };
 
+  function getUiIcon(name, size, color) {
+    const s = size || 16;
+    const c = color || "currentColor";
+    const base = 'width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-3px;flex-shrink:0;"';
+
+    switch (name) {
+      case "pencil":
+        return '<svg ' + base + '><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="m15 5 3 3"/></svg>';
+      case "copy":
+        return '<svg ' + base + '><rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      case "gear":
+        return '<svg ' + base + '><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.15.17.03.35.05.53.05H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
+      case "shield":
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" style="display:inline-block;vertical-align:-3px;flex-shrink:0;"><path d="M12 2.5L4.5 5.8v5.6c0 5.1 3.2 9.8 7.5 11.1 4.3-1.3 7.5-6 7.5-11.1V5.8L12 2.5Z" fill="#fde047" fill-opacity="0.22" stroke="#fde047" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 12.2l1.8 1.8 3.6-3.8" stroke="#ecfdf5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      case "chevronRight":
+        return '<svg ' + base + '><path d="m9 6 6 6-6 6"/></svg>';
+      case "users":
+        return '<svg ' + base + '><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+      case "userPlus":
+        return '<svg ' + base + '><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>';
+      case "inbox":
+        return '<svg ' + base + '><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
+      case "clock":
+        return '<svg ' + base + '><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+      case "check":
+        return '<svg ' + base + ' stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>';
+      case "close":
+        return '<svg ' + base + ' stroke-width="2.4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+      case "camera":
+        return '<svg ' + base + '><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+      case "refresh":
+        return '<svg ' + base + '><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
+      case "flameMini":
+        return buildHeroFlameSvg(1, s, Math.round(s * 1.15));
+      case "flameOff":
+        return buildHeroFlameSvg(0, s, Math.round(s * 1.15));
+      default:
+        return "";
+    }
+  }
+
+  function buildHeroFlameSvg(streak, width, height) {
+    const s = Number(streak) || 0;
+    const uid = "rpFlameGrad_" + (++flameSvgUid);
+    const coreUid = "rpFlameCore_" + flameSvgUid;
+
+    let c1 = "#94a3b8", c2 = "#64748b", c3 = "#334155", core = "#cbd5e1", glow = "none";
+    if (s >= 30) {
+      c1 = "#a5f3fc"; c2 = "#22d3ee"; c3 = "#2563eb"; core = "#ffffff";
+      glow = "drop-shadow(0 0 8px rgba(34,211,238,0.85))";
+    } else if (s >= 10) {
+      c1 = "#f9a8d4"; c2 = "#ec4899"; c3 = "#9d174d"; core = "#fdf2f8";
+      glow = "drop-shadow(0 0 8px rgba(236,72,153,0.85))";
+    } else if (s >= 3) {
+      c1 = "#fda4af"; c2 = "#f43f5e"; c3 = "#9f1239"; core = "#ffe4e6";
+      glow = "drop-shadow(0 0 8px rgba(244,63,94,0.85))";
+    } else if (s >= 1) {
+      c1 = "#fde047"; c2 = "#fb923c"; c3 = "#ea580c"; core = "#fef9c3";
+      glow = "drop-shadow(0 0 8px rgba(251,146,60,0.85))";
+    }
+
+    return (
+      '<svg width="' + width + '" height="' + height + '" viewBox="0 0 24 28" style="display:inline-block;vertical-align:middle;flex-shrink:0;filter:' + glow + ';' + (s <= 0 ? 'opacity:0.45;' : '') + '">' +
+        '<defs>' +
+          '<linearGradient id="' + uid + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+            '<stop offset="0%" stop-color="' + c1 + '"/>' +
+            '<stop offset="52%" stop-color="' + c2 + '"/>' +
+            '<stop offset="100%" stop-color="' + c3 + '"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="' + coreUid + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+            '<stop offset="0%" stop-color="' + core + '" stop-opacity="0.95"/>' +
+            '<stop offset="100%" stop-color="' + c2 + '" stop-opacity="0.22"/>' +
+          '</linearGradient>' +
+        '</defs>' +
+        '<path fill="url(#' + uid + ')" d="M13.2 1.8C13.8 6.2 10.8 8.9 8.6 11.4C5.9 14.3 3.6 17.4 3.6 21.6C3.6 26.6 7.4 28 12 28C16.6 28 20.4 26.6 20.4 21.6C20.4 17 17.7 13.7 15.7 11.1C15.1 10.4 14.6 9.7 14.2 9C13.8 10.9 12.7 12.1 11.6 12.7C12.5 9.6 14 5.9 13.2 1.8Z"/>' +
+        '<path fill="url(#' + coreUid + ')" d="M12.3 13.5C12.6 15.8 11.1 17.4 9.9 18.8C8.6 20.3 7.6 21.9 7.6 24.1C7.6 26.5 9.5 27.3 12 27.3C14.5 27.3 16.4 26.5 16.4 24.1C16.4 21.7 15.1 20 14 18.6C13.5 19.6 12.8 20.2 12.1 20.6C12.6 18.9 13.1 16.3 12.3 13.5Z"/>' +
+      '</svg>'
+    );
+  }
+
+  function replaceEmojisInElement(rootEl) {
+    if (!rootEl || typeof document.createTreeWalker === "undefined") return;
+    const map = {
+      "✏️": function () { return getUiIcon("pencil", 14, "currentColor"); },
+      "✏": function () { return getUiIcon("pencil", 14, "currentColor"); },
+      "📋": function () { return getUiIcon("copy", 14, "currentColor"); },
+      "⚙️": function () { return getUiIcon("gear", 15, "currentColor"); },
+      "⚙": function () { return getUiIcon("gear", 15, "currentColor"); },
+      "🛡️": function () { return getUiIcon("shield", 15, "currentColor"); },
+      "🛡": function () { return getUiIcon("shield", 15, "currentColor"); },
+      "🔥": function () { return getUiIcon("flameMini", 15, "#fb923c"); },
+      "➕": function () { return getUiIcon("userPlus", 15, "#38bdf8"); },
+      "📷": function () { return getUiIcon("camera", 15, "#38bdf8"); },
+      "👥": function () { return getUiIcon("users", 15, "currentColor"); },
+      "📩": function () { return getUiIcon("inbox", 15, "#38bdf8"); },
+      "⏳": function () { return getUiIcon("clock", 14, "#fcd34d"); },
+      "🌑": function () { return getUiIcon("flameOff", 14, "#94a3b8"); },
+      "🔄": function () { return getUiIcon("refresh", 14, "currentColor"); }
+    };
+    const regex = /(✏️|✏|📋|⚙️|⚙|🛡️|🛡|🔥|➕|📷|👥|📩|⏳|🌑|🔄)/g;
+    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null, false);
+    const targets = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      const pTag = node.parentNode ? node.parentNode.nodeName : "";
+      if (pTag === "SCRIPT" || pTag === "STYLE" || pTag === "TEXTAREA" || pTag === "INPUT") continue;
+      if (node.nodeValue && regex.test(node.nodeValue)) {
+        targets.push(node);
+      }
+      regex.lastIndex = 0;
+    }
+
+    targets.forEach(function (txtNode) {
+      const parts = txtNode.nodeValue.split(regex);
+      const frag = document.createDocumentFragment();
+      parts.forEach(function (part) {
+        if (!part) return;
+        if (map[part]) {
+          const span = document.createElement("span");
+          span.className = "rp-inline-svg-ico";
+          span.innerHTML = map[part]();
+          frag.appendChild(span);
+        } else {
+          frag.appendChild(document.createTextNode(part));
+        }
+      });
+      if (txtNode.parentNode) {
+        txtNode.parentNode.replaceChild(frag, txtNode);
+      }
+    });
+  }
+
   function injectPlayerCardStyles() {
     if (document.getElementById("monk-player-card-style")) return;
     const style = document.createElement("style");
     style.id = "monk-player-card-style";
     style.textContent =
+      ".rp-inline-svg-ico { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-right: 3px; }" +
       ".rp-card { background: linear-gradient(180deg, #1b2847 0%, #151e38 48%, #10162b 100%); border: 1.5px solid rgba(125, 162, 224, 0.35); border-radius: 18px; overflow: hidden; box-shadow: 0 18px 42px rgba(4, 7, 18, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14); margin-bottom: 14px; color: #f1f5f9; }" +
       ".rp-topbar { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; background: linear-gradient(90deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 75, 0.75)); border-bottom: 1px solid rgba(148, 163, 184, 0.16); }" +
       ".rp-top-title { font-size: 15px; font-weight: 800; color: #f8fafc; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }" +
@@ -67,22 +201,22 @@
       ".rp-name-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }" +
       ".rp-gender-icon { font-size: 16px; font-weight: 900; line-height: 1; }" +
       ".rp-player-name { font-size: 18px; font-weight: 800; color: #ffffff; letter-spacing: 0.02em; word-break: break-word; }" +
-      ".rp-code-sub { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 11px; color: #93c5fd; background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(147, 197, 253, 0.25); padding: 3px 8px; border-radius: 6px; cursor: pointer; }" +
-      ".rp-big-flame-box { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 84px; padding: 8px 10px; border-radius: 14px; background: radial-gradient(circle at 50% 35%, rgba(251, 146, 60, 0.22), rgba(10, 15, 30, 0.88)); border: 1.5px solid rgba(251, 191, 36, 0.48); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14); flex-shrink: 0; }" +
-      ".rp-big-flame-top { display: flex; align-items: center; gap: 4px; }" +
+      ".rp-code-sub { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: #93c5fd; background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(147, 197, 253, 0.25); padding: 3px 8px; border-radius: 6px; cursor: pointer; }" +
+      ".rp-big-flame-box { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 88px; padding: 8px 11px; border-radius: 14px; background: radial-gradient(circle at 50% 35%, rgba(251, 146, 60, 0.22), rgba(10, 15, 30, 0.88)); border: 1.5px solid rgba(251, 191, 36, 0.48); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14); flex-shrink: 0; }" +
+      ".rp-big-flame-top { display: flex; align-items: center; justify-content: center; gap: 5px; }" +
       ".rp-big-flame-num { font-size: 24px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }" +
-      ".rp-big-flame-unit { font-size: 10.5px; font-weight: 800; color: #cbd5e1; margin-top: 3px; letter-spacing: 0.02em; }" +
-      ".rp-gear-btn { width: 32px; height: 32px; border-radius: 9px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #cbd5e1; font-size: 15px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }" +
-      ".rp-ribbon-banner { margin-top: 12px; background: linear-gradient(90deg, rgba(16, 118, 86, 0.92), rgba(20, 148, 108, 0.85) 65%, rgba(16, 118, 86, 0.4)); border: 1px solid rgba(52, 211, 153, 0.55); border-radius: 8px; padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 4px 12px rgba(6, 78, 59, 0.4); cursor: pointer; }" +
+      ".rp-big-flame-unit { font-size: 10.5px; font-weight: 800; color: #cbd5e1; margin-top: 4px; letter-spacing: 0.02em; }" +
+      ".rp-gear-btn { width: 32px; height: 32px; border-radius: 9px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #cbd5e1; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }" +
+      ".rp-ribbon-banner { margin-top: 12px; background: linear-gradient(90deg, rgba(16, 118, 86, 0.92), rgba(20, 148, 108, 0.85) 65%, rgba(16, 118, 86, 0.4)); border: 1px solid rgba(52, 211, 153, 0.55); border-radius: 8px; padding: 7px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 4px 12px rgba(6, 78, 59, 0.4); cursor: pointer; }" +
       ".rp-ribbon-left { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #ecfdf5; }" +
-      ".rp-ribbon-arrow { color: #fde047; font-weight: 900; font-size: 14px; }" +
+      ".rp-ribbon-arrow { color: #fde047; display: inline-flex; align-items: center; }" +
       ".rp-signature-bar { margin-top: 8px; background: rgba(11, 17, 34, 0.72); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #cbd5e1; cursor: pointer; }" +
       ".rp-showcase-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-top: 1px solid rgba(148, 163, 184, 0.14); border-bottom: 1px solid rgba(148, 163, 184, 0.14); background: rgba(13, 19, 38, 0.45); }" +
       ".rp-showcase-label { font-size: 13px; font-weight: 700; color: #cbd5e1; }" +
       ".rp-showcase-slots { display: flex; align-items: center; gap: 10px; }" +
       ".rp-hero-slot { position: relative; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.92)); border: 2px solid #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.28); display: flex; align-items: center; justify-content: center; }" +
       ".rp-slot-crown { position: absolute; top: -5px; right: -4px; background: #10b981; color: #04130d; font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 6px; border: 1px solid #ecfdf5; }" +
-      ".rp-edit-pencil { background: transparent; border: none; color: #94a3b8; font-size: 15px; cursor: pointer; padding: 4px; }" +
+      ".rp-edit-pencil { background: rgba(255,255,255,0.06); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 8px; color: #cbd5e1; cursor: pointer; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; }" +
       ".rp-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 14px 10px 12px; text-align: center; position: relative; }" +
       ".rp-stat-col { display: flex; flex-direction: column; align-items: center; }" +
       ".rp-crest-box { width: 58px; height: 54px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }" +
@@ -92,7 +226,7 @@
       ".rp-tags-bar { padding: 10px 14px; border-top: 1px solid rgba(148, 163, 184, 0.14); display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; background: rgba(11, 17, 34, 0.4); cursor: pointer; }" +
       ".rp-tag-pill { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: #bae6fd; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }" +
       ".rp-bottom-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 14px 14px; background: rgba(10, 15, 29, 0.65); }" +
-      ".rp-action-btn { background: linear-gradient(180deg, #3b5998 0%, #263c6e 100%); border: 1px solid rgba(147, 197, 253, 0.45); border-radius: 8px; padding: 9px 10px; color: #f8fafc; font-size: 13px; font-weight: 800; cursor: pointer; text-align: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2); }" +
+      ".rp-action-btn { background: linear-gradient(180deg, #3b5998 0%, #263c6e 100%); border: 1px solid rgba(147, 197, 253, 0.45); border-radius: 8px; padding: 9px 10px; color: #f8fafc; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2); }" +
       ".rp-action-btn.gold { background: linear-gradient(180deg, #4b6cb7 0%, #2b4480 100%); border-color: rgba(253, 224, 71, 0.5); }" +
       ".photo-upload-box { display: flex; align-items: center; gap: 14px; background: rgba(9, 8, 18, 0.72); border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 12px; }" +
       ".photo-preview-square { width: 68px; height: 68px; border-radius: 10px; background: #1e293b; border: 2px solid #94a3b8; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }" +
@@ -108,8 +242,8 @@
       ".req-card { background: linear-gradient(145deg, rgba(34, 211, 238, 0.13), rgba(139, 92, 246, 0.14)); border: 1.5px solid rgba(34, 211, 238, 0.5); border-radius: var(--radius-xl); padding: 13px 15px; margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }" +
       ".req-card.outgoing { background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(255, 255, 255, 0.18); }" +
       ".req-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }" +
-      ".req-accept-btn { background: linear-gradient(135deg, var(--emerald), var(--cyan)); border: none; color: #04130d; font-size: 12px; font-weight: 800; padding: 7px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap; }" +
-      ".req-decline-btn { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.4); color: #fda4af; font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; }" +
+      ".req-accept-btn { background: linear-gradient(135deg, var(--emerald), var(--cyan)); border: none; color: #04130d; font-size: 12px; font-weight: 800; padding: 7px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }" +
+      ".req-decline-btn { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.4); color: #fda4af; font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }" +
       ".req-cancel-btn { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--hairline); color: var(--text-secondary); font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; }";
     document.head.appendChild(style);
   }
@@ -181,7 +315,7 @@
     if (typeof getStickerObj === "function") {
       return getStickerObj(avatarKey || "bolt").svg;
     }
-    return "🔥";
+    return buildHeroFlameSvg(1, 34, 40);
   }
 
   function buildRankCrestSvg(tierLevel, centerRoman) {
@@ -215,6 +349,15 @@
     return '<span class="rp-gender-icon" style="color:#38bdf8;">♂</span>';
   }
 
+  function getFlameThemeColor(streak) {
+    const s = Number(streak) || 0;
+    if (s >= 30) return "#22d3ee";
+    if (s >= 10) return "#ec4899";
+    if (s >= 3) return "#f43f5e";
+    if (s >= 1) return "#fb923c";
+    return "#94a3b8";
+  }
+
   function buildPlayerCardHtml(pData, isSelf) {
     const nickname = pData.nickname || pData.code || "นักรบ";
     const code = safeCodeAttr(pData.code || "");
@@ -228,14 +371,13 @@
 
     const curTier = typeof getTierForStreak === "function"
       ? getTierForStreak(streak)
-      : { level: 0, name: "เริ่มต้น", gradId: "flameGray", color: "#fb923c" };
+      : { level: 0, name: "เริ่มต้น" };
     const maxTier = typeof getTierForStreak === "function"
       ? getTierForStreak(maxStreak)
       : { level: 0, name: "เริ่มต้น" };
 
     const isLit = streak > 0;
-    const flameColor = (isLit && curTier.color) ? curTier.color : (isLit ? "#fb923c" : "#94a3b8");
-    const flameGradId = curTier.gradId || "flameOrange";
+    const flameColor = getFlameThemeColor(streak);
 
     const ribbonText = (pData.titleBadge && pData.titleBadge.trim())
       ? pData.titleBadge.trim()
@@ -254,7 +396,9 @@
     const emblemRoman = romanTiers[Math.min(6, Math.max(1, curTier.level || 1))];
 
     const showcaseHtml = showcaseList.map(function (sKey) {
-      const stk = typeof getStickerObj === "function" ? getStickerObj(sKey) : { svg: "🔥" };
+      const stk = typeof getStickerObj === "function"
+        ? getStickerObj(sKey)
+        : { svg: buildHeroFlameSvg(1, 24, 28) };
       return '<div class="rp-hero-slot">' + stk.svg + '<span class="rp-slot-crown">★</span></div>';
     }).join("");
 
@@ -267,25 +411,23 @@
       : '';
 
     const topRightActionBtn = isSelf
-      ? '<button type="button" class="rp-gear-btn" onclick="MonkFriends.openProfileModal()" title="ตั้งค่าโปรไฟล์">⚙️</button>'
-      : '<button type="button" class="rp-gear-btn" onclick="MonkFriends.closeFriendDetail()" title="ปิด">✕</button>';
+      ? '<button type="button" class="rp-gear-btn" onclick="MonkFriends.openProfileModal()" title="ตั้งค่าโปรไฟล์">' + getUiIcon("gear", 16, "#cbd5e1") + '</button>'
+      : '<button type="button" class="rp-gear-btn" onclick="MonkFriends.closeFriendDetail()" title="ปิด">' + getUiIcon("close", 16, "#cbd5e1") + '</button>';
 
     const bigFlameBoxHtml =
-      '<div class="rp-big-flame-box" style="border-color:' + flameColor + '88;background:radial-gradient(circle at 50% 35%, ' + flameColor + '33, rgba(10, 15, 30, 0.9));">' +
+      '<div class="rp-big-flame-box" style="border-color:' + flameColor + '88;background:radial-gradient(circle at 50% 35%, ' + flameColor + '33, rgba(10, 15, 30, 0.92));">' +
         '<div class="rp-big-flame-top">' +
-          '<svg width="34" height="40" viewBox="0 0 24 28" style="' + (isLit ? 'filter:drop-shadow(0 0 8px ' + flameColor + '99);' : 'opacity:0.42;filter:grayscale(0.85);') + '">' +
-            '<path fill="url(#' + flameGradId + ')" d="M13.2 1.8C13.8 6.2 10.8 8.9 8.6 11.4C5.9 14.3 3.6 17.4 3.6 21.6C3.6 26.6 7.4 28 12 28C16.6 28 20.4 26.6 20.4 21.6C20.4 17 17.7 13.7 15.7 11.1C15.1 10.4 14.6 9.7 14.2 9C13.8 10.9 12.7 12.1 11.6 12.7C12.5 9.6 14 5.9 13.2 1.8Z"/>' +
-          '</svg>' +
+          buildHeroFlameSvg(streak, 34, 40) +
           '<span class="rp-big-flame-num mono" style="color:' + flameColor + ';">' + streak + '</span>' +
         '</div>' +
         '<div class="rp-big-flame-unit">' + (isLit ? 'วันติด' : 'ยังไม่จุดไฟ') + '</div>' +
       '</div>';
 
     const bottomButtonsHtml = isSelf
-      ? '<button type="button" class="rp-action-btn" onclick="MonkFriends.copyMyCode()">📋 คัดลอกรหัส #' + escapeHtml(code) + '</button>' +
-        '<button type="button" class="rp-action-btn gold" onclick="MonkFriends.openProfileModal()">✏️ แก้ไขข้อมูลผู้เล่น</button>'
+      ? '<button type="button" class="rp-action-btn" onclick="MonkFriends.copyMyCode()">' + getUiIcon("copy", 15, "#bae6fd") + '<span>คัดลอกรหัส #' + escapeHtml(code) + '</span></button>' +
+        '<button type="button" class="rp-action-btn gold" onclick="MonkFriends.openProfileModal()">' + getUiIcon("pencil", 15, "#fde047") + '<span>แก้ไขข้อมูลผู้เล่น</span></button>'
       : '<button type="button" class="rp-action-btn" onclick="MonkFriends.closeFriendDetail()">ปิดหน้าต่าง</button>' +
-        '<button type="button" class="rp-action-btn gold" onclick="MonkFriends.copySpecificCode(\'' + code + '\')">📋 คัดลอกรหัสเพื่อน</button>';
+        '<button type="button" class="rp-action-btn gold" onclick="MonkFriends.copySpecificCode(\'' + code + '\')">' + getUiIcon("copy", 15, "#fde047") + '<span>คัดลอกรหัสเพื่อน</span></button>';
 
     return (
       '<div class="rp-card">' +
@@ -311,7 +453,7 @@
               '</div>' +
               '<div class="rp-code-sub mono" onclick="' + (isSelf ? 'MonkFriends.copyMyCode()' : 'MonkFriends.copySpecificCode(\'' + code + '\')') + '">' +
                 '<span>ID: #' + escapeHtml(code) + '</span>' +
-                '<span>📋</span>' +
+                getUiIcon("copy", 12, "#93c5fd") +
               '</div>' +
             '</div>' +
 
@@ -319,13 +461,13 @@
           '</div>' +
 
           '<div class="rp-ribbon-banner"' + (isSelf ? ' onclick="MonkFriends.openProfileModal()"' : '') + '>' +
-            '<div class="rp-ribbon-left"><span>🛡️</span><span>' + escapeHtml(ribbonText) + '</span></div>' +
-            '<span class="rp-ribbon-arrow">❯</span>' +
+            '<div class="rp-ribbon-left">' + getUiIcon("shield", 18, "#fde047") + '<span>' + escapeHtml(ribbonText) + '</span></div>' +
+            '<span class="rp-ribbon-arrow">' + getUiIcon("chevronRight", 16, "#fde047") + '</span>' +
           '</div>' +
 
           '<div class="rp-signature-bar"' + (isSelf ? ' onclick="MonkFriends.openProfileModal()"' : '') + '>' +
             '<span>' + escapeHtml(signatureText) + '</span>' +
-            '<span style="color:#64748b;font-weight:800;">›</span>' +
+            '<span style="color:#64748b;display:inline-flex;align-items:center;">' + getUiIcon("chevronRight", 15, "#64748b") + '</span>' +
           '</div>' +
         '</div>' +
 
@@ -333,7 +475,7 @@
           '<span class="rp-showcase-label">แสดงเหรียญตรา</span>' +
           '<div class="rp-showcase-slots">' +
             showcaseHtml +
-            (isSelf ? '<button type="button" class="rp-edit-pencil" onclick="MonkFriends.openProfileModal()" title="แก้ไขเหรียญตรา">✏️</button>' : '') +
+            (isSelf ? '<button type="button" class="rp-edit-pencil" onclick="MonkFriends.openProfileModal()" title="แก้ไขเหรียญตรา">' + getUiIcon("pencil", 14, "#cbd5e1") + '</button>' : '') +
           '</div>' +
         '</div>' +
 
@@ -362,7 +504,7 @@
 
         '<div class="rp-tags-bar"' + (isSelf ? ' onclick="MonkFriends.openProfileModal()"' : '') + '>' +
           tagsHtml +
-          (isSelf ? '<span style="color:#94a3b8;font-size:13px;">✏️</span>' : '') +
+          (isSelf ? '<span style="color:#94a3b8;display:inline-flex;align-items:center;">' + getUiIcon("pencil", 13, "#94a3b8") + '</span>' : '') +
         '</div>' +
 
         '<div class="rp-bottom-btns">' +
@@ -453,10 +595,11 @@
   function updateDockBadge() {
     const dockBtn = document.getElementById("dockFriends");
     if (!dockBtn) return;
+    const icon = getUiIcon("users", 16, "currentColor");
     if (incomingRequests.length > 0) {
-      dockBtn.textContent = "👥 โปรไฟล์ (" + incomingRequests.length + ")";
+      dockBtn.innerHTML = icon + ' <span>โปรไฟล์ (' + incomingRequests.length + ')</span>';
     } else {
-      dockBtn.textContent = "👥 โปรไฟล์";
+      dockBtn.innerHTML = icon + ' <span>โปรไฟล์</span>';
     }
   }
 
@@ -467,6 +610,9 @@
 
     const mergedSelf = Object.assign({}, profile, lastFlamePayload);
     mount.innerHTML = buildPlayerCardHtml(mergedSelf, true);
+    if (mount.parentElement) {
+      replaceEmojisInElement(mount.parentElement);
+    }
     syncTopSectionsVisibility();
   }
 
@@ -553,7 +699,11 @@
     if (incomingRequests.length > 0) {
       const reqWrap = document.createElement("div");
       reqWrap.className = "req-section-box";
-      reqWrap.innerHTML = '<div class="req-section-head"><span>📩 คำขอเป็นเพื่อนใหม่ (' + incomingRequests.length + ')</span><span>กดรับเพื่อแชร์โปรไฟล์</span></div>';
+      reqWrap.innerHTML =
+        '<div class="req-section-head">' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;">' + getUiIcon("inbox", 15, "#38bdf8") + '<span>คำขอเป็นเพื่อนใหม่ (' + incomingRequests.length + ')</span></span>' +
+          '<span>กดรับเพื่อแชร์โปรไฟล์</span>' +
+        '</div>';
 
       incomingRequests.forEach(function (req) {
         const sCode = safeCodeAttr(req.fromCode);
@@ -573,8 +723,8 @@
             '</div>' +
           '</div>' +
           '<div class="req-actions">' +
-            '<button type="button" class="req-accept-btn" onclick="MonkFriends.acceptRequest(\'' + sCode + '\')">✓ รับแอด</button>' +
-            '<button type="button" class="req-decline-btn" onclick="MonkFriends.declineRequest(\'' + sCode + '\')">✕</button>' +
+            '<button type="button" class="req-accept-btn" onclick="MonkFriends.acceptRequest(\'' + sCode + '\')">' + getUiIcon("check", 13, "#04130d") + '<span>รับแอด</span></button>' +
+            '<button type="button" class="req-decline-btn" onclick="MonkFriends.declineRequest(\'' + sCode + '\')">' + getUiIcon("close", 13, "#fda4af") + '</button>' +
           '</div>';
         reqWrap.appendChild(card);
       });
@@ -585,7 +735,11 @@
     if (sentCodes.length > 0) {
       const outWrap = document.createElement("div");
       outWrap.className = "req-section-box";
-      outWrap.innerHTML = '<div class="req-section-head" style="color:var(--text-secondary);"><span>⏳ คำขอที่ส่งไป (' + sentCodes.length + ')</span><span>รอเพื่อนกดรับแอด</span></div>';
+      outWrap.innerHTML =
+        '<div class="req-section-head" style="color:var(--text-secondary);">' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;">' + getUiIcon("clock", 15, "#94a3b8") + '<span>คำขอที่ส่งไป (' + sentCodes.length + ')</span></span>' +
+          '<span>รอเพื่อนกดรับแอด</span>' +
+        '</div>';
 
       sentCodes.forEach(function (code) {
         const sCode = safeCodeAttr(code);
@@ -648,50 +802,46 @@
             '</div>' +
           '</div>' +
           '<div class="friend-right">' +
-            '<button type="button" class="friend-del-btn" title="ลบเพื่อน" onclick="event.stopPropagation(); MonkFriends.removeFriend(\'' + sCode + '\')">✕</button>' +
+            '<button type="button" class="friend-del-btn" title="ลบเพื่อน" onclick="event.stopPropagation(); MonkFriends.removeFriend(\'' + sCode + '\')">' + getUiIcon("close", 13, "currentColor") + '</button>' +
           '</div>';
         container.appendChild(card);
         return;
       }
 
       const live = evaluateFriendLiveStatus(data);
-      const tier = typeof getTierForStreak === "function"
-        ? getTierForStreak(live.streak)
-        : { gradId: "flameGray", color: "#9ca3af" };
+      const tierColor = getFlameThemeColor(live.streak);
       const avatarHtml = buildAvatarInnerHtml(data.photo, data.avatar || "bolt");
       const lv = Math.max(1, Number(data.level) || 1);
 
-      let statusText = "🌑 ไฟดับ";
+      let statusHtml = '<span style="display:inline-flex;align-items:center;gap:4px;">' + getUiIcon("flameOff", 12, "#94a3b8") + '<span>ไฟดับ</span></span>';
       let statusCls = "";
       if (live.status === "lit") {
-        statusText = "🔥 จุดไฟวันนี้แล้ว";
+        statusHtml = '<span style="display:inline-flex;align-items:center;gap:4px;">' + buildHeroFlameSvg(live.streak, 12, 14) + '<span>จุดไฟวันนี้แล้ว</span></span>';
         statusCls = " lit";
       } else if (live.status === "pending") {
-        statusText = "⏳ รอเติมไฟวันนี้";
+        statusHtml = '<span style="display:inline-flex;align-items:center;gap:4px;">' + getUiIcon("clock", 12, "#fcd34d") + '<span>รอเติมไฟวันนี้</span></span>';
         statusCls = " pending";
       }
 
-      card.style.borderColor = live.status === "lit" ? tier.color + "55" : "var(--hairline)";
+      card.style.borderColor = live.status === "lit" ? tierColor + "55" : "var(--hairline)";
       card.onclick = function () { openFriendDetail(sCode); };
       card.innerHTML =
         '<div class="friend-left">' +
-          '<div class="friend-avatar" style="border-color:' + tier.color + '77;">' + avatarHtml + '</div>' +
+          '<div class="friend-avatar" style="border-color:' + tierColor + '77;">' + avatarHtml + '</div>' +
           '<div class="friend-info">' +
             '<div class="friend-name">' + escapeHtml(data.nickname || sCode) + ' <span class="mono" style="font-size:11px;color:#fde047;">Lv.' + lv + '</span></div>' +
             '<div class="friend-meta">' +
               '<span class="mono" style="font-size:11px;color:var(--text-secondary);">#' + escapeHtml(sCode) + '</span>' +
-              '<span class="friend-status-tag' + statusCls + '">' + statusText + '</span>' +
+              '<span class="friend-status-tag' + statusCls + '">' + statusHtml + '</span>' +
             '</div>' +
           '</div>' +
         '</div>' +
         '<div class="friend-right">' +
-          '<div class="friend-flame-pill" style="border-color:' + tier.color + '66;">' +
-            '<svg width="18" height="21" viewBox="0 0 24 28" style="' + (live.status === "unlit" ? "opacity:0.45;filter:grayscale(0.8);" : "") + '">' +
-              '<path fill="url(#' + tier.gradId + ')" d="M13.2 1.8C13.8 6.2 10.8 8.9 8.6 11.4C5.9 14.3 3.6 17.4 3.6 21.6C3.6 26.6 7.4 28 12 28C16.6 28 20.4 26.6 20.4 21.6C20.4 17 17.7 13.7 15.7 11.1C15.1 10.4 14.6 9.7 14.2 9C13.8 10.9 12.7 12.1 11.6 12.7C12.5 9.6 14 5.9 13.2 1.8Z"/>' +
-            '</svg>' +
-            '<span class="friend-streak-num mono" style="color:' + (live.status !== "unlit" ? tier.color : "#9ca3af") + ';">' + live.streak + 'd</span>' +
+          '<div class="friend-flame-pill" style="border-color:' + tierColor + '66;">' +
+            buildHeroFlameSvg(live.streak, 18, 21) +
+            '<span class="friend-streak-num mono" style="color:' + (live.status !== "unlit" ? tierColor : "#9ca3af") + ';">' + live.streak + 'd</span>' +
           '</div>' +
-          '<button type="button" class="friend-del-btn" title="ลบเพื่อน" onclick="event.stopPropagation(); MonkFriends.removeFriend(\'' + sCode + '\')">✕</button>' +
+          '<button type="button" class="friend-del-btn" title="ลบเพื่อน" onclick="event.stopPropagation(); MonkFriends.removeFriend(\'' + sCode + '\')">' + getUiIcon("close", 13, "currentColor") + '</button>' +
         '</div>';
       container.appendChild(card);
     });
@@ -797,7 +947,7 @@
             friendCodes.push(targetCode);
             saveCodeArray(FRIENDS_LIST_KEY, friendCodes);
             if (typeof showStreakToast === "function") {
-              showStreakToast("🎉 #" + targetCode + " รับแอดเป็นเพื่อนแล้ว!", "#34d399");
+              showStreakToast("#" + targetCode + " รับแอดเป็นเพื่อนแล้ว!", "#34d399");
             }
           }
 
@@ -844,18 +994,18 @@
     const code = normalizeCode(inp.value);
 
     if (!code || code.length < 6) {
-      if (typeof showStreakToast === "function") showStreakToast("⚠️ กรุณากรอกรหัสเพื่อนให้ถูกต้อง (เช่น MK-4829)", "#f59e0b");
+      if (typeof showStreakToast === "function") showStreakToast("กรุณากรอกรหัสเพื่อนให้ถูกต้อง (เช่น MK-4829)", "#f59e0b");
       inp.focus();
       return;
     }
 
     if (code === profile.code) {
-      if (typeof showStreakToast === "function") showStreakToast("😅 นี่คือรหัสของคุณเองครับ", "#22d3ee");
+      if (typeof showStreakToast === "function") showStreakToast("นี่คือรหัสของคุณเองครับ", "#22d3ee");
       return;
     }
 
     if (friendCodes.indexOf(code) !== -1) {
-      if (typeof showStreakToast === "function") showStreakToast("✓ เป็นเพื่อนกับ #" + code + " อยู่แล้ว", "#22d3ee");
+      if (typeof showStreakToast === "function") showStreakToast("เป็นเพื่อนกับ #" + code + " อยู่แล้ว", "#22d3ee");
       inp.value = "";
       return;
     }
@@ -868,20 +1018,20 @@
     }
 
     if (sentCodes.indexOf(code) !== -1) {
-      if (typeof showStreakToast === "function") showStreakToast("⏳ ส่งคำขอไปที่ #" + code + " แล้ว รอเพื่อนกดรับแอด", "#fcd34d");
+      if (typeof showStreakToast === "function") showStreakToast("ส่งคำขอไปที่ #" + code + " แล้ว รอเพื่อนกดรับแอด", "#fcd34d");
       inp.value = "";
       return;
     }
 
     if (!window.db) {
-      if (typeof showStreakToast === "function") showStreakToast("⚠️ ยังเชื่อมต่อออนไลน์ไม่ได้ กรุณาลองใหม่", "#f43f5e");
+      if (typeof showStreakToast === "function") showStreakToast("ยังเชื่อมต่อออนไลน์ไม่ได้ กรุณาลองใหม่", "#f43f5e");
       return;
     }
 
     window.db.collection("users").doc(code).get().then(function (doc) {
       if (!doc.exists) {
         if (typeof showStreakToast === "function") {
-          showStreakToast("❌ ไม่พบรหัส #" + code + " (ให้เพื่อนเปิดเว็บ 1 ครั้งก่อน)", "#f43f5e");
+          showStreakToast("ไม่พบรหัส #" + code + " (ให้เพื่อนเปิดเว็บ 1 ครั้งก่อน)", "#f43f5e");
         }
         return;
       }
@@ -910,12 +1060,12 @@
           subscribeOutgoingRequests();
           renderFriendsList();
           if (typeof showStreakToast === "function") {
-            showStreakToast("📨 ส่งคำขอไปที่ #" + code + " แล้ว รอเพื่อนกดรับ!", "#22d3ee");
+            showStreakToast("ส่งคำขอไปที่ #" + code + " แล้ว รอเพื่อนกดรับ!", "#22d3ee");
           }
         });
     }).catch(function (err) {
       console.warn("Send friend request error:", err);
-      if (typeof showStreakToast === "function") showStreakToast("❌ ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง", "#f43f5e");
+      if (typeof showStreakToast === "function") showStreakToast("ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง", "#f43f5e");
     });
   }
 
@@ -946,7 +1096,7 @@
     }
 
     if (typeof showStreakToast === "function") {
-      showStreakToast("🤝 รับแอด #" + fromCode + " เป็นเพื่อนแล้ว!", "#34d399");
+      showStreakToast("รับแอด #" + fromCode + " เป็นเพื่อนแล้ว!", "#34d399");
     }
   }
 
@@ -1009,14 +1159,14 @@
     subscribeIncomingRequests();
     subscribeOutgoingRequests();
     subscribeFriends();
-    if (typeof showStreakToast === "function") showStreakToast("🔄 อัปเดตข้อมูลผู้เล่นและเพื่อนแล้ว", "#22d3ee");
+    if (typeof showStreakToast === "function") showStreakToast("อัปเดตข้อมูลผู้เล่นและเพื่อนแล้ว", "#22d3ee");
   }
 
   function copySpecificCode(codeStr) {
     const clean = safeCodeAttr(codeStr || profile.code);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(clean).then(function () {
-        if (typeof showStreakToast === "function") showStreakToast("📋 คัดลอกรหัส " + clean + " แล้ว!", "#22d3ee");
+        if (typeof showStreakToast === "function") showStreakToast("คัดลอกรหัส " + clean + " แล้ว!", "#22d3ee");
       });
     } else {
       if (typeof showStreakToast === "function") showStreakToast("รหัสคือ " + clean, "#22d3ee");
@@ -1043,7 +1193,7 @@
     const file = inputEl.files[0];
 
     if (!file.type || file.type.indexOf("image/") !== 0) {
-      if (typeof showStreakToast === "function") showStreakToast("⚠️ กรุณาเลือกไฟล์รูปภาพเท่านั้น", "#f59e0b");
+      if (typeof showStreakToast === "function") showStreakToast("กรุณาเลือกไฟล์รูปภาพเท่านั้น", "#f59e0b");
       return;
     }
 
@@ -1065,10 +1215,10 @@
         draftPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.78);
         updateModalPhotoPreview();
         renderProfileAvatarPicker();
-        if (typeof showStreakToast === "function") showStreakToast("📷 ปรับขนาดรูปโปรไฟล์พร้อมใช้งานแล้ว!", "#22d3ee");
+        if (typeof showStreakToast === "function") showStreakToast("ปรับขนาดรูปโปรไฟล์พร้อมใช้งานแล้ว!", "#22d3ee");
       };
       img.onerror = function () {
-        if (typeof showStreakToast === "function") showStreakToast("⚠️ โหลดรูปภาพไม่สำเร็จ ลองเลือกรูปอื่นครับ", "#f43f5e");
+        if (typeof showStreakToast === "function") showStreakToast("โหลดรูปภาพไม่สำเร็จ ลองเลือกรูปอื่นครับ", "#f43f5e");
       };
       img.src = e.target.result;
     };
@@ -1176,7 +1326,10 @@
     renderShowcasePicker();
     renderTagsPicker();
     renderProfileAvatarPicker();
-    document.getElementById("profileModal").classList.add("open");
+
+    const modalEl = document.getElementById("profileModal");
+    replaceEmojisInElement(modalEl);
+    modalEl.classList.add("open");
   }
 
   function closeProfileModal() {
@@ -1201,7 +1354,7 @@
     saveProfile();
     syncMyFlame(lastFlamePayload);
     closeProfileModal();
-    if (typeof showStreakToast === "function") showStreakToast("✓ บันทึกข้อมูลผู้เล่นเรียบร้อย", "#34d399");
+    if (typeof showStreakToast === "function") showStreakToast("บันทึกข้อมูลผู้เล่นเรียบร้อย", "#34d399");
   }
 
   function setupTabVisibilityWatcher() {
