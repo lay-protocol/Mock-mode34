@@ -1,4 +1,4 @@
-// ระบบการ์ดข้อมูลผู้เล่น (Player Card) + แอดเพื่อน + ระบบไอคอนและสติ๊กเกอร์เวกเตอร์สะอาดตาทั้งเว็บ
+// ระบบการ์ดข้อมูลผู้เล่น (Player Card) + แอดเพื่อน + ซ่อนส่วนหัวแดชบอร์ดเฉพาะหน้าโปรไฟล์ + ระบบไอคอนและสติ๊กเกอร์เวกเตอร์
 (function () {
   const PROFILE_KEY = "monk_mode_profile_v1";
   const FRIENDS_LIST_KEY = "monk_mode_friends_list_v1";
@@ -46,6 +46,7 @@
   let draftShowcase = Array.isArray(profile.showcase) ? profile.showcase.slice(0, 3) : ["bolt", "dumbbell", "trophy"];
   let draftTags = Array.isArray(profile.tags) ? profile.tags.slice(0, 3) : [];
   let flameSvgUid = 0;
+  let profileTabForced = false;
 
   let lastFlamePayload = {
     streak: 0,
@@ -505,6 +506,7 @@
     const style = document.createElement("style");
     style.id = "monk-player-card-style";
     style.textContent =
+      ".rp-hide-on-profile { display: none !important; }" +
       ".rp-inline-svg-ico { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-right: 3px; line-height: 1; }" +
       "#myPlayerCardMount { display: block !important; width: 100%; }" +
       ".rp-card { background: linear-gradient(180deg, #1b2847 0%, #151e38 48%, #10162b 100%); border: 1.5px solid rgba(125, 162, 224, 0.35); border-radius: 18px; overflow: hidden; box-shadow: 0 18px 42px rgba(4, 7, 18, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14); margin-bottom: 14px; color: #f1f5f9; }" +
@@ -573,6 +575,140 @@
       ".req-decline-btn { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.4); color: #fda4af; font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }" +
       ".req-cancel-btn { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--hairline); color: var(--text-secondary); font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; }";
     document.head.appendChild(style);
+  }
+
+  function isProfileTabCurrentlyOpen() {
+    const dockBtn = document.getElementById("dockFriends");
+    if (dockBtn && dockBtn.classList.contains("active")) return true;
+
+    const friendsList = document.getElementById("friendsListContainer");
+    if (friendsList && friendsList.offsetParent !== null) return true;
+
+    return profileTabForced;
+  }
+
+  function clearHiddenDashboardSections() {
+    document.querySelectorAll(".rp-hide-on-profile").forEach(function (el) {
+      el.classList.remove("rp-hide-on-profile");
+    });
+  }
+
+  function isProtectedHeaderOrDock(el) {
+    if (!el || el.nodeType !== 1) return true;
+    const tag = el.tagName;
+    if (tag === "HEADER" || tag === "NAV" || tag === "SCRIPT" || tag === "STYLE") return true;
+    if (el.id === "myPlayerCardMount" || el.id === "friendsListContainer" || el.id === "dockFriends") return true;
+    if (el.querySelector("#myPlayerCardMount, #friendCodeInput, #friendsListContainer, #dockFriends")) return true;
+
+    const txt = el.textContent || "";
+    if (/MONK\s*MODE/i.test(txt) && txt.indexOf("เลือกวัน") !== -1) return true;
+    return false;
+  }
+
+  function isDashboardSummaryBlock(el) {
+    if (!el || el.nodeType !== 1) return false;
+    const txt = el.textContent || "";
+    const idAndCls = ((el.id || "") + " " + (typeof el.className === "string" ? el.className : "")).toLowerCase();
+
+    if (/today|เกณฑ์\s*80%|ผ่านเกณฑ์สะสม|สตรีคสูงสุด|สตรีคปัจจุบัน|รอเติมไฟ|30d\s*ฟ้าพลาสมา|10d\s*ชมพูนีออน|อัปเกรดเป็น/.test(txt)) {
+      return true;
+    }
+    if (/(พฤ\.|ศ\.|ส\.|อา\.)/.test(txt) && /(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)/.test(txt)) {
+      return true;
+    }
+    if (/hero|streak|flame|week|strip|date-bar|summary|stats/.test(idAndCls)) {
+      return true;
+    }
+    return false;
+  }
+
+  function syncProfileTabLayout() {
+    try {
+      injectPlayerCardStyles();
+      const onProfile = isProfileTabCurrentlyOpen();
+
+      if (!onProfile) {
+        clearHiddenDashboardSections();
+        return;
+      }
+
+      const mount = ensurePlayerCardMount();
+      if (!mount) return;
+
+      const candidateParents = [];
+      if (mount.parentElement) candidateParents.push(mount.parentElement);
+      if (
+        mount.parentElement &&
+        mount.parentElement.parentElement &&
+        mount.parentElement.parentElement !== document.body &&
+        mount.parentElement.parentElement !== document.documentElement
+      ) {
+        candidateParents.push(mount.parentElement.parentElement);
+      }
+
+      candidateParents.forEach(function (parent) {
+        const children = Array.from(parent.children);
+        let reachedProfileSection = false;
+
+        for (let i = 0; i < children.length; i++) {
+          const child = children[i];
+          if (child === mount || child.contains(mount)) {
+            reachedProfileSection = true;
+            break;
+          }
+          if (isProtectedHeaderOrDock(child)) continue;
+
+          if (isDashboardSummaryBlock(child)) {
+            child.classList.add("rp-hide-on-profile");
+          } else {
+            const compStyle = window.getComputedStyle(child);
+            if (compStyle.display !== "none" && child.offsetHeight > 0 && child.offsetHeight < 520) {
+              child.classList.add("rp-hide-on-profile");
+            }
+          }
+        }
+      });
+    } catch (e) {
+      console.warn("syncProfileTabLayout warning:", e);
+    }
+  }
+
+  function setupTabSwitchListeners() {
+    if (window.__monkProfileLayoutBound) return;
+    window.__monkProfileLayoutBound = true;
+
+    document.addEventListener(
+      "click",
+      function (e) {
+        const btn = e.target && e.target.closest ? e.target.closest("button, [role='button'], .dock-btn, .nav-btn") : null;
+        if (!btn) return;
+
+        if (btn.id === "dockFriends" || (btn.textContent || "").indexOf("โปรไฟล์") !== -1) {
+          profileTabForced = true;
+        } else if (
+          btn.id === "dockTasks" ||
+          btn.id === "dockCalendar" ||
+          btn.id === "dockData" ||
+          /ภารกิจ|ปฏิทิน|ข้อมูล/.test(btn.textContent || "")
+        ) {
+          profileTabForced = false;
+        }
+
+        syncProfileTabLayout();
+        setTimeout(syncProfileTabLayout, 20);
+        setTimeout(syncProfileTabLayout, 100);
+      },
+      true
+    );
+
+    const dockBtn = document.getElementById("dockFriends");
+    if (dockBtn && typeof MutationObserver !== "undefined") {
+      const dockObs = new MutationObserver(function () {
+        profileTabForced = dockBtn.classList.contains("active");
+        syncProfileTabLayout();
+      });
+      dockObs.observe(dockBtn, { attributes: true, attributeFilter: ["class", "style"] });
+    }
   }
 
   function ensurePlayerCardMount() {
@@ -1008,6 +1144,7 @@
       if (mount.parentElement) {
         replaceEmojisInElement(mount.parentElement);
       }
+      syncProfileTabLayout();
     } catch (err) {
       console.error("Render player card error:", err);
     }
@@ -1792,6 +1929,7 @@
   function bootProfileModule() {
     upgradeCleanTaskStickers();
     setupGlobalEmojiObserver();
+    setupTabSwitchListeners();
     renderMyProfileUI();
     subscribeIncomingRequests();
     subscribeOutgoingRequests();
@@ -1823,7 +1961,9 @@
     openFriendDetail: openFriendDetail,
     closeFriendDetail: closeFriendDetail,
     onTabOpened: function () {
+      profileTabForced = true;
       renderMyProfileUI();
+      syncProfileTabLayout();
       subscribeIncomingRequests();
       subscribeOutgoingRequests();
       subscribeFriends();
