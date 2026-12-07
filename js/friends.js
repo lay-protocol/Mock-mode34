@@ -49,7 +49,7 @@
   let draftTags = Array.isArray(profile.tags) ? profile.tags.slice(0, 3) : [];
   let flameSvgUid = 0;
   let activeSubTab = "tasks";
-  let wallpaperPanelOpen = false;
+  let wallpaperPanelOpen = true;
 
   let lastFlamePayload = {
     streak: 0,
@@ -540,8 +540,8 @@
       ".rp-wp-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }" +
       ".rp-wp-controls { display: flex; flex-direction: column; gap: 8px; flex: 1; }" +
       ".rp-wp-btn-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }" +
-      ".rp-wp-pick-btn { display: inline-flex; align-items: center; gap: 6px; background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.55); color: #e0f2fe; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 9px; cursor: pointer; }" +
-      ".rp-wp-del-btn { display: inline-flex; align-items: center; gap: 5px; background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.45); color: #fda4af; font-size: 12.5px; font-weight: 700; padding: 7px 10px; border-radius: 9px; cursor: pointer; }" +
+      ".rp-wp-pick-btn { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #0284c7, #2563eb); border: 1px solid rgba(125, 211, 252, 0.55); color: #ffffff; font-size: 13px; font-weight: 700; padding: 8px 13px; border-radius: 9px; cursor: pointer; user-select: none; }" +
+      ".rp-wp-del-btn { display: inline-flex; align-items: center; gap: 5px; background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.45); color: #fda4af; font-size: 12.5px; font-weight: 700; padding: 8px 10px; border-radius: 9px; cursor: pointer; }" +
       ".rp-wp-slider-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #cbd5e1; }" +
       ".rp-wp-slider-row input[type='range'] { flex: 1; accent-color: #22d3ee; }" +
 
@@ -622,9 +622,6 @@
     document.head.appendChild(style);
   }
 
-  /* =========================================================
-     ระบบวอลเปเปอร์พื้นหลังทุกหน้า (App Icon / Widget Overlay)
-  ========================================================= */
   function loadWallpaperState() {
     try {
       const raw = localStorage.getItem(WALLPAPER_KEY);
@@ -787,9 +784,6 @@
     if (typeof showStreakToast === "function") showStreakToast("ลบรูปวอลเปเปอร์แล้ว", "#94a3b8");
   }
 
-  /* =========================================================
-     ระบบจัดการแถบหัวข้อ + หน้าการตั้งค่าแบบ Facebook
-  ========================================================= */
   function detectCurrentSubTab() {
     const dockFriends = document.getElementById("dockFriends");
     if (dockFriends && dockFriends.classList.contains("active")) return "profile";
@@ -857,8 +851,13 @@
     for (let i = 0; i < candidates.length; i++) {
       const el = candidates[i];
       if (el.id === "myPlayerCardMount" || el.closest("#myPlayerCardMount")) continue;
+      if (el.id === "friendsListContainer" || el.closest("#friendsListContainer")) continue;
       const txt = el.textContent || "";
-      if (txt.indexOf("จัดการข้อมูลและสำรองไฟล์") !== -1 && el.offsetHeight > 0 && el.offsetHeight < 750) {
+      if (
+        (txt.indexOf("จัดการข้อมูลและสำรองไฟล์") !== -1 || txt.indexOf("แก้ไขรายการภารกิจทั้งหมด") !== -1) &&
+        el.offsetHeight > 0 &&
+        el.offsetHeight < 850
+      ) {
         return el;
       }
     }
@@ -931,33 +930,31 @@
             '<span class="rp-wp-knob"></span>' +
           '</button>' +
         '</div>' +
-        (wallpaperPanelOpen
-          ? '<div class="rp-wp-drawer">' +
-              '<div class="rp-wp-preview-row">' +
-                '<div class="rp-wp-thumb">' +
-                  (hasWpImg ? '<img src="' + wallpaperState.image + '" alt="wallpaper" />' : '<span>ไม่มีรูป</span>') +
-                '</div>' +
-                '<div class="rp-wp-controls">' +
-                  '<div class="rp-wp-btn-group">' +
-                    '<label for="monkWallpaperFileInput" class="rp-wp-pick-btn">' +
-                      getUiIcon("camera", 15, "#e0f2fe") +
-                      '<span>' + (hasWpImg ? 'เปลี่ยนรูปภาพ' : 'เลือกรูปภาพ') + '</span>' +
-                    '</label>' +
-                    '<input type="file" id="monkWallpaperFileInput" accept="image/*" style="position:fixed;left:-9999px;top:-9999px;opacity:0;" onchange="MonkFriends.handleWallpaperSelected(this)" />' +
-                    (hasWpImg
-                      ? '<button type="button" class="rp-wp-del-btn" onclick="MonkFriends.removeWallpaper()">' + getUiIcon("trash", 14, "#fda4af") + '<span>ลบรูป</span></button>'
-                      : '') +
-                  '</div>' +
-                  (hasWpImg
-                    ? '<div class="rp-wp-slider-row">' +
-                        '<span>ความเข้มพื้นหลัง</span>' +
-                        '<input type="range" min="0.15" max="0.85" step="0.05" value="' + wallpaperState.dim + '" oninput="MonkFriends.updateWallpaperDim(this.value)" />' +
-                      '</div>'
-                    : '<div style="font-size:11.5px;color:#94a3b8;">เลือกรูปจากมือถือเพื่อแสดงเป็นพื้นหลังทุกหน้า</div>') +
-                '</div>' +
+        '<div class="rp-wp-drawer">' +
+          '<div class="rp-wp-preview-row">' +
+            '<div class="rp-wp-thumb">' +
+              (hasWpImg ? '<img src="' + wallpaperState.image + '" alt="wallpaper" />' : '<span>ไม่มีรูป</span>') +
+            '</div>' +
+            '<div class="rp-wp-controls">' +
+              '<div class="rp-wp-btn-group">' +
+                '<label for="monkWallpaperFileInput" class="rp-wp-pick-btn">' +
+                  getUiIcon("camera", 15, "#ffffff") +
+                  '<span>' + (hasWpImg ? 'เปลี่ยนรูปภาพ' : 'เลือกรูปภาพ') + '</span>' +
+                '</label>' +
+                '<input type="file" id="monkWallpaperFileInput" accept="image/*" style="position:fixed;left:-9999px;top:-9999px;opacity:0;" onchange="MonkFriends.handleWallpaperSelected(this)" />' +
+                (hasWpImg
+                  ? '<button type="button" class="rp-wp-del-btn" onclick="MonkFriends.removeWallpaper()">' + getUiIcon("trash", 14, "#fda4af") + '<span>ลบรูป</span></button>'
+                  : '') +
               '</div>' +
-            '</div>'
-          : '') +
+              (hasWpImg
+                ? '<div class="rp-wp-slider-row">' +
+                    '<span>ความเข้มพื้นหลัง</span>' +
+                    '<input type="range" min="0.15" max="0.85" step="0.05" value="' + wallpaperState.dim + '" oninput="MonkFriends.updateWallpaperDim(this.value)" />' +
+                  '</div>'
+                : '<div style="font-size:11.5px;color:#94a3b8;">เลือกรูปจากมือถือเพื่อแสดงเป็นพื้นหลังทุกหน้า</div>') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
       '</div>' +
 
       '<div class="rp-fb-divider"></div>' +
