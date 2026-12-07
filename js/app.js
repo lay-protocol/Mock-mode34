@@ -349,20 +349,83 @@ function getStreakInfoForDate(targetDate) {
   return { streak: streak, todayPassed: todayPassed, status: status };
 }
 
+function computeSummaryMetrics() {
+  const keys = Object.keys(state.records).sort();
+  let passedTotal = 0;
+  let maxStreak = 0;
+  let curRun = 0;
+  let prevDateObj = null;
+  let activeDaysCount = 0;
+  let totalCheckedTasks = 0;
+
+  keys.forEach(function (k) {
+    const dObj = parseDateKey(k);
+    const rec = state.records[k] || {};
+    const dayTasks = getTasksForDate(dObj);
+    const doneOnDay = dayTasks.filter(function (t) { return !!rec[t.id]; }).length;
+    totalCheckedTasks += doneOnDay;
+
+    if (dayTasks.length > 0 && (doneOnDay > 0 || isDatePassed(dObj))) {
+      activeDaysCount++;
+    }
+
+    if (isDatePassed(dObj)) {
+      passedTotal++;
+      if (prevDateObj && Math.round((dObj - prevDateObj) / 86400000) === 1) {
+        curRun++;
+      } else {
+        curRun = 1;
+      }
+      if (curRun > maxStreak) maxStreak = curRun;
+      prevDateObj = dObj;
+    }
+  });
+
+  const currentStreak = getStreakInfoForDate(getTodayDate()).streak;
+  if (currentStreak > maxStreak) maxStreak = currentStreak;
+
+  const winRate = activeDaysCount > 0 ? Math.round((passedTotal / activeDaysCount) * 1000) / 10 : 0;
+  const xpPoints = totalCheckedTasks * 10 + passedTotal * 25;
+  const level = Math.floor(xpPoints / 100) + 1;
+  const levelProgressPct = xpPoints % 100;
+  const disciplineScore = Math.min(100, 75 + Math.min(25, currentStreak * 5 + (isDatePassed(getTodayDate()) ? 10 : 0)));
+
+  return {
+    passedTotal: passedTotal,
+    maxStreak: maxStreak,
+    currentStreak: currentStreak,
+    winRate: winRate,
+    xpPoints: xpPoints,
+    level: level,
+    levelProgressPct: levelProgressPct,
+    disciplineScore: disciplineScore
+  };
+}
+
 function syncTodayFlameToCloud() {
   if (!window.MonkFriends) return;
   const today = getTodayDate();
   const info = getStreakInfoForDate(today);
+  const metrics = computeSummaryMetrics();
+
   let lastLitDateKey = "";
   if (info.todayPassed) {
     lastLitDateKey = toDateKey(today);
   } else if (info.streak > 0) {
     lastLitDateKey = toDateKey(addDays(today, -1));
   }
+
   window.MonkFriends.syncMyFlame({
     streak: info.streak,
     todayPassed: info.todayPassed,
-    lastLitDateKey: lastLitDateKey
+    lastLitDateKey: lastLitDateKey,
+    passedTotal: metrics.passedTotal,
+    maxStreak: metrics.maxStreak,
+    winRate: metrics.winRate,
+    xpPoints: metrics.xpPoints,
+    level: metrics.level,
+    levelProgressPct: metrics.levelProgressPct,
+    disciplineScore: metrics.disciplineScore
   });
 }
 
@@ -722,30 +785,10 @@ function jumpToPickedDate(isoStr) {
 }
 
 function renderStats() {
-  const keys = Object.keys(state.records).sort();
-  let passedTotal = 0;
-  let maxStreak = 0;
-  let curRun = 0;
-  let prevDateObj = null;
-
-  keys.forEach(function (k) {
-    const dObj = parseDateKey(k);
-    if (isDatePassed(dObj)) {
-      passedTotal++;
-      if (prevDateObj && Math.round((dObj - prevDateObj) / 86400000) === 1) {
-        curRun++;
-      } else {
-        curRun = 1;
-      }
-      if (curRun > maxStreak) maxStreak = curRun;
-      prevDateObj = dObj;
-    }
-  });
-
-  const currentStreak = getStreakInfoForDate(getTodayDate()).streak;
-  document.getElementById("statPassed").textContent = passedTotal + " วัน";
-  document.getElementById("statStreak").textContent = "🔥 " + maxStreak + " วัน";
-  document.getElementById("statCurrentStreak").textContent = "⚡ " + currentStreak + " วัน";
+  const metrics = computeSummaryMetrics();
+  document.getElementById("statPassed").textContent = metrics.passedTotal + " วัน";
+  document.getElementById("statStreak").textContent = "🔥 " + metrics.maxStreak + " วัน";
+  document.getElementById("statCurrentStreak").textContent = "⚡ " + metrics.currentStreak + " วัน";
 }
 
 function changeCalendarMonth(delta) {
